@@ -13,3 +13,15 @@ offset_top = 16.0
 offset_right = 190.0
 offset_bottom = 50.0
 theme_override_font_sizes/font_size = 20
+
+[node name="HowToPlayButton" type="Button" parent="Hud"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -140.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 47.0
+grow_horizontal = 0
+focus_mode = 0
+text = "How to play"

@@ -22,7 +22,7 @@ signal combat_finished(won: bool)
 
 # ---- The stage ----
 
-# A stage is a scene that inherits arena.tscn (see combat/EDITING.md). It paints:
+# A stage is a scene that inherits arena.tscn (see combat/GUIDE.md). It paints:
 #   Background  the room. Every painted cell is floor, whichever floor tile it has; an
 #               unpainted cell is a wall.
 #   Entities    the pieces, one tile per piece (see Kinds).
@@ -43,6 +43,10 @@ signal combat_finished(won: bool)
 @onready var entity_tiles: TileMapLayer = $Entities
 @onready var view: ArenaView = $View
 @onready var selection: Selection = $Selection
+
+# Set before the arena enters the tree to show it only as an illustration, as the How to
+# play pages do: no labels, buttons, cards or input.
+var demo := false
 
 var entities: Array[Entity] = []
 var player: Player
@@ -91,6 +95,8 @@ func _ready() -> void:
 		enemy.aim()
 	turns_left = queue_turns
 	view.animation_finished.connect(announce)
+	if demo:
+		$Hud.hide()
 
 
 # ---- Changing the board ----

@@ -136,7 +136,8 @@ func run() -> void:
 	test_animation_with_many_enemies()
 	test_several_enemies()
 	test_mouse()
-	test_cards()
+	await test_cards()
+	test_intro()
 	test_stage_list()
 	test_stages_can_be_won()
 	await test_loop()
@@ -296,24 +297,67 @@ func test_mouse() -> void:
 
 func test_cards() -> void:
 	CardPanel.seen.clear()
-	setup(Vector2i(4, 3), [])
+	setup(Vector2i(4, 3), [], pieces({Vector2i(4, 3): "player", Vector2i(1, 1): "enemy", Vector2i(2, 1): "desk", Vector2i(6, 5): "enemy"}))
 	var cards: CardPanel = arena.get_node("Cards")
 	var confirm := InputEventAction.new()
 	confirm.action = "ui_accept"
 	confirm.pressed = true
-	check("a kind met for the first time shows its card", [cards.visible, cards.title_label.text], [true, "You"])
+	check("the kinds met for the first time show together, one card each", [cards.visible, cards.title_label.text, card_titles(cards), cards.close_button.text], [true, "New on this floor", ["Rival", "Desk", "You"], "Start"])
+	check("a piece's card shows its picture", cards.grid.get_child(0).get_child(0).get_child(0) is PieceIcon, true)
 	cards._input(confirm)
 	check("confirming closes it", cards.visible, false)
+	setup(Vector2i(4, 3), [], pieces({Vector2i(4, 3): "player", Vector2i(2, 1): "desk", Vector2i(3, 1): "pillar"}))
+	cards = arena.get_node("Cards")
+	check("only kinds not met before are shown", card_titles(cards), ["Pillar"])
+	cards.close_button.pressed.emit()
+	check("the button closes it", cards.visible, false)
 	setup(Vector2i(4, 3), [])
 	cards = arena.get_node("Cards")
-	check("a kind met before shows none", cards.visible, false)
-	cards.show_cards([Card.new("First", "One."), Card.new("Second", "Two.")])
-	cards._input(confirm)
-	check("cards follow each other", [cards.visible, cards.title_label.text, cards.text_label.text], [true, "Second", "Two."])
-	cards._input(confirm)
-	check("the last one closes the panel", cards.visible, false)
+	check("a floor of kinds met before shows none", cards.visible, false)
+	var many: Array[Card] = []
+	for index in 12:
+		many.append(Card.new("Card %d" % index, "Some text that is long enough to wrap onto a second line of the card."))
+	cards.show_cards("Many", many)
+	await process_frame
+	await process_frame
+	check("many cards scroll inside the grid", [cards.grid.columns, cards.scroll.custom_minimum_size.y, cards.grid.get_combined_minimum_size().y > CardPanel.MAX_GRID_HEIGHT], [2, float(CardPanel.MAX_GRID_HEIGHT), true])
+	cards.hide()
 	arena.view.ability_bar.get_child(7).pressed.emit()
-	check("the ? after an ability shows its card", [cards.visible, cards.title_label.text, cards.text_label.text], [true, "Dash", arena.player.abilities[3].description])
+	check("the ? after an ability shows its card", [cards.visible, cards.title_label.text, card_titles(cards), cards.close_button.text], [true, "Ability", ["Dash"], "Close"])
+	cards.hide()
+
+
+func card_titles(cards: CardPanel) -> Array:
+	var titles := []
+	for view in cards.grid.get_children():
+		if not view.is_queued_for_deletion():
+			titles.append(view.get_child(0).get_child(-1).get_child(0).text)
+	return titles
+
+
+func test_intro() -> void:
+	var intro: Intro = load("res://combat/intro/intro.tscn").instantiate()
+	root.add_child(intro)
+	var boards := intro.find_children("*", "IntroBoard", true, false)
+	check("every page has a board", [intro.pages.get_child_count(), boards.size()], [6, 6])
+	for board: IntroBoard in boards:
+		check("%s board is an illustration" % board.get_parent().name, [board.arena.demo, board.arena.has_node("Hud") and board.arena.get_node("Hud").visible, board.arena.player != null, board.arena.get_node("Cards").visible], [true, false, true, false])
+	var dash: IntroBoard = boards[3]
+	check("the dash board shows where the dash catches the player", [dash.arena.enemies()[0].turns_until_dash, dash.arena.danger.is_empty()], [1, false])
+	check("the turn board shows the cells Move reaches", boards[1].arena.selection.ability.title, "Move / Shove")
+	check("the first page shows", [intro.page, intro.pages.get_child(0).visible, intro.pages.get_child(1).visible, intro.back_button.disabled, intro.page_label.text], [0, true, false, true, "1 / 6"])
+	intro.next_button.pressed.emit()
+	check("Next turns the page", [intro.page, intro.pages.get_child(0).visible, intro.pages.get_child(1).visible, intro.back_button.disabled], [1, false, true, false])
+	intro.back_button.pressed.emit()
+	check("Back turns it back", intro.page, 0)
+	var closed := [false]
+	intro.closed.connect(func(): closed[0] = true)
+	for page in 5:
+		intro.turn_page(1)
+	check("the last page starts the game", [intro.page, intro.next_button.text], [5, "Start"])
+	intro.turn_page(1)
+	check("and Start closes the pages", [closed[0], intro.is_queued_for_deletion()], [true, true])
+	intro.free()
 
 
 func test_cursor() -> void:
@@ -1053,6 +1097,7 @@ func test_loop() -> void:
 	arena = null
 	var loop = load("res://combat/loop/loop_prototype.tscn").instantiate()
 	loop.pause = 0.0
+	loop.show_intro = false
 	root.add_child(loop)
 	check("starts on the first stage", [loop.stage, loop.arena.goal_name, loop.floor_label.text], [0, "elevator", "Floor 1 of %d" % stages.size()])
 	loop.arena.combat_finished.emit(false)

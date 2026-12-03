@@ -39,7 +39,7 @@ func start() -> void:
 # ---- Input ----
 
 func _unhandled_input(event: InputEvent) -> void:
-	if arena.finished:
+	if arena.finished or arena.demo:
 		return
 	if event is InputEventMouse:
 		point_at(grid.local_to_map(grid.make_input_local(event).position), event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)

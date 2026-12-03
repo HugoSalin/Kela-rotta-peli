@@ -8,15 +8,18 @@ extends EditorPlugin
 # - When a piece's skin in combat/skins changes, or an image a skin uses, the piece tiles
 #   are drawn again, so painted stages show the pieces as the game will. Project > Tools >
 #   Combat: Redraw piece tiles does the same by hand.
+# - Project > Tools > Project Guide shows combat/GUIDE.md, the how-to for the project.
 
 const StageCheck := preload("stage_check.gd")
 const StageDock := preload("stage_dock.gd")
+const GuideWindow := preload("guide_window.gd")
 
 const SKIN_FOLDER := "res://combat/skins/"
 const TILE_TOOL := "res://combat/tools/make_piece_tiles.gd"
 const PIECE_IMAGE_FOLDER := "res://combat/tiles/pieces/"
 const PIECE_TILE_SET := "res://combat/tiles/piece_tiles.tres"
 const REDRAW := "Combat: Redraw piece tiles"
+const GUIDE := "Project Guide"
 # Several changes within this many seconds lead to one redraw.
 const REDRAW_DELAY := 0.5
 
@@ -24,6 +27,7 @@ var dock: EditorDock
 # The skins being watched for changes.
 var skins: Array[Resource] = []
 var redraw_timer: Timer
+var guide: AcceptDialog
 
 
 func _enter_tree() -> void:
@@ -36,6 +40,9 @@ func _enter_tree() -> void:
 	redraw_timer.timeout.connect(redraw_piece_tiles)
 	add_child(redraw_timer)
 	add_tool_menu_item(REDRAW, redraw_piece_tiles)
+	guide = GuideWindow.new()
+	EditorInterface.get_base_control().add_child(guide)
+	add_tool_menu_item(GUIDE, guide.open)
 	var files := EditorInterface.get_resource_filesystem()
 	files.filesystem_changed.connect(watch_skins)
 	files.resources_reimported.connect(_on_resources_reimported)
@@ -46,6 +53,8 @@ func _exit_tree() -> void:
 	remove_dock(dock)
 	dock.queue_free()
 	remove_tool_menu_item(REDRAW)
+	remove_tool_menu_item(GUIDE)
+	guide.queue_free()
 	var files := EditorInterface.get_resource_filesystem()
 	files.filesystem_changed.disconnect(watch_skins)
 	files.resources_reimported.disconnect(_on_resources_reimported)

@@ -13,6 +13,10 @@ const PAN_SPEED := 600.0
 
 func _ready() -> void:
 	arena.ready.connect(center_on_player)
+	# An illustration doesn't pan; whoever shows it places the camera.
+	if arena.demo:
+		set_process(false)
+		set_process_unhandled_input(false)
 
 
 func center_on_player() -> void:

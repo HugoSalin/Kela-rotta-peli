@@ -97,7 +97,7 @@ func _ready() -> void:
 func build_ability_bar() -> void:
 	for index in arena.player.abilities.size():
 		ability_buttons.append(add_button("", selection.select.bind(index)))
-		add_button("?", func(): cards.show_cards([arena.player.abilities[index].card()]))
+		add_button("?", func(): cards.show_cards("Ability", [arena.player.abilities[index].card()]))
 
 
 func add_button(text: String, on_pressed: Callable) -> Button:

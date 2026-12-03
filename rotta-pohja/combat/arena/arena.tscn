@@ -10,6 +10,18 @@
 [ext_resource type="TileSet" path="res://combat/tiles/decor_tiles.tres" id="8_decor"]
 [ext_resource type="Script" path="res://combat/arena/arena_camera.gd" id="9_camera"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.13, 0.14, 0.17, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.34, 0.4, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="Arena" type="Node2D"]
 script = ExtResource("1_arena")
 
@@ -97,9 +109,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Cards/Center"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="Margin" type="MarginContainer" parent="Cards/Center/Panel"]
 layout_mode = 2
@@ -112,31 +126,29 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Heading" type="HBoxContainer" parent="Cards/Center/Panel/Margin/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Swatch" type="ColorRect" parent="Cards/Center/Panel/Margin/Rows/Heading"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="TitleLabel" type="Label" parent="Cards/Center/Panel/Margin/Rows/Heading"]
+[node name="TitleLabel" type="Label" parent="Cards/Center/Panel/Margin/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-
-[node name="TextLabel" type="Label" parent="Cards/Center/Panel/Margin/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(440, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-autowrap_mode = 3
-
-[node name="HintLabel" type="Label" parent="Cards/Center/Panel/Margin/Rows"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.7, 0.75, 1)
-theme_override_font_sizes/font_size = 13
-text = "Click or press Enter to continue"
 horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Cards/Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="Cards/Center/Panel/Margin/Rows/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="CloseButton" type="Button" parent="Cards/Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+text = "Start"
