@@ -37,14 +37,12 @@ func set_skipped(stage: PackedScene, skip: bool) -> void:
 	emit_changed()
 
 
-# Swaps the stage with its neighbor: `by` is -1 for the one before it, 1 for the one after.
-func move(stage: PackedScene, by: int) -> void:
-	var from := stages.find(stage)
-	var to := from + by
-	if from == -1 or to < 0 or to >= stages.size():
+# Moves the stage so it is played at `place` (0 is first); the others keep their order.
+func move_to(stage: PackedScene, place: int) -> void:
+	if stage not in stages:
 		return
-	stages[from] = stages[to]
-	stages[to] = stage
+	stages.erase(stage)
+	stages.insert(clampi(place, 0, stages.size()), stage)
 	emit_changed()
 
 

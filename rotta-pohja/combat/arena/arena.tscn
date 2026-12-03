@@ -39,6 +39,7 @@ script = ExtResource("9_camera")
 [node name="Hud" type="CanvasLayer" parent="."]
 
 [node name="StatusLabel" type="Label" parent="Hud"]
+custom_minimum_size = Vector2(300, 0)
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 200.0

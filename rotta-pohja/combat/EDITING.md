@@ -22,11 +22,13 @@ Project > Project Settings > Plugins.
 A dock named **Combat stages** (next to FileSystem / History) lists every stage in the
 order they are played.
 
-- **Tick / untick** a stage to put it in or leave it out of play. A skipped stage keeps its
-  place, so ticking it again puts it back where it was.
-- **Up / down arrows** move the selected stage earlier or later.
-- **Double-click** or the pencil button opens it; the play button plays only that stage.
-- **New stage** makes a stage, adds it at the end and opens it.
+- **Drag** a stage up or down to change when it is played.
+- **The checkbox** puts the stage in play (ticked) or skips it (unticked). A skipped stage
+  keeps its place, so ticking it again puts it back where it was. Clicking the name only
+  selects the row.
+- **The pencil** on a row (or double-clicking it) opens the stage; **the play button**
+  plays only that stage.
+- **New stage** at the bottom makes a stage, adds it at the end and opens it.
 
 The order is saved in `stages/stage_list.tres` as soon as you change it. A stage file made
 some other way (e.g. by copying one) is added to the end of the list the next time the
@@ -66,7 +68,7 @@ dock looks, and a deleted one is dropped.
 6. Save (Ctrl+S). The stage is checked and any problem is written to the Output panel:
    no Player start or more than one, a piece with no floor under it, a goal without a name,
    no way to win...
-7. Play it with the dock's play button or **F6** (Run Current Scene).
+7. Play it with the play button on its row in the dock, or **F6** (Run Current Scene).
 
 The automated tests check that every stage, played or skipped, can be won.
 

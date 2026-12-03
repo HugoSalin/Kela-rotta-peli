@@ -1,18 +1,19 @@
 @tool
 extends EditorDock
 
-# The Combat stages dock: lists every stage in the order they are played. Here a stage can
-# be moved up or down, turned off so the game skips it, opened, played on its own, and
-# new stages can be made. Every change is saved to combat/stages/stage_list.tres at once.
+# The Combat stages dock: every stage in the order they are played. Each row has a checkbox
+# that turns the stage on or off (an unticked stage is skipped in play), the stage's name,
+# and buttons to open it for editing or play it on its own. Drag a row to move the stage.
+# Every change is saved to combat/stages/stage_list.tres at once.
 
 const ARENA_SCENE := "res://combat/arena/arena.tscn"
+const CHECK_COLUMN := 0
+const NAME_COLUMN := 1
+# The ids of the buttons on each row.
+enum RowButton { EDIT, PLAY }
 
 var list: StageList
 var tree: Tree
-var up_button: Button
-var down_button: Button
-var open_button: Button
-var play_button: Button
 var new_stage_dialog: ConfirmationDialog
 var new_stage_name: LineEdit
 
@@ -26,28 +27,15 @@ func _ready() -> void:
 	var rows := VBoxContainer.new()
 	add_child(rows)
 	var help := Label.new()
-	help.text = "Played from top to bottom. Untick a stage to leave it out of play. Double-click to open."
+	help.text = "Played from top to bottom. Drag a stage to move it; untick it to skip it."
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(help)
-	tree = Tree.new()
-	tree.hide_root = true
-	tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tree.custom_minimum_size.y = 200
-	tree.item_selected.connect(update_buttons)
-	tree.item_edited.connect(_on_item_edited)
-	tree.item_activated.connect(open_selected)
-	rows.add_child(tree)
-	var buttons := HBoxContainer.new()
-	rows.add_child(buttons)
-	up_button = add_button(buttons, "MoveUp", "Move up: played earlier", move_selected.bind(-1))
-	down_button = add_button(buttons, "MoveDown", "Move down: played later", move_selected.bind(1))
-	open_button = add_button(buttons, "Edit", "Open the stage to edit it", open_selected)
-	play_button = add_button(buttons, "PlayScene", "Play only this stage", play_selected)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buttons.add_child(spacer)
-	var new_button := add_button(buttons, "Add", "Make a new stage", ask_new_stage_name)
+	rows.add_child(make_tree())
+	var new_button := Button.new()
 	new_button.text = "New stage"
+	new_button.icon = editor_icon("Add")
+	new_button.pressed.connect(ask_new_stage_name)
+	rows.add_child(new_button)
 	make_new_stage_dialog()
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(refresh)
 	refresh()
@@ -59,14 +47,27 @@ func _exit_tree() -> void:
 		files.filesystem_changed.disconnect(refresh)
 
 
-func add_button(row: HBoxContainer, icon: String, tooltip: String, on_pressed: Callable) -> Button:
-	var button := Button.new()
-	button.icon = EditorInterface.get_editor_theme().get_icon(icon, "EditorIcons")
-	button.tooltip_text = tooltip
-	button.flat = true
-	button.pressed.connect(on_pressed)
-	row.add_child(button)
-	return button
+func make_tree() -> Tree:
+	tree = Tree.new()
+	tree.hide_root = true
+	tree.columns = 2
+	# The checkbox column is only as wide as the checkbox, so clicking a stage's name selects
+	# it without turning it on or off.
+	tree.set_column_expand(CHECK_COLUMN, false)
+	tree.set_column_custom_minimum_width(CHECK_COLUMN, 28)
+	tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tree.custom_minimum_size.y = 200
+	tree.item_edited.connect(_on_item_edited)
+	tree.item_activated.connect(func(): open_stage(selected_stage()))
+	tree.button_clicked.connect(_on_button_clicked)
+	tree.set_drag_forwarding(_get_drag_data, _can_drop_data, _drop_data)
+	# While dragging, a line between rows shows where the stage would go.
+	tree.drop_mode_flags = Tree.DROP_MODE_INBETWEEN
+	return tree
+
+
+func editor_icon(icon: String) -> Texture2D:
+	return EditorInterface.get_editor_theme().get_icon(icon, "EditorIcons")
 
 
 # ---- The list ----
@@ -85,17 +86,19 @@ func refresh() -> void:
 		var played := not list.is_skipped(stage)
 		if played:
 			number += 1
-		item.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
-		item.set_editable(0, true)
-		item.set_checked(0, played)
-		item.set_text(0, "%d. %s" % [number, stage_title(stage)] if played else "%s (skipped)" % stage_title(stage))
-		item.set_tooltip_text(0, stage.resource_path)
 		item.set_metadata(0, stage)
+		item.set_cell_mode(CHECK_COLUMN, TreeItem.CELL_MODE_CHECK)
+		item.set_editable(CHECK_COLUMN, true)
+		item.set_checked(CHECK_COLUMN, played)
+		item.set_tooltip_text(CHECK_COLUMN, "Ticked: played. Unticked: skipped.")
+		item.set_text(NAME_COLUMN, "%d. %s" % [number, stage_title(stage)] if played else "%s (skipped)" % stage_title(stage))
+		item.set_tooltip_text(NAME_COLUMN, stage.resource_path)
 		if not played:
-			item.set_custom_color(0, EditorInterface.get_editor_theme().get_color("font_disabled_color", "Editor"))
+			item.set_custom_color(NAME_COLUMN, EditorInterface.get_editor_theme().get_color("font_disabled_color", "Editor"))
+		item.add_button(NAME_COLUMN, editor_icon("Edit"), RowButton.EDIT, false, "Open the stage to edit it")
+		item.add_button(NAME_COLUMN, editor_icon("PlayScene"), RowButton.PLAY, false, "Play only this stage")
 		if stage == selected:
-			item.select(0)
-	update_buttons()
+			item.select(NAME_COLUMN)
 
 
 # "managers_office.tscn" reads "Managers office".
@@ -109,43 +112,65 @@ func selected_stage() -> PackedScene:
 	return item.get_metadata(0) if item else null
 
 
-func update_buttons() -> void:
-	var stage := selected_stage()
-	var place := list.stages.find(stage)
-	up_button.disabled = stage == null or place == 0
-	down_button.disabled = stage == null or place == list.stages.size() - 1
-	open_button.disabled = stage == null
-	play_button.disabled = stage == null
-
-
 func save() -> void:
 	ResourceSaver.save(list, StageList.PATH)
 
 
-# ---- Changing the list ----
+# ---- Clicks on a row ----
 
 # The checkbox was clicked: ticked is played, unticked is skipped.
 func _on_item_edited() -> void:
 	var item := tree.get_edited()
-	list.set_skipped(item.get_metadata(0), not item.is_checked(0))
+	list.set_skipped(item.get_metadata(0), not item.is_checked(CHECK_COLUMN))
 	save()
 	refresh.call_deferred()
 
 
-func move_selected(by: int) -> void:
-	list.move(selected_stage(), by)
+func _on_button_clicked(item: TreeItem, _column: int, id: int, _mouse_button: int) -> void:
+	var stage: PackedScene = item.get_metadata(0)
+	match id:
+		RowButton.EDIT:
+			open_stage(stage)
+		RowButton.PLAY:
+			EditorInterface.play_custom_scene(stage.resource_path)
+
+
+func open_stage(stage: PackedScene) -> void:
+	if stage:
+		EditorInterface.open_scene_from_path(stage.resource_path)
+
+
+# ---- Dragging a row to move the stage ----
+
+func _get_drag_data(at_position: Vector2) -> Variant:
+	var item := tree.get_item_at_position(at_position)
+	if item == null:
+		return null
+	var preview := Label.new()
+	preview.text = item.get_text(NAME_COLUMN)
+	tree.set_drag_preview(preview)
+	return {"combat_stage": item.get_metadata(0)}
+
+
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	return data is Dictionary and data.has("combat_stage")
+
+
+# The stage goes above or below the row it was dropped on, or last if dropped below all rows.
+func _drop_data(at_position: Vector2, data: Variant) -> void:
+	var stage: PackedScene = data.combat_stage
+	var target := tree.get_item_at_position(at_position)
+	var place := list.stages.size()
+	if target:
+		place = list.stages.find(target.get_metadata(0))
+		if tree.get_drop_section_at_position(at_position) > 0:
+			place += 1
+		# The stage leaves its old place first, which moves the places after it up by one.
+		if list.stages.find(stage) < place:
+			place -= 1
+	list.move_to(stage, place)
 	save()
 	refresh()
-
-
-func open_selected() -> void:
-	if selected_stage():
-		EditorInterface.open_scene_from_path(selected_stage().resource_path)
-
-
-func play_selected() -> void:
-	if selected_stage():
-		EditorInterface.play_custom_scene(selected_stage().resource_path)
 
 
 # ---- New stages ----
@@ -184,7 +209,7 @@ func create_stage() -> void:
 	file.close()
 	EditorInterface.get_resource_filesystem().update_file(path)
 	refresh()
-	EditorInterface.open_scene_from_path(path)
+	open_stage(load(path))
 	print("Combat stages: made %s. Paint the room on Background and the pieces on Entities, then set the objective on the Arena node." % path)
 
 
