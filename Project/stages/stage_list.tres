@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StageList" format=3]
+
+[ext_resource type="Script" path="res://stages/stage_list.gd" id="1_g6g5r"]
+[ext_resource type="PackedScene" path="res://stages/lobby.tscn" id="2_aqvr5"]
+[ext_resource type="PackedScene" path="res://stages/open_office.tscn" id="3_0pj7g"]
+[ext_resource type="PackedScene" path="res://stages/mailroom.tscn" id="4_ja88c"]
+[ext_resource type="PackedScene" path="res://stages/break_room.tscn" id="5_pyfag"]
+[ext_resource type="PackedScene" path="res://stages/waiting_room.tscn" id="6_it1fp"]
+[ext_resource type="PackedScene" path="res://stages/archive.tscn" id="7_cdcwj"]
+[ext_resource type="PackedScene" path="res://stages/elevator_hall.tscn" id="8_cduer"]
+[ext_resource type="PackedScene" path="res://stages/job_fair.tscn" id="9_hgadd"]
+[ext_resource type="PackedScene" path="res://stages/managers_office.tscn" id="10_svcbj"]
+[ext_resource type="PackedScene" path="res://stages/copy_room.tscn" id="11_ymlh0"]
+[ext_resource type="PackedScene" path="res://stages/server_room.tscn" id="12_jya6y"]
+[ext_resource type="PackedScene" path="res://stages/hr_desk.tscn" id="13_475g6"]
+[ext_resource type="PackedScene" path="res://stages/employment.tscn" id="14_8dlxq"]
+
+[resource]
+script = ExtResource("1_g6g5r")
+stages = Array[PackedScene]([ExtResource("2_aqvr5"), ExtResource("3_0pj7g"), ExtResource("4_ja88c"), ExtResource("5_pyfag"), ExtResource("6_it1fp"), ExtResource("7_cdcwj"), ExtResource("8_cduer"), ExtResource("9_hgadd"), ExtResource("10_svcbj"), ExtResource("11_ymlh0"), ExtResource("12_jya6y"), ExtResource("13_475g6"), ExtResource("14_8dlxq")])

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="PieceSkin" format=3 uid="uid://tac1rxvoq7hv"]
+
+[ext_resource type="Script" uid="uid://c54f15pay3cos" path="res://skins/piece_skin.gd" id="1_05f1a"]
+
+[resource]
+script = ExtResource("1_05f1a")

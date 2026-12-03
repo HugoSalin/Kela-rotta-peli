@@ -1,5 +1,0 @@
-[gd_scene format=3 uid="uid://bn1f4i2hwdr5t"]
-
-[node name="Taisteluareena" type="Node2D" unique_id=887901621]
-
-[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1168991178]

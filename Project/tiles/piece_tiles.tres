@@ -1,0 +1,135 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://tiles/pieces/player.png" id="1_ln2v8"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/enemy.png" id="2_1syd0"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/goal.png" id="3_gt88y"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/application.png" id="4_016wr"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/cv.png" id="5_47yhk"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/tax_card.png" id="6_mcb1i"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/intern.png" id="7_m5uq3"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/manager.png" id="8_df456"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/desk.png" id="9_ckvfu"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/pillar.png" id="10_uqlnd"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/chair.png" id="11_kr03x"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/keycard.png" id="12_tc0cq"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/wet_floor.png" id="13_ngtyr"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/elevator.png" id="14_rko5n"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3dki5"]
+resource_name = "Player start"
+texture = ExtResource("1_ln2v8")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "player"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nmnxn"]
+resource_name = "Rival"
+texture = ExtResource("2_1syd0")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "enemy"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_33yvp"]
+resource_name = "Goal"
+texture = ExtResource("3_gt88y")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "goal"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d7u2b"]
+resource_name = "Document: application"
+texture = ExtResource("4_016wr")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "application"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ihafs"]
+resource_name = "Document: CV"
+texture = ExtResource("5_47yhk")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "cv"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_socuh"]
+resource_name = "Document: tax card"
+texture = ExtResource("6_mcb1i")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "tax_card"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jfg5j"]
+resource_name = "Intern"
+texture = ExtResource("7_m5uq3")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "intern"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2pepi"]
+resource_name = "Manager"
+texture = ExtResource("8_df456")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "manager"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yok42"]
+resource_name = "Desk"
+texture = ExtResource("9_ckvfu")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "desk"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q3kv6"]
+resource_name = "Pillar"
+texture = ExtResource("10_uqlnd")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "pillar"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xxvmr"]
+resource_name = "Office chair"
+texture = ExtResource("11_kr03x")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "chair"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nrrlm"]
+resource_name = "Key card"
+texture = ExtResource("12_tc0cq")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "keycard"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5eytd"]
+resource_name = "Wet floor"
+texture = ExtResource("13_ngtyr")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "wet_floor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g5fqb"]
+resource_name = "Elevator (brings rivals)"
+texture = ExtResource("14_rko5n")
+texture_region_size = Vector2i(80, 70)
+0:0/0 = 0
+0:0/0/custom_data_0 = "elevator"
+
+[resource]
+tile_shape = 3
+tile_offset_axis = 1
+tile_size = Vector2i(80, 70)
+custom_data_layer_0/name = "kind"
+custom_data_layer_0/type = 4
+sources/0 = SubResource("TileSetAtlasSource_3dki5")
+sources/1 = SubResource("TileSetAtlasSource_nmnxn")
+sources/2 = SubResource("TileSetAtlasSource_jfg5j")
+sources/3 = SubResource("TileSetAtlasSource_2pepi")
+sources/4 = SubResource("TileSetAtlasSource_yok42")
+sources/5 = SubResource("TileSetAtlasSource_q3kv6")
+sources/6 = SubResource("TileSetAtlasSource_xxvmr")
+sources/7 = SubResource("TileSetAtlasSource_nrrlm")
+sources/8 = SubResource("TileSetAtlasSource_5eytd")
+sources/9 = SubResource("TileSetAtlasSource_g5fqb")
+sources/10 = SubResource("TileSetAtlasSource_33yvp")
+sources/11 = SubResource("TileSetAtlasSource_d7u2b")
+sources/12 = SubResource("TileSetAtlasSource_ihafs")
+sources/13 = SubResource("TileSetAtlasSource_socuh")

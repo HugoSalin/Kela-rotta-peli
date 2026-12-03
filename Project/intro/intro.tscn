@@ -1,0 +1,283 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://intro/intro.gd" id="1_intro"]
+[ext_resource type="Script" path="res://intro/intro_board.gd" id="2_board"]
+[ext_resource type="PackedScene" path="res://intro/boards/goal.tscn" id="3_goal"]
+[ext_resource type="PackedScene" path="res://intro/boards/turn.tscn" id="4_turn"]
+[ext_resource type="PackedScene" path="res://intro/boards/rivals.tscn" id="5_rivals"]
+[ext_resource type="PackedScene" path="res://intro/boards/dash.tscn" id="6_dash"]
+[ext_resource type="PackedScene" path="res://intro/boards/fight.tscn" id="7_fight"]
+[ext_resource type="PackedScene" path="res://intro/boards/pieces.tscn" id="8_pieces"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.13, 0.14, 0.17, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.34, 0.4, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Intro" type="CanvasLayer"]
+layer = 3
+script = ExtResource("1_intro")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.09, 0.11, 0.92)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="Rows" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Heading" type="Label" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.75, 1)
+theme_override_font_sizes/font_size = 14
+text = "HOW TO PLAY"
+
+[node name="Pages" type="MarginContainer" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Findajob" type="HBoxContainer" parent="Center/Panel/Margin/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Words" type="VBoxContainer" parent="Center/Panel/Margin/Rows/Pages/Findajob"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows/Pages/Findajob/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Find a job"
+
+[node name="Text" type="Label" parent="Center/Panel/Margin/Rows/Pages/Findajob/Words"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "You are a rat on benefits, carrying a job application form. Kela says: find a job.
+
+Each floor of the office has an objective, shown at the top of the screen. Often it is to reach the goal, the blue outline. Win a floor and you go up to the next one."
+autowrap_mode = 3
+
+[node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Findajob"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("2_board")
+board = ExtResource("3_goal")
+ability = 1
+rivals_warn = false
+
+[node name="Yourturn" type="HBoxContainer" parent="Center/Panel/Margin/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Words" type="VBoxContainer" parent="Center/Panel/Margin/Rows/Pages/Yourturn"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows/Pages/Yourturn/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Your turn"
+
+[node name="Text" type="Label" parent="Center/Panel/Margin/Rows/Pages/Yourturn/Words"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "On your turn, choose an ability with its button or number key (1 to 4), then pick a green cell: click it, or move the cursor with WASD and press Enter.
+
+Move / Shove (1) steps to a cell next to you. Pick your own cell to wait.
+
+Pan the view with the arrow keys or by dragging with the right mouse button. C brings it back to you."
+autowrap_mode = 3
+
+[node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Yourturn"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("2_board")
+board = ExtResource("4_turn")
+ability = 1
+rivals_warn = false
+
+[node name="Rivals" type="HBoxContainer" parent="Center/Panel/Margin/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Words" type="VBoxContainer" parent="Center/Panel/Margin/Rows/Pages/Rivals"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows/Pages/Rivals/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Rivals"
+
+[node name="Text" type="Label" parent="Center/Panel/Margin/Rows/Pages/Rivals/Words"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Other job-seekers want your form. After each of your turns, every rival takes a step toward you.
+
+If a rival starts its turn next to you, it takes your form and you start the floor again. Never end your turn right next to one."
+autowrap_mode = 3
+
+[node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Rivals"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("2_board")
+board = ExtResource("5_rivals")
+ability = 1
+rivals_warn = false
+
+[node name="Dashes" type="HBoxContainer" parent="Center/Panel/Margin/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Words" type="VBoxContainer" parent="Center/Panel/Margin/Rows/Pages/Dashes"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows/Pages/Dashes/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Dashes"
+
+[node name="Text" type="Label" parent="Center/Panel/Margin/Rows/Pages/Dashes/Words"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Every few turns a rival dashes two cells in a straight line. A yellow ring and line warn you a turn ahead.
+
+The red cells are where the dash will catch you: its line and the cells around where it lands. Be off them when your turn ends."
+autowrap_mode = 3
+
+[node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Dashes"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("2_board")
+board = ExtResource("6_dash")
+ability = 1
+rivals_warn = true
+
+[node name="Fightback" type="HBoxContainer" parent="Center/Panel/Margin/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Words" type="VBoxContainer" parent="Center/Panel/Margin/Rows/Pages/Fightback"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows/Pages/Fightback/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Fight back"
+
+[node name="Text" type="Label" parent="Center/Panel/Margin/Rows/Pages/Fightback/Words"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Shove a rival next to you with Move / Shove: it is pushed back and stunned for a turn. Shoved into something, it is stunned longer and loses a dot.
+
+The dots are its motivation; with none left it gives up. You can also throw paperwork at it from a distance (2), throw a desk on it (3) or dash through it (4)."
+autowrap_mode = 3
+
+[node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Fightback"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("2_board")
+board = ExtResource("7_fight")
+ability = 1
+rivals_warn = false
+
+[node name="Theoffice" type="HBoxContainer" parent="Center/Panel/Margin/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Words" type="VBoxContainer" parent="Center/Panel/Margin/Rows/Pages/Theoffice"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows/Pages/Theoffice/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "The office"
+
+[node name="Text" type="Label" parent="Center/Panel/Margin/Rows/Pages/Theoffice/Words"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Floors hold more: desks, pillars, office chairs, wet floor, key cards, elevators that bring new rivals and more.
+
+Before a floor starts, a card explains each thing you haven't met yet. The ? next to an ability explains it."
+autowrap_mode = 3
+
+[node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Theoffice"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("2_board")
+board = ExtResource("8_pieces")
+ability = 1
+rivals_warn = false
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SkipButton" type="Button" parent="Center/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Skip"
+
+[node name="Spacer" type="Control" parent="Center/Panel/Margin/Rows/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackButton" type="Button" parent="Center/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Back"
+
+[node name="PageLabel" type="Label" parent="Center/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="Center/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Next"
