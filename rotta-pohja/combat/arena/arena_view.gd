@@ -22,8 +22,6 @@ const WARNING_COLOR := Color(1.0, 0.85, 0.2)
 const SELECTION_COLOR := Color.WHITE
 # A skin's texture is drawn this dark on a faded entity.
 const FADED_TINT := Color(0.5, 0.5, 0.55)
-# Between the room and the objective above it, and between the ability bar and the prompt.
-const LABEL_GAP := 6.0
 
 
 # How an entity looked at one moment of the turn. The rules settle a whole turn at once;
@@ -57,17 +55,27 @@ class Drawn:
 @onready var arena: Arena = get_parent()
 @onready var grid: HexGrid = $"../Background"
 @onready var selection: Selection = $"../Selection"
-@onready var status_label: Label = $StatusLabel
-@onready var ability_bar: HBoxContainer = $AbilityBar
-@onready var prompt_label: Label = $PromptLabel
+@onready var status_label: Label = $"../Hud/StatusLabel"
+@onready var ability_bar: HBoxContainer = $"../Hud/AbilityBar"
+@onready var prompt_label: Label = $"../Hud/PromptLabel"
 @onready var cards: CardPanel = $"../Cards"
 
 var drawn: Dictionary[Entity, Drawn] = {}
 # The danger cells and the obstacles' cells as of the current point of the animation.
 var shown_danger: Array[Vector2i] = []
 var shown_obstacles: Array[Vector2i] = []
-# The animation of the current turn; null when nothing is animating.
+# The animation of the current turn; null when nothing is animating. It plays the player's
+# action first, then the actions of every other piece at the same time, so a turn takes
+# about as long with many enemies as with one.
 var animation: Tween
+# The changes of the piece acting now, in order. It is added to `animation` once the piece
+# has finished acting; null until the piece changes something.
+var step: Tween
+# Whether a step of a piece other than the player was added this turn; the next one plays
+# at the same time as it.
+var others_started := false
+# Shows the board as it was after the last piece acted, once all their steps have played.
+var final_state := Callable()
 # One button per ability, in the order of Player.abilities.
 var ability_buttons: Array[Button] = []
 
@@ -77,23 +85,11 @@ func _ready() -> void:
 	arena.entity_moved.connect(_on_entity_moved)
 	arena.entity_blocked.connect(_on_entity_blocked)
 	arena.entity_removed.connect(_on_entity_removed)
-	arena.entity_acted.connect(show_state.unbind(1))
+	arena.entity_acted.connect(_on_entity_acted)
 	arena.turn_started.connect(_on_turn_started)
 	arena.turn_ended.connect(_on_turn_ended)
 	selection.changed.connect(refresh)
 	arena.ready.connect(build_ability_bar)
-	place_labels()
-
-
-# The objective goes above the room and the prompt below it, as wide as the room; the
-# ability bar is centered between the room and the prompt.
-func place_labels() -> void:
-	var room := room_bounds()
-	status_label.position = Vector2(room.position.x, room.position.y - status_label.size.y - LABEL_GAP)
-	status_label.size.x = room.size.x
-	ability_bar.position = Vector2(room.get_center().x - ability_bar.size.x / 2, room.end.y)
-	prompt_label.position = Vector2(room.position.x, ability_bar.get_rect().end.y + LABEL_GAP)
-	prompt_label.size.x = room.size.x
 
 
 # A button for each ability; clicking it chooses the ability, as its number key does. The
@@ -120,7 +116,7 @@ func _process(_delta: float) -> void:
 
 # ---- Following the rules ----
 
-# A change during a turn joins the turn's animation, in order; outside a turn it shows at once.
+# A change during a turn joins the step of the piece acting; outside a turn it shows at once.
 
 func _on_entity_added(entity: Entity) -> void:
 	var piece := Drawn.new()
@@ -129,31 +125,70 @@ func _on_entity_added(entity: Entity) -> void:
 	drawn[entity] = piece
 	if animation:
 		piece.visible = false
-		animation.tween_callback(func(): piece.visible = true)
+		current_step().tween_callback(func(): piece.visible = true)
 
 
 func _on_entity_moved(entity: Entity, _from: Vector2i, to: Vector2i) -> void:
 	if animation:
-		entity.motion.play_move(animation, drawn[entity], grid.map_to_local(to))
+		entity.motion.play_move(current_step(), drawn[entity], grid.map_to_local(to))
 	else:
 		drawn[entity].position = grid.map_to_local(to)
 
 
 func _on_entity_blocked(entity: Entity, toward: Vector2i) -> void:
 	if animation:
-		entity.motion.play_blocked(animation, drawn[entity], grid.map_to_local(entity.cell), grid.map_to_local(toward))
+		entity.motion.play_blocked(current_step(), drawn[entity], grid.map_to_local(entity.cell), grid.map_to_local(toward))
 
 
 func _on_entity_removed(entity: Entity) -> void:
 	if animation:
-		animation.tween_callback(func(): drawn.erase(entity))
+		current_step().tween_callback(func(): drawn.erase(entity))
 	else:
 		drawn.erase(entity)
 
 
-# The danger cells, the obstacles and every entity's look as the rules have them now. During
-# a turn they are shown once the animation gets here, so each action's effect is seen in its turn.
+# A piece has finished acting. Outside a turn the board is shown as it is now. During a turn
+# the piece's step joins the animation: the player's on its own, followed by the board as
+# it was after the player's action; the others' together, followed by the board at the end.
+func _on_entity_acted(entity: Entity) -> void:
+	if not animation:
+		show_state()
+		return
+	var state := state_now()
+	if entity == arena.player:
+		add_step(false)
+		animation.tween_callback(state)
+	else:
+		add_step(true)
+		final_state = state
+
+
+func current_step() -> Tween:
+	if step == null:
+		step = create_tween()
+	return step
+
+
+# Adds the acting piece's step to the animation, after what is there or, if `together`, at
+# the same time as the other pieces' steps.
+func add_step(together: bool) -> void:
+	if step == null:
+		return
+	if together and others_started:
+		animation.parallel().tween_subtween(step)
+	else:
+		animation.tween_subtween(step)
+	others_started = others_started or together
+	step = null
+
+
 func show_state() -> void:
+	state_now().call()
+
+
+# A function that shows the danger cells, the obstacles and every entity's look as the rules
+# have them now, to be called when the animation reaches this point.
+func state_now() -> Callable:
 	var danger := arena.danger
 	var obstacles: Array[Vector2i] = []
 	var looks: Dictionary[Entity, Look] = {}
@@ -167,10 +202,7 @@ func show_state() -> void:
 		for entity in looks:
 			if drawn.has(entity):
 				drawn[entity].look = looks[entity]
-	if animation:
-		animation.tween_callback(apply)
-	else:
-		apply.call()
+	return apply
 
 
 # ---- The animation of a turn ----
@@ -179,9 +211,14 @@ func show_state() -> void:
 func _on_turn_started() -> void:
 	finish()
 	animation = create_tween()
+	others_started = false
+	final_state = Callable()
 
 
 func _on_turn_ended() -> void:
+	add_step(true)
+	if final_state.is_valid():
+		animation.tween_callback(final_state)
 	animation.tween_callback(finish)
 
 
@@ -190,6 +227,9 @@ func finish() -> void:
 	if animation:
 		animation.kill()
 		animation = null
+	if step:
+		step.kill()
+		step = null
 	drawn.clear()
 	for entity in arena.entities:
 		_on_entity_added(entity)
@@ -201,11 +241,7 @@ func position_of(entity: Entity) -> Vector2:
 	return drawn[entity].position
 
 
-# The rectangle around everything shown: the room and the labels.
-func bounds() -> Rect2:
-	return room_bounds().merge(status_label.get_rect()).merge(ability_bar.get_rect()).merge(prompt_label.get_rect())
-
-
+# The rectangle around every floor cell, in the arena's coordinates.
 func room_bounds() -> Rect2:
 	var half := Vector2(grid.tile_set.tile_size) / 2
 	var result := Rect2(grid.map_to_local(grid.cells.keys()[0]) - half, half * 2)

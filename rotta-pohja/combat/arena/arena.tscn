@@ -8,6 +8,7 @@
 [ext_resource type="TileSet" path="res://combat/tiles/floor_tiles.tres" id="6_floor"]
 [ext_resource type="TileSet" path="res://combat/tiles/piece_tiles.tres" id="7_pieces"]
 [ext_resource type="TileSet" path="res://combat/tiles/decor_tiles.tres" id="8_decor"]
+[ext_resource type="Script" path="res://combat/arena/arena_camera.gd" id="9_camera"]
 
 [node name="Arena" type="Node2D"]
 script = ExtResource("1_arena")
@@ -32,25 +33,44 @@ tile_set = ExtResource("8_decor")
 [node name="View" type="Node2D" parent="."]
 script = ExtResource("3_view")
 
-[node name="StatusLabel" type="Label" parent="View"]
-offset_top = -50.0
-offset_right = 560.0
-offset_bottom = -10.0
+[node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("9_camera")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="StatusLabel" type="Label" parent="Hud"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 200.0
+offset_top = 12.0
+offset_right = -200.0
+offset_bottom = 48.0
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="AbilityBar" type="HBoxContainer" parent="View"]
-offset_left = -120.0
-offset_top = 524.0
-offset_right = 680.0
-offset_bottom = 556.0
+[node name="AbilityBar" type="HBoxContainer" parent="Hud"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = -44.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="PromptLabel" type="Label" parent="View"]
-offset_top = 560.0
-offset_right = 560.0
-offset_bottom = 584.0
+[node name="PromptLabel" type="Label" parent="Hud"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -36.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
@@ -58,6 +78,7 @@ horizontal_alignment = 1
 script = ExtResource("4_selection")
 
 [node name="Cards" type="CanvasLayer" parent="."]
+layer = 2
 visible = false
 script = ExtResource("5_cards")
 

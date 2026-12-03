@@ -118,6 +118,7 @@ func _initialize() -> void:
 func run() -> void:
 	test_grid()
 	test_layout()
+	test_camera()
 	test_room()
 	test_decor()
 	test_kinds()
@@ -132,6 +133,7 @@ func run() -> void:
 	test_throw_desk()
 	test_dash_ability()
 	await test_signals()
+	test_animation_with_many_enemies()
 	test_several_enemies()
 	test_mouse()
 	test_cards()
@@ -163,9 +165,42 @@ func test_grid() -> void:
 
 func test_layout() -> void:
 	setup(Vector2i(4, 3), [])
-	var shown := arena.view.bounds()
 	check("the ability buttons fit in their bar", arena.view.ability_bar.get_combined_minimum_size().x <= arena.view.ability_bar.size.x, true)
-	check("which is centered and no taller than the game's window", [arena.position + shown.get_center(), shown.size.y <= ProjectSettings.get_setting("display/window/size/viewport_height")], [root.get_visible_rect().size / 2, true])
+	var screen := root.get_visible_rect()
+	var labels := [arena.view.status_label, arena.view.ability_bar, arena.view.prompt_label]
+	check("the labels and buttons are on a layer of their own, inside the window, so the camera doesn't move them", labels.map(func(label): return label.get_parent() is CanvasLayer and screen.encloses(label.get_global_rect())), [true, true, true])
+
+
+func test_camera() -> void:
+	if arena:
+		arena.free()
+	arena = load(StageList.FOLDER + "open_office.tscn").instantiate()
+	root.add_child(arena)
+	var camera: ArenaCamera = arena.get_node("Camera")
+	check("the camera starts centered on the player", [camera.is_current(), camera.position], [true, arena.grid.map_to_local(arena.player.cell)])
+	var drag := InputEventMouseMotion.new()
+	drag.relative = Vector2(40, 30)
+	drag.button_mask = MOUSE_BUTTON_MASK_RIGHT
+	# From the middle of the room, so the drags don't reach its edge.
+	camera.position = arena.view.room_bounds().get_center()
+	var start := camera.position
+	camera._unhandled_input(drag)
+	check("dragging with the right button pans: the room follows the mouse", camera.position, start - Vector2(40, 30))
+	drag.button_mask = MOUSE_BUTTON_MASK_MIDDLE
+	camera._unhandled_input(drag)
+	check("so does the middle button", camera.position, start - Vector2(80, 60))
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	camera._unhandled_input(drag)
+	check("the left button doesn't pan", camera.position, start - Vector2(80, 60))
+	camera.pan(Vector2(100000, -100000))
+	var room := arena.view.room_bounds()
+	check("the camera's center stays inside the room", camera.position, Vector2(room.end.x, room.position.y))
+	var center := InputEventAction.new()
+	center.action = "camera_center"
+	center.pressed = true
+	camera._unhandled_input(center)
+	check("C centers it on the player again", camera.position, arena.grid.map_to_local(arena.player.cell))
+	check("the arrow keys pan the camera, and only WASD moves the cursor", [InputMap.action_get_events("camera_up")[0].physical_keycode, InputMap.action_get_events("combat_up").map(func(key): return key.physical_keycode)], [KEY_UP, [KEY_W]])
 
 
 func test_kinds() -> void:
@@ -191,7 +226,6 @@ func test_room() -> void:
 		background.set_cell(Vector2i(9, 0), 0, Kinds.FLOOR_TILE))
 	check("the room's cells are the painted ones", [arena.grid.cells.size(), arena.grid.has(Vector2i(4, 3)), arena.grid.has(Vector2i(9, 0))], [63, false, true])
 	check("the painted floor is shown, the painted pieces are not: the view draws them", [arena.grid.visible, arena.entity_tiles.visible], [true, false])
-	check("the labels are as wide as the room", [arena.view.status_label.size.x, arena.view.prompt_label.size.x], [arena.view.room_bounds().size.x, arena.view.room_bounds().size.x])
 	check("a hole can't be walked on", arena.selection.action_cells().has(Vector2i(4, 3)), false)
 	check("a hole blocks sight, as a wall does", [arena.has_line_of_sight(Vector2i(4, 2), Vector2i(4, 4)), arena.has_line_of_sight(Vector2i(3, 2), Vector2i(3, 4))], [false, true])
 	press("2")
@@ -660,6 +694,25 @@ func test_signals() -> void:
 	await create_timer(0.3).timeout
 	check("and one fewer once it has landed, before the animation is over", [arena.view.drawn[enemy].look.pips, arena.view.animation != null], [2, true])
 	arena.view.finish()
+
+
+# Every piece but the player acts at the same time in the animation, so a turn with many
+# enemies takes about as long as with one.
+func test_animation_with_many_enemies() -> void:
+	var walkers := [Vector2i(8, 0), Vector2i(8, 2), Vector2i(8, 4), Vector2i(8, 6), Vector2i(7, 0), Vector2i(7, 6)]
+	for count in [1, walkers.size()]:
+		setup(Vector2i(0, 3), walkers.slice(0, count))
+		for enemy in arena.enemies():
+			enemy.turns_until_dash = 99
+		# The player waits; the rivals walk.
+		arena.selection.pick(arena.player.cell)
+		var tween := arena.view.animation
+		var frames := 0
+		while tween.is_valid() and tween.is_running():
+			tween.custom_step(0.05)
+			frames += 1
+		check("a turn with %d walking rivals is over in under 0.6 seconds" % count, frames * 0.05 < 0.6, true)
+		check("and every rival is drawn on its new cell", arena.enemies().all(func(enemy): return arena.view.position_of(enemy) == arena.grid.map_to_local(enemy.cell)), true)
 
 
 func test_several_enemies() -> void:

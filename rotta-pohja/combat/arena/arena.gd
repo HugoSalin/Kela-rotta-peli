@@ -91,13 +91,6 @@ func _ready() -> void:
 		enemy.aim()
 	turns_left = queue_turns
 	view.animation_finished.connect(announce)
-	get_viewport().size_changed.connect(center_in_viewport)
-	center_in_viewport()
-
-
-# Centers everything the view shows, labels included, so none of it falls off the screen.
-func center_in_viewport() -> void:
-	position = get_viewport_rect().size / 2 - view.bounds().get_center()
 
 
 # ---- Changing the board ----

@@ -5,7 +5,7 @@ extends Node
 # combat/stages/stage_list.tres, which the Combat stages dock edits.
 # Later the platformer will start each combat itself, and this scene can go.
 
-@onready var floor_label: Label = $FloorLabel
+@onready var floor_label: Label = $Hud/FloorLabel
 
 # Seconds between the end of a combat and the next one.
 var pause := 1.5
