@@ -1,74 +1,101 @@
-# Editing combat stages in the Godot editor
+# Combat: where things are, and how to edit stages
 
-The **Combat stage tools** plugin is turned on in the project settings
-(Project > Project Settings > Plugins). It keeps the stage tiles up to date and adds
-two commands under **Project > Tools**.
+## Folders
+
+| Folder      | What is in it |
+|-------------|---------------|
+| `arena/`    | One combat: the rules (`arena.gd`), the scene every stage inherits (`arena.tscn`), the hex grid, the player's selection and the view that draws it all. |
+| `entities/` | Every kind of piece (player, enemies, desk, goal, ...), their base class, the player's abilities, and `kinds.gd`, the list of kinds a stage can paint. |
+| `cards/`    | The explanation cards shown the first time the player meets a piece or opens an ability's `?`. |
+| `skins/`    | One skin per kind of piece: the image it is drawn with. |
+| `tiles/`    | The tile sets stages are painted with: floor, decoration and pieces. |
+| `stages/`   | The stages, and `stage_list.tres`: their order and which are played. |
+| `loop/`     | A stand-in for the real game that plays the stages one after another. |
+| `tools/`    | `make_piece_tiles.gd`, which draws the piece tiles. |
+| `tests/`    | The automated tests. |
+
+The editor tools are in `addons/combat_stage_tools/` and are turned on in
+Project > Project Settings > Plugins.
+
+## The Combat stages dock
+
+A dock named **Combat stages** (next to FileSystem / History) lists every stage in the
+order they are played.
+
+- **Tick / untick** a stage to put it in or leave it out of play. A skipped stage keeps its
+  place, so ticking it again puts it back where it was.
+- **Up / down arrows** move the selected stage earlier or later.
+- **Double-click** or the pencil button opens it; the play button plays only that stage.
+- **New stage** makes a stage, adds it at the end and opens it.
+
+The order is saved in `stages/stage_list.tres` as soon as you change it. A stage file made
+some other way (e.g. by copying one) is added to the end of the list the next time the
+dock looks, and a deleted one is dropped.
+
+## Make a stage
+
+1. **New stage** in the Combat stages dock. (By hand: right-click `arena/arena.tscn` >
+   New Inherited Scene, and save it in `stages/`.)
+2. Select **Background** in the Scene dock and paint the room with floor tiles in the
+   **TileMap** panel at the bottom. Every painted cell is floor; empty cells are walls.
+3. Select **Entities** and paint the pieces. The palette on the left of the TileMap panel
+   lists them by name:
+
+   | Piece | What it does |
+   |---|---|
+   | Player start | Where the player begins. Exactly one per stage. |
+   | Rival | Walks toward the player; every third turn dashes 2 cells after a warning. |
+   | Intern | A rival that dashes every turn and gives up sooner. |
+   | Manager | A rival that never gives up and can't be shoved. |
+   | Desk | Blocks the way; the player can throw it. |
+   | Pillar | Blocks the way and the line of sight. |
+   | Office chair | Shoved, it rolls and pushes a rival along. |
+   | Key card | Locks the goal until the player picks it up. |
+   | Wet floor | Whoever steps straight onto it slides on. |
+   | Elevator (brings rivals) | A new rival steps out every 4 turns. |
+   | Goal | Ending a turn on it wins, unless something locks it. |
+   | Document: application / CV / tax card | Like the key card; each is named in the objective. |
+
+4. Select the root **Arena** node and set the objective in the Inspector. A stage can have
+   several; the player wins when any one is met:
+   - **Goal Name**: needed if you painted a goal. The objective reads "Reach the <name>."
+   - **Queue Turns**: the player wins after surviving this many turns (-1 for none).
+   - **Defeat Enemies**: the player wins when every rival has given up.
+5. Paint decoration on **Backdrop** (drawn under the floor: walls, windows) and **Decor**
+   (drawn over the floor: rugs, plants, papers). Neither changes the game.
+6. Save (Ctrl+S). The stage is checked and any problem is written to the Output panel:
+   no Player start or more than one, a piece with no floor under it, a goal without a name,
+   no way to win...
+7. Play it with the dock's play button or **F6** (Run Current Scene).
+
+The automated tests check that every stage, played or skipped, can be won.
 
 ## Change how a piece looks
 
-Every kind of piece has a skin in `combat/skins/<kind>.tres` (`desk.tres`,
-`player.tres`, `enemy.tres`, `elevator.tres`, ... and `paperwork.tres` for thrown
-paperwork).
+1. Put the image anywhere in the project, e.g. `art/desk.png`.
+2. Double-click `skins/desk.tres` and drag the image onto **Texture** in the Inspector.
+3. If needed, adjust **Fit** (scale the image to fit a cell, keeping its shape), **Scale**
+   and **Offset** (in pixels from the cell's center).
 
-1. Put your image anywhere in the project, e.g. `art/desk.png`.
-2. Double-click `combat/skins/desk.tres` in the FileSystem dock.
-3. Drag the image onto **Texture** in the Inspector.
-4. Adjust it if needed:
-   - **Fit**: on, the image is scaled to fit a cell (64 x 64), keeping its shape. Off,
-     it is drawn at its own size.
-   - **Scale**: grows or shrinks it after fitting.
-   - **Offset**: moves it from the cell's center, in pixels.
-
-The game draws the texture in place of the plain shape. The labels, motivation dots,
-dash warnings and the darkening of a stunned rival or a locked goal stay on top of it.
+The game draws the image in place of the plain shape; labels, health dots and warnings stay
+on top. The piece tiles in the palette and on painted stages are redrawn by themselves
+within a second. If they ever aren't, use **Project > Tools > Combat: Redraw piece tiles**.
 Clear Texture to get the plain shape back.
 
-The plugin draws the piece tiles again by itself (after half a second), so the pieces
-painted on the stages show the new look in the editor too. If it ever doesn't, use
-**Project > Tools > Combat: Redraw piece tiles**.
+## Change the floor and decoration tiles
 
-## Paint the floor and the decoration
+`tiles/floor_tiles.tres` and `tiles/decor_tiles.tres` are yours to edit: open one and drag
+your own image into the TileSet panel to add an atlas, or edit `floor_tiles.png` /
+`decor_tiles.png`. Floor tiles must be hexes of 80 x 70 pixels to fit the cells; decor
+tiles are 32 x 32 squares. No tool writes over these two.
 
-A stage has four tile layers. Select one in the Scene dock, then paint in the
-**TileMap** panel at the bottom of the editor.
+`tiles/piece_tiles.tres` and `tiles/pieces/` are made by the tool: change pieces through
+their skins instead.
 
-| Layer        | Tile set                 | What it does                                                    |
-|--------------|--------------------------|-----------------------------------------------------------------|
-| `Backdrop`   | `combat/decor_tiles.tres` | Only for the eye, drawn under the floor: walls, windows, outside. |
-| `Background` | `combat/floor_tiles.tres` | The room. **Every painted cell is floor**, whichever floor tile it has; an empty cell is a wall. |
-| `Decor`      | `combat/decor_tiles.tres` | Only for the eye, drawn over the floor and under the pieces: rugs, plants, papers. |
-| `Entities`   | `combat/piece_tiles.tres` | The pieces (see below).                                         |
+## Add a new kind of piece
 
-Nothing on `Backdrop` or `Decor` changes the game. The decor tiles are 32 x 32 squares,
-not hexes, so they can go anywhere.
-
-To use your own art, open `floor_tiles.tres` or `decor_tiles.tres` and drag an image
-into the **TileSet** panel's atlas list, or edit `floor_tiles.png` / `decor_tiles.png`.
-New floor tiles must be hexes of 80 x 70 to fit the cells. These two tile sets are yours:
-no tool writes over them.
-
-## Make a new stage
-
-1. **Project > Tools > Combat: New stage...**, type a name, press Create. The stage is
-   saved as `combat/stages/NN_name.tscn`, numbered after the last stage, and opened.
-   (By hand: right-click `combat/arena.tscn` > New Inherited Scene, and save it in
-   `combat/stages/`.)
-2. Select **Background** and paint the room's shape with floor tiles.
-3. Select **Entities** and paint the pieces with the tiles of `piece_tiles.tres`:
-   player start, rival, intern, manager, desk, pillar, office chair, key card, wet floor,
-   elevator (it brings a rival every 4 turns), goal, and the three documents.
-4. Select the root **Arena** node and set the objective in the Inspector:
-   - **Goal Name**: what the goal is called, if you painted one ("Reach the elevator.").
-   - **Queue Turns**: the player wins after this many turns (-1 for none).
-   - **Defeat Enemies**: the player wins when every rival has given up.
-5. Paint `Backdrop` and `Decor` as you like.
-6. Save (Ctrl+S). The plugin checks the stage and writes any problem to the Output panel:
-   no player or more than one, a piece with no floor under it, a goal without a name, no
-   objective...
-7. Press **F6** (Run Current Scene) to play the stage on its own. The stage loop
-   (`combat/loop_prototype.tscn`) plays every stage in the order of the file names.
-
-## Adding a new kind of piece
-
-Add it at the end of `Kinds.ALL` in `combat/kinds.gd`, make a skin for it in
-`combat/skins/`, and run **Combat: Redraw piece tiles**: it adds the kind's tile.
+1. Make its class in `entities/`.
+2. Add it at the **end** of `Kinds.ALL` in `entities/kinds.gd`, with the name the palette
+   shows. Painted stages refer to pieces by their place in that list, so never reorder it.
+3. Right-click `skins/` > Create New > Resource > PieceSkin, saved as `<kind>.tres`.
+4. **Project > Tools > Combat: Redraw piece tiles** adds its tile to the palette.

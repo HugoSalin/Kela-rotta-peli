@@ -1,11 +1,17 @@
 extends SceneTree
 
-# Tests the combat arena by pressing keys. Run from the repository root; exits with 1 on a failure:
+# Tests the combat rules, view and stages, mostly by pressing keys the way a player would.
+# Each check prints a line only when it fails. Run from the repository root; it exits with 1
+# if any check failed:
 #   timeout 40 godot --headless --path rotta-pohja --script res://combat/tests/arena_test.gd
+#
+# Key strings for press(): W A S D move the cursor, E picks the cell under it, 1-4 choose
+# an ability.
 
 const KEYS := {"W": "combat_up", "S": "combat_down", "A": "combat_left", "D": "combat_right", "E": "ui_accept", "1": "combat_ability_1", "2": "combat_ability_2", "3": "combat_ability_3", "4": "combat_ability_4"}
 const FAR := Vector2i(8, 6)
-var stages := preload("res://combat/loop_prototype.gd").stage_scenes()
+# The stages the loop plays, in order.
+var stages := StageList.load_list().playable()
 
 var arena: Arena
 var results: Array[bool] = []
@@ -20,11 +26,12 @@ func check(what: String, actual, expected) -> void:
 		print("FAIL %s | expected %s | actual %s" % [what, expected, actual])
 
 
-# `paint` changes the tiles of the new arena before it starts.
+# Starts a fresh arena (arena.tscn: a 9 by 7 room) with the player and plain enemies on the
+# given cells. `paint` may change the arena's tile layers before it starts.
 func setup(player: Vector2i, enemy_cells: Array, paint := func(_painted: Arena): pass) -> void:
 	if arena:
 		arena.free()
-	arena = load("res://combat/arena.tscn").instantiate()
+	arena = load("res://combat/arena/arena.tscn").instantiate()
 	paint.call(arena)
 	root.add_child(arena)
 	arena.combat_finished.connect(func(won): results.append(won))
@@ -42,7 +49,7 @@ func pieces(kinds: Dictionary[Vector2i, String]) -> Callable:
 		var tiles: TileMapLayer = painted.get_node("Entities")
 		tiles.clear()
 		for cell in kinds:
-			tiles.set_cell(cell, 0, Kinds.tile(kinds[cell]))
+			tiles.set_cell(cell, Kinds.source_id(kinds[cell]), Kinds.PIECE_TILE)
 
 
 func desks() -> Array:
@@ -128,6 +135,7 @@ func run() -> void:
 	test_several_enemies()
 	test_mouse()
 	test_cards()
+	test_stage_list()
 	test_stages_can_be_won()
 	await test_loop()
 	print("%d checks, %d failed" % [checks, fails])
@@ -881,18 +889,36 @@ func test_manager() -> void:
 	check("a rival shoved into it is knocked, the manager is not", [arena.enemies()[0].health, manager.stunned_turns], [2, 98])
 
 
-# Tries every sequence of moves and shoves (not picking desks), so it fails when a stage can't be won with them.
-# The throws are left out: with them the search takes too long, and a stage that can be won
-# without them can be won.
+func test_stage_list() -> void:
+	var list: StageList = StageList.load_list().duplicate()
+	check("the stage list has every stage file, and only those", list.match_folder(), false)
+	var first := list.stages[0]
+	var second := list.stages[1]
+	list.set_skipped(first, true)
+	check("a skipped stage is not played", list.playable().has(first), false)
+	list.set_skipped(first, false)
+	list.move(second, -1)
+	check("moving a stage up swaps it with the one before", [list.stages[0], list.stages[1], list.playable()[0]], [second, first, second])
+	list.move(second, -1)
+	check("the first stage can't move further up", list.stages[0], second)
+	list.stages.pop_back()
+	list.stages.append(null)
+	check("a new stage file is added at the end and a missing one dropped", [list.match_folder(), list.stages.size(), list.stages.has(null)], [true, StageList.scene_files().size(), false])
+
+
+# Searches every sequence of moves and shoves on each stage, played or skipped, and fails
+# for a stage none of them wins. Throws and desk picks are left out because they make the
+# search too slow; a stage that can be won without them can certainly be won with them.
 func test_stages_can_be_won() -> void:
-	for scene in stages:
+	for path in StageList.scene_files():
+		var scene: PackedScene = load(path)
 		if arena:
 			arena.free()
 		arena = scene.instantiate()
 		root.add_child(arena)
 		# The search shows nothing, and without the view a turn is much faster.
 		arena.view.free()
-		# States are tried nearest to a win first: those to try, listed by how far they are.
+		# Board states still to try, grouped by remaining(): the nearest to a win is tried first.
 		var seen := {state_key(snapshot()): true}
 		var to_try: Array[Array] = [[snapshot()]]
 		var can_win := false
@@ -938,7 +964,7 @@ func remaining() -> int:
 	return result
 
 
-# The arena's own snapshot, with what else a turn changes.
+# The arena's own snapshot plus what else a turn changes: the turns left and cooldowns.
 func snapshot() -> Dictionary:
 	var saved := arena.snapshot()
 	saved.turns_left = arena.turns_left
@@ -946,7 +972,8 @@ func snapshot() -> Dictionary:
 	return saved
 
 
-# What tells two snapshots apart, whichever entities hold the values.
+# A value that is equal for two snapshots of the same board state, so the search can skip
+# states it has seen. It leaves out object references, which differ between snapshots.
 func state_key(saved: Dictionary) -> Array:
 	var values := func(state: Dictionary) -> Array: return state.values().filter(func(value): return typeof(value) != TYPE_OBJECT)
 	return [saved.turns_left, saved.cooldowns, saved.board.map(func(entity): return entity.get_script()), saved.states.map(values)]
@@ -968,7 +995,7 @@ func restore(saved: Dictionary) -> void:
 func test_loop() -> void:
 	arena.free()
 	arena = null
-	var loop = load("res://combat/loop_prototype.tscn").instantiate()
+	var loop = load("res://combat/loop/loop_prototype.tscn").instantiate()
 	loop.pause = 0.0
 	root.add_child(loop)
 	check("starts on the first stage", [loop.stage, loop.arena.goal_name, loop.floor_label.text], [0, "elevator", "Floor 1 of %d" % stages.size()])

@@ -1,0 +1,44 @@
+class_name Ability
+extends RefCounted
+
+# Something the player can do on a turn, chosen with a number key or its button. The player
+# picks one or more cells for it, then it is used. Player.abilities lists them.
+
+var title: String
+# What it does, in words for the player.
+var description: String
+# Turns it can't be used after using it; 0 for none.
+var cooldown: int
+var turns_until_ready := 0
+# One entry per cell the player picks, in order: how near to and how far from the player the
+# cell may be, and the prompt shown while picking it.
+var min_reaches: Array[int]
+var reaches: Array[int]
+var prompts: Array[String]
+# Its picks must lie on one of the six straight lines from the player.
+var straight: bool
+# func(picked: Array[Vector2i], cell: Vector2i) -> bool: may `cell` be the next pick, after
+# the cells picked so far?
+var can_pick: Callable
+# Another ability that takes over when the first pick suits it and not this one, if it is
+# ready. Move uses it so that picking a desk next to the player starts Throw desk.
+var hands_over_to: Ability
+# func(picked: Array[Vector2i]): does it, once every cell is picked.
+var use: Callable
+
+
+func _init(a_title: String, a_description: String, a_cooldown: int, a_min_reaches: Array[int], a_reaches: Array[int], a_prompts: Array[String], a_can_pick: Callable, a_use: Callable, a_straight := false, a_hands_over_to: Ability = null) -> void:
+	title = a_title
+	description = a_description
+	cooldown = a_cooldown
+	min_reaches = a_min_reaches
+	reaches = a_reaches
+	prompts = a_prompts
+	can_pick = a_can_pick
+	use = a_use
+	straight = a_straight
+	hands_over_to = a_hands_over_to
+
+
+func card() -> Card:
+	return Card.new(title, description)

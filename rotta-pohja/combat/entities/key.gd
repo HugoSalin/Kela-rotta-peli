@@ -1,10 +1,10 @@
 class_name Key
 extends Entity
 
-# The goal stays locked until the player has picked up every key, each by ending an action
-# on its cell.
+# An item that locks the goal until the player picks it up by ending a turn on its cell.
+# The key card and the documents are keys.
 
-# What the objective calls it.
+# Its name in the objective text.
 var called := "key"
 var body_color := Color.WHITE
 

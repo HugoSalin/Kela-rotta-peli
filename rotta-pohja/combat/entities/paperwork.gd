@@ -1,7 +1,8 @@
 class_name Paperwork
 extends Entity
 
-# Thrown paperwork: on the board only while it flies.
+# Paperwork the player throws at an enemy. It is on the board only while it flies, so the
+# view can animate the throw.
 
 
 func _init(start_cell: Vector2i) -> void:

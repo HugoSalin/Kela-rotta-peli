@@ -1,7 +1,8 @@
 class_name Elevator
 extends Entity
 
-# Keeps bringing enemies: one steps out every few turns, when nothing stands on it.
+# Brings new enemies onto the board: one steps out every EVERY turns, unless something
+# stands on the elevator.
 
 const EVERY := 4
 

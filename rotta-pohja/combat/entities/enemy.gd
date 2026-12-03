@@ -1,7 +1,9 @@
 class_name Enemy
 extends Entity
 
-# An enemy rat that hunts the player's form.
+# An enemy rat (a "rival" in the game's texts) that chases the player to take the job
+# application form. Catching the player loses the combat. Enemies give up and leave when
+# their health (called motivation in the game) runs out.
 
 # A dash goes up to DASH_LENGTH cells in a straight line.
 const DASH_LENGTH := 2
@@ -15,13 +17,14 @@ const STUNNED_COLOR := Color(0.5, 0.5, 0.55)
 # It dashes on every third turn.
 var dash_every := 3
 var turns_until_dash := dash_every
+# Motivation in the game's texts. At 0 it gives up and leaves the board.
 var health := START_HEALTH
 # How many cells it walks on a turn without a dash.
 var speed := 1
 var body_color := COLOR
 # How many of its next turns it skips.
 var stunned_turns := 0
-# The side its next dash goes; set when the dash warning starts. NO_SIDE before.
+# The direction of its next dash, fixed when the warning starts; NO_SIDE when none is coming.
 var dash_side := HexGrid.NO_SIDE
 
 
@@ -40,11 +43,9 @@ func placed() -> void:
 
 # ---- Its turn ----
 
-# A stunned enemy skips its turn. When its countdown ends it dashes along the line fixed
-# when the warning started, through other enemies, and takes the form if the player is on the
-# line or next to where it ends.
-# Otherwise it takes the form if it is next to the player, or else walks along the shortest
-# path to the player, as far as its speed and the free cells allow.
+# A stunned enemy skips its turn. Otherwise, when its countdown reaches 0 it dashes; if not,
+# it catches the player when next to them, or else walks toward them. Then, if it dashes
+# next turn, it picks the direction and starts the warning.
 func take_turn() -> void:
 	if stunned_turns > 0:
 		stunned_turns -= 1
@@ -59,9 +60,10 @@ func take_turn() -> void:
 	aim()
 
 
-# An enemy on the line loses health. It moves over the cells of its line without an enemy,
-# also those an enemy just gave up, and takes the form on the line and next to where it ends.
-# A slide on wet floor ends the dash where the slide ends.
+# Dashes along the line it warned of. Other enemies on the line lose health and are jumped
+# over; it lands on the last cell without one (a cell an enemy just left by giving up counts).
+# It attacks every cell of the line and the cells around where it lands. Sliding on wet
+# floor ends the dash where the slide ends.
 func dash() -> void:
 	turns_until_dash = dash_every
 	var line := dash_cells()
@@ -78,6 +80,7 @@ func dash() -> void:
 	arena.threaten(line + arena.grid.neighbors(cell).filter(func(near): return near not in line and near != start and not arena.is_obstacle(near)))
 
 
+# Walks up to `speed` cells along the shortest path toward the player.
 func hunt() -> void:
 	for walked in speed:
 		var step := arena.path_step(self, arena.player.cell)
@@ -85,12 +88,14 @@ func hunt() -> void:
 			arena.move(self, step)
 
 
-# Before a turn on which it dashes, the line is fixed: the direction of its next path step.
+# On the turn before a dash, fixes the dash's direction: toward its next step on the path to
+# the player. From then on the player sees the warning.
 func aim() -> void:
 	if turns_until_dash == 1:
 		dash_side = arena.grid.side_between(cell, arena.path_step(self, arena.player.cell))
 
 
+# Next to the player at the start of its turn: it takes the form.
 func grab() -> void:
 	arena.take_form()
 
@@ -101,8 +106,9 @@ func is_next_to_player() -> bool:
 
 # ---- Its dash ----
 
-# The cells its dash would cross now: it stops before an obstacle or the edge. Enemies and
-# the player don't shorten it, so the warning shows the whole line.
+# The cells its dash would cross from where it stands now: up to DASH_LENGTH, stopping
+# before an obstacle or a wall. Enemies and the player don't shorten it, so the warning
+# shows the whole line.
 func dash_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	var step := cell
@@ -116,8 +122,8 @@ func dash_cells() -> Array[Vector2i]:
 
 # ---- What the player does to it ----
 
-# A shove pushes it one cell and stuns it. If something is behind it, it stays and is
-# knocked; an enemy behind it is knocked too.
+# Being shoved pushes it one cell and stuns it. If something is behind it, it stays and is
+# knocked instead, and so is an enemy behind it.
 func shove(side: int) -> void:
 	var behind := arena.grid.step(cell, side)
 	if arena.is_free(behind):
@@ -131,7 +137,7 @@ func shove(side: int) -> void:
 		other.knock()
 
 
-# Hitting something hard stuns it longer and costs health.
+# Being knocked against something, or hit by a thrown desk: stunned longer and loses health.
 func knock() -> void:
 	stun(KNOCK_STUN)
 	hurt()
@@ -141,7 +147,7 @@ func stun(turns: int) -> void:
 	stunned_turns = turns
 
 
-# Thrown paperwork calls off a dash it warns of and costs health.
+# Hit by thrown paperwork: a dash it warns of is called off, and it loses health.
 func hit_by_paper() -> void:
 	cancel_dash()
 	hurt()
@@ -154,7 +160,7 @@ func cancel_dash() -> void:
 		dash_side = HexGrid.NO_SIDE
 
 
-# An enemy without health gives up and leaves.
+# Loses one health; with none left it gives up and leaves the board.
 func hurt() -> void:
 	health -= 1
 	if health <= 0:
