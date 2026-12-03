@@ -7,6 +7,7 @@ extends Entity
 func _init(start_cell: Vector2i) -> void:
 	super(start_cell)
 	solid = false
+	kind = "paperwork"
 	radius = 12.0
 
 

@@ -18,7 +18,7 @@ func take_turn() -> void:
 	turns_until_enemy = max(0, turns_until_enemy - 1)
 	if turns_until_enemy == 0 and arena.is_free(cell):
 		turns_until_enemy = EVERY
-		arena.place(Enemy.new(cell))
+		arena.place(Kinds.create("enemy", cell))
 
 
 func card() -> Card:

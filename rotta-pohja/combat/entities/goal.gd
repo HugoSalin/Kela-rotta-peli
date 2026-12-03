@@ -16,3 +16,7 @@ func _init(start_cell: Vector2i) -> void:
 
 func color() -> Color:
 	return LOCKED_COLOR if arena.is_goal_locked() else COLOR
+
+
+func faded() -> bool:
+	return arena.is_goal_locked()

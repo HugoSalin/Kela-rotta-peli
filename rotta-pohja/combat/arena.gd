@@ -18,7 +18,9 @@ signal combat_finished(won: bool)
 # ---- The stage ----
 
 # A stage is a scene that inherits arena.tscn: its room is painted on Background, its pieces
-# on Entities, and it sets these.
+# on Entities, and it sets these. Every cell painted on Background is floor, whichever floor
+# tile it has; a cell without one is a wall. Backdrop (under the floor) and Decor (over it)
+# are only for the eye: what is painted there changes nothing in the game.
 # Objective "reach a place": the stage has a goal, which this names.
 @export var goal_name := ""
 # Objective "queue number": the player wins after this many turns. -1 if the stage has none.

@@ -13,6 +13,8 @@ const RANGE_COLOR := Color(0.23, 0.33, 0.28)
 const DANGER_COLOR := Color(0.45, 0.1, 0.1)
 const WARNING_COLOR := Color(1.0, 0.85, 0.2)
 const SELECTION_COLOR := Color.WHITE
+# A skin's texture is drawn this dark on a faded entity.
+const FADED_TINT := Color(0.5, 0.5, 0.55)
 # Between the room and the objective above it, and between the ability bar and the prompt.
 const LABEL_GAP := 6.0
 
@@ -22,6 +24,7 @@ class Look:
 	var color: Color
 	var label: String
 	var pips: int
+	var faded: bool
 	# The warning of its next move: the ring and the line.
 	var warned: bool
 	var warning: Array[Vector2i]
@@ -30,6 +33,7 @@ class Look:
 		color = entity.color()
 		label = entity.label()
 		pips = entity.pips()
+		faded = entity.faded()
 		warned = entity.has_warning()
 		warning = entity.warning_cells()
 
@@ -262,7 +266,8 @@ func draw_cells() -> void:
 			inner_marks[cell] = mark
 	for entity in drawn:
 		if entity.shape == Entity.Shape.HEX and drawn[entity].visible:
-			draw_hex(drawn[entity].position, drawn[entity].look.color)
+			if not draw_skin(entity, drawn[entity].position):
+				draw_hex(drawn[entity].position, drawn[entity].look.color)
 	for cell in inner_marks:
 		draw_colored_polygon(hex_corners(grid.map_to_local(cell), 0.6), inner_marks[cell])
 
@@ -282,7 +287,8 @@ func draw_warning(entity: Entity) -> void:
 
 
 func draw_mark(entity: Entity) -> void:
-	draw_polyline(hex_corners(drawn[entity].position, 0.85), drawn[entity].look.color, 5.0)
+	if not draw_skin(entity, drawn[entity].position):
+		draw_polyline(hex_corners(drawn[entity].position, 0.85), drawn[entity].look.color, 5.0)
 	draw_label(entity, drawn[entity].position)
 
 
@@ -292,12 +298,21 @@ func draw_label(entity: Entity, center: Vector2) -> void:
 
 func draw_piece(entity: Entity, center: Vector2) -> void:
 	var look := drawn[entity].look
-	draw_circle(center, entity.radius, look.color)
+	if not draw_skin(entity, center):
+		draw_circle(center, entity.radius, look.color)
 	draw_label(entity, center)
 	for index in look.pips:
 		draw_circle(center + Vector2((index - (look.pips - 1) / 2.0) * 10.0, -28.0), 3.5, SELECTION_COLOR)
 	if look.warned:
 		draw_arc(center, entity.radius + 6.0, 0.0, TAU, 32, WARNING_COLOR, 4.0)
+
+
+# The texture of the entity's skin in place of its shape; false if its kind has none.
+func draw_skin(entity: Entity, center: Vector2) -> bool:
+	var skin := Kinds.skin(entity.kind)
+	if skin:
+		draw_texture_rect(skin.texture, skin.rect_at(center), false, FADED_TINT if drawn[entity].look.faded else Color.WHITE)
+	return skin != null
 
 
 # Closed outline: the first corner is repeated at the end.

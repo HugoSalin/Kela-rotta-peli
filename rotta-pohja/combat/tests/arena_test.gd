@@ -112,7 +112,9 @@ func run() -> void:
 	test_grid()
 	test_layout()
 	test_room()
+	test_decor()
 	test_kinds()
+	test_skins()
 	test_cursor()
 	test_turns()
 	test_queue_number()
@@ -187,6 +189,52 @@ func test_room() -> void:
 	press("2")
 	check("so paperwork can't be thrown across it", arena.selection.action_cells(), [])
 	check("enemies walk around it", arena.path_step(arena.enemies()[0], arena.player.cell) in [Vector2i(3, 3), Vector2i(5, 3)], true)
+
+
+# Other floor tiles, and tiles on the decor layers, change only the look.
+func test_decor() -> void:
+	setup(Vector2i(4, 3), [], func(painted: Arena):
+		var background: TileMapLayer = painted.get_node("Background")
+		background.set_cell(Vector2i(4, 2), 0, Vector2i(2, 0))
+		for layer in ["Backdrop", "Decor"]:
+			var decor: TileMapLayer = painted.get_node(layer)
+			for x in range(-4, 30):
+				for y in range(-4, 30):
+					decor.set_cell(Vector2i(x, y), 0, Vector2i(0, 0)))
+	check("a cell with another floor tile is floor too", [arena.grid.cells.size(), arena.grid.has(Vector2i(4, 2))], [63, true])
+	check("tiles on Backdrop and Decor add no cells, pieces or walls", [arena.entities.size(), arena.selection.action_cells().size()], [1, 7])
+	check("the backdrop is drawn under the floor and the decor over it", [arena.get_node("Backdrop").z_index < arena.grid.z_index, arena.get_node("Decor").get_index() > arena.grid.get_index()], [true, true])
+
+
+func test_skins() -> void:
+	var skin: PieceSkin = load(Kinds.SKIN_FOLDER + "desk.tres")
+	var saved_texture := skin.texture
+	skin.texture = null
+	check("a kind's skin without a texture, or no skin, leaves its plain shape", [Kinds.skin("desk"), Kinds.skin("no such kind")], [null, null])
+	setup(Vector2i(4, 3), [Vector2i(4, 0)], pieces({Vector2i(4, 3): "player", Vector2i(2, 2): "desk", Vector2i(6, 2): "elevator"}))
+	check("a painted piece knows its kind", arena.entities.map(func(entity): return entity.kind), ["desk", "player", "elevator", ""])
+	var texture := PlaceholderTexture2D.new()
+	texture.size = Vector2(128, 32)
+	skin.texture = texture
+	check("a skin with a texture is used", Kinds.skin("desk"), skin)
+	check("which is fitted to a cell, keeping its shape", skin.rect_at(Vector2(100, 100)), Rect2(Vector2(68, 92), Vector2(64, 16)))
+	skin.scale = 2.0
+	skin.offset = Vector2(0, -10)
+	check("then scaled and moved", skin.rect_at(Vector2(100, 100)), Rect2(Vector2(36, 74), Vector2(128, 32)))
+	skin.fit = false
+	skin.scale = 1.0
+	check("or drawn at its own size", skin.rect_at(Vector2.ZERO).size, Vector2(128, 32))
+	var goal: Entity = Goal.new(Vector2i(0, 0))
+	arena.add(goal)
+	check("a goal is drawn faded only while locked", goal.faded(), false)
+	arena.add(Keycard.new(Vector2i(1, 1)))
+	var rival: Entity = arena.enemies()[0]
+	rival.stunned_turns = 1
+	arena.view.finish()
+	check("a stunned rival and a locked goal are drawn faded", [arena.view.drawn[rival].look.faded, arena.view.drawn[goal].look.faded], [true, true])
+	skin.texture = saved_texture
+	skin.fit = true
+	skin.offset = Vector2.ZERO
 
 
 func test_mouse() -> void:
@@ -720,6 +768,7 @@ func test_elevator() -> void:
 	check("the preview brings no rival", arena.enemies().size(), 1)
 	press("E")
 	check("the next one comes once it is free", [elevator.turns_until_enemy, arena.enemies().size()], [4, 2])
+	check("as a rival kind, so it has the rival's skin", arena.enemies()[1].kind, "enemy")
 
 
 func test_chair() -> void:

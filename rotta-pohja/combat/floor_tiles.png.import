@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3tlrqwenlvjc"
-path="res://.godot/imported/stage_tiles.png-d4d941c031268f219a26c3ce3f08d835.ctex"
+uid="uid://dvqphi840mlh3"
+path="res://.godot/imported/floor_tiles.png-bc9db3ad1c994c44c6952110b9a0f702.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://combat/stage_tiles.png"
-dest_files=["res://.godot/imported/stage_tiles.png-d4d941c031268f219a26c3ce3f08d835.ctex"]
+source_file="res://combat/floor_tiles.png"
+dest_files=["res://.godot/imported/floor_tiles.png-bc9db3ad1c994c44c6952110b9a0f702.ctex"]
 
 [params]
 

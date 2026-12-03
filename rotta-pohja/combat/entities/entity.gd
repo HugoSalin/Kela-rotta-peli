@@ -25,6 +25,8 @@ var is_goal := false
 
 # ---- How it is shown ----
 
+# The name of its kind in Kinds, which picks its skin; empty for one made without a kind.
+var kind := ""
 var motion := Motion.new()
 # A hex fills the cell; a circle has `radius`; a mark is an outline on the cell's floor,
 # for what others can stand on.
@@ -38,6 +40,11 @@ func _init(start_cell: Vector2i) -> void:
 
 func color() -> Color:
 	return Color.WHITE
+
+
+# Drawn darker: it is out of action for now, as a stunned rival or a locked goal.
+func faded() -> bool:
+	return false
 
 
 # A short text drawn on it.

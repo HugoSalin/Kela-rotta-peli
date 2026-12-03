@@ -167,6 +167,10 @@ func color() -> Color:
 	return STUNNED_COLOR if stunned_turns > 0 else body_color
 
 
+func faded() -> bool:
+	return stunned_turns > 0
+
+
 # One Z for each turn it still skips.
 func label() -> String:
 	return "Z".repeat(stunned_turns)
