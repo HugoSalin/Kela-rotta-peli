@@ -20,7 +20,7 @@ var new_stage_name: LineEdit
 
 func _init() -> void:
 	title = "Combat stages"
-	default_slot = DOCK_SLOT_LEFT_BR
+	default_slot = DOCK_SLOT_RIGHT_BL
 
 
 func _ready() -> void:

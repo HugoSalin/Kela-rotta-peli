@@ -12,8 +12,8 @@ by swapping their images. No code needed for either.
 |---|---|
 | Top middle: **2D / 3D / Script / Game** | Switches the big main view. Stages are edited in **2D**: click it if you see code or an empty 3D space. |
 | Left top: **Scene** | The parts (*nodes*) of the open scene. Click one to select it. |
-| Left bottom: **FileSystem** | The project's files. Double-click a scene (`.tscn`) to open it, a resource (`.tres`) to edit it. **Combat stages** is a tab next to it. |
-| Right: **Inspector** | The settings of whatever is selected. |
+| Left bottom: **FileSystem** | The project's files. Double-click a scene (`.tscn`) to open it, a resource (`.tres`) to edit it. |
+| Right: **Inspector** | The settings of whatever is selected. **Combat stages** is under it. |
 | Bottom: **TileMap**, **Output** ... | Panels. **TileMap** appears when a painting layer is selected; **Output** shows messages. |
 | Top right: play buttons | **F5** plays the game; **F6** plays only the scene that is open. |
 
@@ -28,7 +28,7 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
 
 ## The Combat stages dock
 
-A tab next to **FileSystem**, bottom left. It lists every stage in the order they are played.
+Under the **Inspector**, on the right. It lists every stage in the order they are played.
 
 - **Drag** a row up or down to change the order.
 - **The checkbox**: ticked is played, unticked is skipped. A skipped stage keeps its place.
