@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GameMode" format=3]
+
+[ext_resource type="Script" path="res://game/game_mode.gd" id="1_mode"]
+
+[resource]
+script = ExtResource("1_mode")
+id = "hardcore"
+title = "Hardcore"
+description = "Every floor in one go. No restarts and no second chances: caught once, and you start over from floor 1."
+can_restart = false
+loss_ends_run = true

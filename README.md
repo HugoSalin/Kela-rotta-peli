@@ -9,23 +9,37 @@ A turn-based hex-grid game made with Godot.
 3. Open Godot, click **Import**, and pick `Project/project.godot`.
 4. Press **F5** to play.
 
-To play without Godot, download the Windows build (`Kela-rotta.exe`) and run it. Progress
-is saved on the computer.
+To play without Godot, run the Windows build (`Kela-rotta.exe`), or install the Android
+build (`Kela-rotta.apk`) on a phone or tablet. Progress is saved on the device.
 
 ## Playing
 
-Click a cell, or move the cursor with **W A S D** and press **Enter** or **Space**. Keys
-**1–4** choose the rat's abilities. **Z** takes the last turn back, **R** starts the floor
-again, **Escape** pauses, **F11** switches full screen.
+Three modes:
 
-## Build the Windows version
+- **Story**: every floor up to the boss, with a story and coworkers to talk to. Caught?
+  Take the losing turn back, or start the floor again.
+- **Speedrun**: 5 floors against the clock.
+- **Hardcore**: every floor in one go. Caught once, and you start over from floor 1.
+
+Click a cell, or move the cursor with **W A S D** and press **Enter** or **Space**. Keys
+**1–4** choose the rat's abilities. **R** starts the floor again, **Escape** pauses,
+**F11** switches full screen. The arrow keys pan the camera, the mouse wheel zooms.
+
+On a touch screen, tap a cell to aim and tap it again to pick it. Drag to pan, pinch to
+zoom.
+
+## Build
 
 With the Godot 4.7.1 export templates installed (Editor > Manage Export Templates), use
-**Project > Export > Windows Desktop**, or:
+**Project > Export**, or:
 
 ```
 godot --headless --path Project --export-release "Windows Desktop" ../build/Kela-rotta.exe
+godot --headless --path Project --export-release "Android" ../build/Kela-rotta.apk
 ```
+
+Android also needs the Android SDK and a Java JDK (set in Editor Settings > Export >
+Android) and a signing key; see "Build for Windows and Android" in the Project Guide.
 
 ## Working on the game
 

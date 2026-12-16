@@ -1,0 +1,41 @@
+class_name Boss
+extends Enemy
+
+# The final boss: a rival with more motivation that calls in interns. Each time it loses
+# motivation an intern comes in next to it. When it gives up, every rival gives up with it
+# and the floor is won.
+
+const BOSS_HEALTH := 5
+
+
+func _init(start_cell: Vector2i) -> void:
+	super(start_cell)
+	health = BOSS_HEALTH
+	radius = 56.0
+	body_color = Color(0.2, 0.2, 0.26)
+
+
+func hurt() -> void:
+	health -= 1
+	if health > 0:
+		call_intern()
+		return
+	for enemy in arena.enemies():
+		arena.remove(enemy)
+	arena.end(true, "The boss gave up, and every rival with it. The job is yours!")
+
+
+# An intern comes in on the free cell next to it that is farthest from the player. It aims
+# at once, so its first dash is warned like any other.
+func call_intern() -> void:
+	var free := arena.grid.neighbors(cell).filter(arena.is_free)
+	if free.is_empty():
+		return
+	free.sort_custom(func(a, b): return arena.grid.distance(a, arena.player.cell) > arena.grid.distance(b, arena.player.cell))
+	var intern := Kinds.create("intern", free[0]) as Enemy
+	arena.place(intern)
+	intern.aim()
+
+
+func card() -> Card:
+	return Card.new("Boss", "Walks and dashes like a rival. %d motivation. Each time it loses one, an intern comes in next to it. At 0 every rival gives up: floor cleared." % BOSS_HEALTH, body_color)

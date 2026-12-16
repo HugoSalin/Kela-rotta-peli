@@ -1,7 +1,7 @@
 class_name SettingsPanel
 extends GridContainer
 
-# The settings: full screen, music and sound volume. Each change takes effect and is saved
+# The settings: full screen (not on a phone), music and sound volume. Each change takes effect and is saved
 # at once (see App and SaveData). The main menu and the pause menu show it in a Dialog.
 
 
@@ -16,7 +16,9 @@ func _init() -> void:
 	fullscreen.button_pressed = SaveData.fullscreen
 	fullscreen.toggled.connect(App.set_fullscreen)
 	App.settings_changed.connect(show_fullscreen)
-	add_row("Full screen (F11)", fullscreen)
+	# A phone has no window to make full screen.
+	if not App.is_mobile():
+		add_row("Full screen (F11)", fullscreen)
 	add_row("Music", slider(SaveData.music_volume, App.set_music_volume))
 	var sounds := slider(SaveData.sound_volume, App.set_sound_volume)
 	# Letting go of the slider plays a sound at the new volume.

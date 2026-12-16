@@ -1,8 +1,8 @@
 extends Node
 
 # What lasts for the whole run of the game, across scenes: the settings, the music and the
-# sound effects, the full screen key (F11), and which floor the game scene starts on.
-# It is an autoload, so any script can call App.sound("step").
+# sound effects, the full screen key (F11), the phone's back button, and the mode and floor
+# the game scene starts with. It is an autoload, so any script can call App.sound("step").
 
 # A setting changed, perhaps by a key (F11) rather than in the settings.
 signal settings_changed
@@ -25,12 +25,20 @@ const SOUNDS: Dictionary[String, AudioStream] = {
 	"pickup": preload("res://audio/pickup.wav"),
 	"elevator": preload("res://audio/elevator.wav"),
 }
+# The least height of a button on a touch screen.
+const TOUCH_BUTTON_HEIGHT := 56.0
 # How many sound effects can play at once.
 const VOICES := 8
 const GAME_SCENE := "res://game/game.tscn"
 const MENU_SCENE := "res://menu/main_menu.tscn"
+const MODES: Dictionary[String, GameMode] = {
+	"story": preload("res://modes/story.tres"),
+	"speedrun": preload("res://modes/speedrun.tres"),
+	"hardcore": preload("res://modes/hardcore.tres"),
+}
 
-# The floor (an index into the playable stages) the game scene starts on.
+# The mode the game scene plays, and the floor it starts on (an index into the mode's floors).
+var mode: GameMode = MODES.story
 var start_floor := 0
 
 var music: AudioStreamPlayer
@@ -53,7 +61,6 @@ func _ready() -> void:
 	apply_settings()
 	if not is_silent():
 		music.play()
-	# Every button in the game clicks.
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -61,7 +68,7 @@ func _ready() -> void:
 func apply_settings() -> void:
 	music.volume_db = volume_db(SaveData.music_volume)
 	music.stream_paused = SaveData.music_volume <= 0.0
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not is_mobile():
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if SaveData.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
@@ -115,21 +122,45 @@ static func volume_db(volume: float) -> float:
 	return linear_to_db(pow(volume, 2.0)) if volume > 0.0 else -80.0
 
 
+# Every button clicks, and on a touch screen it is tall enough to tap.
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
 		node.pressed.connect(sound.bind("click"))
+	if node is Button and has_touch():
+		node.custom_minimum_size.y = maxf(node.custom_minimum_size.y, TOUCH_BUTTON_HEIGHT)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_fullscreen"):
+	if event.is_action_pressed("toggle_fullscreen") and not is_mobile():
 		set_fullscreen(not SaveData.fullscreen)
 		get_viewport().set_input_as_handled()
 
 
+# The phone's back button works as Escape: it closes a window, pauses, or goes back.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		for pressed in [true, false]:
+			var back := InputEventAction.new()
+			back.action = "ui_cancel"
+			back.pressed = pressed
+			Input.parse_input_event(back)
+
+
+# On a phone or tablet: no window to make full screen and no keyboard to name keys of.
+static func is_mobile() -> bool:
+	return OS.has_feature("mobile")
+
+
+# A touch screen is there: buttons are made bigger to be easy to tap.
+static func has_touch() -> bool:
+	return DisplayServer.is_touchscreen_available()
+
+
 # ---- Going between the menu and the game ----
 
-func play_floor(index: int) -> void:
-	start_floor = index
+func play(chosen: GameMode, floor_index := 0) -> void:
+	mode = chosen
+	start_floor = floor_index
 	get_tree().paused = false
 	get_tree().change_scene_to_file(GAME_SCENE)
 

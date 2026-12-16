@@ -12,7 +12,7 @@ func _init(start_cell: Vector2i) -> void:
 
 
 func card() -> Card:
-	return Card.new("Desk", "Blocks the way, but not your throws. With Throw desk you move a desk next to you to another cell next to you. Thrown onto a rival it breaks: the rival is stunned for 2 turns and loses 1 motivation.", color())
+	return Card.new("Desk", "Blocks movement, not throws. Throw desk moves it. Thrown onto a rival: breaks, rival stunned 2 turns, -1 motivation.", color())
 
 
 func color() -> Color:

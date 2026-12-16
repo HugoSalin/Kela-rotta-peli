@@ -29,7 +29,7 @@ func _ready() -> void:
 
 # Shows the cards of the kinds on the board that the player meets for the first time.
 func introduce() -> void:
-	if arena.demo:
+	if arena.demo or not arena.introduces_pieces:
 		return
 	var cards: Array[Card] = []
 	for entity in arena.entities:

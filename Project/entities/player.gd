@@ -22,12 +22,12 @@ func placed() -> void:
 # ---- Abilities ----
 
 # Kept in its own variable because Move / Shove hands over to it when a desk is picked.
-var desk_throw := Ability.new("Throw desk", "Pick a desk next to you, then a cell next to you where it lands. Use it to open a way or to close one. On a rival the desk breaks: the rival is stunned for 2 turns and loses 1 motivation.", 0, [1, 1], [1, DESK_THROW_RANGE], ["Pick a desk next to you.", "Pick where it lands."], can_throw_desk, throw_desk)
+var desk_throw := Ability.new("Throw desk", "Move a desk next to you to another cell next to you. Onto a rival: the desk breaks, rival stunned 2 turns, -1 motivation.", 0, [1, 1], [1, DESK_THROW_RANGE], ["Pick a desk next to you.", "Pick where it lands, or the desk again to call it off."], can_throw_desk, throw_desk)
 var abilities: Array[Ability] = [
-	Ability.new("Move / Shove", "Move to a free cell next to you, or pick your own cell to wait. Pick a rival next to you to shove it: it moves back a cell and is stunned for a turn. With something behind it, it stays, is stunned for 2 turns and loses 1 motivation. A shoved office chair rolls away. Picking a desk next to you starts Throw desk.", 0, [0], [1], [""], can_move_or_shove, move_or_shove, false, desk_throw),
-	Ability.new("Throw paperwork", "Pick a rival 2 or 3 cells away that you can see; pillars block the view. It loses 1 motivation, and a dash it warns of is called off.", 0, [PAPER_MIN_RANGE], [PAPER_RANGE], ["Pick a rival."], can_throw_paper, throw_paper),
+	Ability.new("Move / Shove", "Move 1 cell, or pick yourself to wait. Pick a rival next to you to shove it 1 cell back: stunned 1 turn. Blocked behind it: stunned 2 turns, -1 motivation. Shoved chairs roll. Picking a desk next to you starts Throw desk.", 0, [0], [1], [""], can_move_or_shove, move_or_shove, false, desk_throw),
+	Ability.new("Throw paperwork", "Hit a rival 2-3 cells away in line of sight: -1 motivation, cancels its warned dash.", 0, [PAPER_MIN_RANGE], [PAPER_RANGE], ["Pick a rival."], can_throw_paper, throw_paper),
 	desk_throw,
-	Ability.new("Dash", "Land on a free cell two away in a straight line. You can't cross a desk, a chair or a pillar. A rival you go through loses 1 motivation. Ready again after %d turns." % DASH_COOLDOWN, DASH_COOLDOWN, [DASH_REACH], [DASH_REACH], ["Pick where you land."], can_dash, dash, true),
+	Ability.new("Dash", "Jump 2 cells in a straight line onto a free cell. Can't cross desks, chairs or pillars. A rival jumped over: -1 motivation. Cooldown %d turns." % DASH_COOLDOWN, DASH_COOLDOWN, [DASH_REACH], [DASH_REACH], ["Pick where you land."], can_dash, dash, true),
 ]
 
 
@@ -44,15 +44,16 @@ func color() -> Color:
 
 
 func card() -> Card:
-	return Card.new("You", "A rat on benefits, carrying a job application form. Kela says: find a job. Get through each floor without losing the form. If a rival takes it, you start the floor again.", color())
+	return Card.new("You", "Your rat. A rival next to you at the start of its turn takes your form: floor lost. Complete the objective at the top to clear the floor.", color())
 
 
 # ---- Move / Shove ----
 
 # A free cell next to the player is a move, an enemy or a chair is a shove, and the player's
-# own cell is a pick too: the player waits and the turn passes.
+# own cell is a pick too: the player waits and the turn passes. A coworker can be picked to
+# talk to it (see Selection.pick).
 func can_move_or_shove(_picked: Array[Vector2i], target: Vector2i) -> bool:
-	return target == cell or arena.is_free(target) or arena.is_shovable(target)
+	return target == cell or arena.is_free(target) or arena.is_shovable(target) or arena.npc_at(target) != null
 
 
 func move_or_shove(picked: Array[Vector2i]) -> void:
