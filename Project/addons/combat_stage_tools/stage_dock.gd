@@ -103,8 +103,7 @@ func refresh() -> void:
 
 # "managers_office.tscn" reads "Managers office".
 func stage_title(stage: PackedScene) -> String:
-	var words := stage.resource_path.get_file().get_basename().replace("_", " ")
-	return words.left(1).to_upper() + words.substr(1)
+	return StageList.stage_title(stage)
 
 
 func selected_stage() -> PackedScene:

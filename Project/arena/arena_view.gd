@@ -77,6 +77,8 @@ var step: Tween
 # Whether a step of a piece other than the player was added this turn; the next one plays
 # at the same time as it.
 var others_started := false
+# Whether the changes reported now are the player's own action, before the others act.
+var player_acting := false
 # Shows the board as it was after the last piece acted, once all their steps have played.
 var final_state := Callable()
 # One button per ability, in the order of Player.abilities.
@@ -91,6 +93,7 @@ func _ready() -> void:
 	arena.entity_acted.connect(_on_entity_acted)
 	arena.turn_started.connect(_on_turn_started)
 	arena.turn_ended.connect(_on_turn_ended)
+	arena.undone.connect(finish)
 	selection.changed.connect(refresh)
 	arena.ready.connect(build_ability_bar)
 
@@ -127,12 +130,24 @@ func _on_entity_added(entity: Entity) -> void:
 	piece.look = Look.new(entity)
 	drawn[entity] = piece
 	if animation:
+		if entity is Paperwork:
+			cue("paper")
+		elif entity is Enemy:
+			cue("elevator")
 		piece.visible = false
 		current_step().tween_callback(func(): piece.visible = true)
 
 
-func _on_entity_moved(entity: Entity, _from: Vector2i, to: Vector2i) -> void:
+func _on_entity_moved(entity: Entity, from: Vector2i, to: Vector2i) -> void:
 	if animation:
+		if entity == arena.player:
+			cue("step" if grid.distance(from, to) <= 1 else "dash")
+		elif entity is Desk:
+			cue("desk")
+		elif player_acting and (entity is Enemy or entity is Chair):
+			cue("shove")
+		elif entity is Enemy and grid.distance(from, to) > 1:
+			cue("dash")
 		entity.motion.play_move(current_step(), drawn[entity], grid.map_to_local(to))
 	else:
 		drawn[entity].position = grid.map_to_local(to)
@@ -140,14 +155,32 @@ func _on_entity_moved(entity: Entity, _from: Vector2i, to: Vector2i) -> void:
 
 func _on_entity_blocked(entity: Entity, toward: Vector2i) -> void:
 	if animation:
+		if player_acting:
+			cue("shove")
+		cue("bump")
 		entity.motion.play_blocked(current_step(), drawn[entity], grid.map_to_local(entity.cell), grid.map_to_local(toward))
 
 
 func _on_entity_removed(entity: Entity) -> void:
 	if animation:
+		if entity is Enemy:
+			cue("give_up")
+		elif entity is Desk:
+			cue("stun")
+		elif entity.locks_goal:
+			cue("pickup")
 		current_step().tween_callback(func(): drawn.erase(entity))
 	else:
 		drawn.erase(entity)
+
+
+# Plays a sound effect (see App.SOUNDS) when the animation gets to this point. The boards of
+# the How to play pages are silent. The App autoload is looked up rather than named, so the
+# arena also works where it isn't loaded, as in the tests and the editor.
+func cue(sound_name: String) -> void:
+	var app := get_node_or_null("/root/App")
+	if app and not arena.demo:
+		current_step().tween_callback(app.sound.bind(sound_name, 0.06))
 
 
 # A piece has finished acting. Outside a turn the board is shown as it is now. During a turn
@@ -159,6 +192,7 @@ func _on_entity_acted(entity: Entity) -> void:
 		return
 	var state := state_now()
 	if entity == arena.player:
+		player_acting = false
 		add_step(false)
 		animation.tween_callback(state)
 	else:
@@ -215,6 +249,7 @@ func _on_turn_started() -> void:
 	finish()
 	animation = create_tween()
 	others_started = false
+	player_acting = true
 	final_state = Callable()
 
 

@@ -19,6 +19,8 @@ signal entity_acted(entity: Entity)
 signal turn_started
 signal turn_ended
 signal combat_finished(won: bool)
+# A turn was taken back: the board is as it was before it.
+signal undone
 
 # ---- The stage ----
 
@@ -30,12 +32,18 @@ signal combat_finished(won: bool)
 # and sets the objective with the three values below. A stage can combine them: the
 # player wins as soon as any one is met.
 
+# The floor's name, shown to the player. Empty: the stage's file name in words
+# (see StageList.stage_title).
+@export var title := ""
 # "Reach the <goal_name>": the player wins by ending a turn on the stage's goal piece.
 @export var goal_name := ""
 # "Your number is called": the player wins after surviving this many turns. -1 for none.
 @export var queue_turns := -1
 # "Make every rival give up": the player wins when no enemy is left.
 @export var defeat_enemies := false
+
+# How many turns can be taken back.
+const UNDO_LIMIT := 100
 
 # ---- Setup ----
 
@@ -58,6 +66,12 @@ var won := false
 var end_text := ""
 # combat_finished has been emitted. It waits until the last turn's animation is over.
 var announced := false
+# The player's turns on this floor so far.
+var turns_taken := 0
+# The board before each of the player's turns, oldest first, so turns can be taken back.
+var history: Array[Dictionary] = []
+# Whether `history` is kept. The tests' search for a win turns it off, to go faster.
+var keeps_history := true
 # The walkable cells (those without an obstacle) and how they connect, for path finding.
 # null after an obstacle moved; built again when next needed.
 var paths: AStar2D
@@ -224,6 +238,11 @@ func has_line_of_sight(from: Vector2i, to: Vector2i) -> bool:
 # The player uses the ability on the picked cells; then every other entity acts.
 # The turn is decided at once; the view then shows its changes one after another.
 func take_turn(used: Ability, picked: Array[Vector2i]) -> void:
+	if keeps_history:
+		history.append(turn_state())
+		if history.size() > UNDO_LIMIT:
+			history.pop_front()
+	turns_taken += 1
 	turn_started.emit()
 	used.use.call(picked)
 	start_round()
@@ -297,6 +316,45 @@ func restore(saved: Dictionary) -> void:
 	for index in entities.size():
 		entities[index].restore(saved.states[index])
 	waiting.assign(saved.waiting)
+
+
+# ---- Taking turns back ----
+
+# Everything a turn changes: the board (see snapshot), the cooldowns and the turn counts.
+func turn_state() -> Dictionary:
+	var saved := snapshot()
+	saved.cooldowns = player.abilities.map(func(ability): return ability.turns_until_ready)
+	saved.turns_left = turns_left
+	saved.turns_taken = turns_taken
+	return saved
+
+
+# Puts back a turn_state(). A combat that had ended goes on.
+func restore_turn(saved: Dictionary) -> void:
+	restore(saved)
+	for index in player.abilities.size():
+		player.abilities[index].turns_until_ready = saved.cooldowns[index]
+	turns_left = saved.turns_left
+	turns_taken = saved.turns_taken
+	paths = null
+	finished = false
+	won = false
+	end_text = ""
+	announced = false
+	danger_is_stale = true
+
+
+# A lost combat can be taken back too; a won one can't.
+func can_undo() -> bool:
+	return not history.is_empty() and not won
+
+
+# Takes the last turn back.
+func undo() -> void:
+	if not can_undo():
+		return
+	restore_turn(history.pop_back())
+	undone.emit()
 
 
 # ---- The ending ----

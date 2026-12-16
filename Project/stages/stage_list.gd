@@ -64,6 +64,17 @@ func match_folder() -> bool:
 	return changed
 
 
+# The stage's name for players: its Arena's `title`, or else its file name in words
+# ("copy_room.tscn" is "Copy room").
+static func stage_title(stage: PackedScene) -> String:
+	var state := stage.get_state()
+	for index in state.get_node_property_count(0):
+		if state.get_node_property_name(0, index) == "title" and state.get_node_property_value(0, index) != "":
+			return state.get_node_property_value(0, index)
+	var words := stage.resource_path.get_file().get_basename().replace("_", " ")
+	return words.left(1).to_upper() + words.substr(1)
+
+
 # The paths of every stage scene in the folder, sorted by name.
 static func scene_files() -> Array[String]:
 	var result: Array[String] = []

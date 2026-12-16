@@ -22,9 +22,26 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
 ## Play the game
 
 - **One stage**: the play button on its row in **Combat stages**, or open it and press **F6**.
-- **The whole game** (How to play pages, then every floor in order): press **F5**.
+- **The whole game**: press **F5**. It opens on the main menu (see below).
 - In the game the camera pans with the arrow keys or by dragging with the right mouse
   button; **C** centers it on the rat.
+- Keys in the game: **Z** (or Backspace) takes the last turn back, **R** starts the floor
+  again, **Escape** pauses, **F11** switches full screen.
+
+## Menus, sounds and saved progress
+
+- **Main menu** (`menu/main_menu.tscn`): Continue (the first floor not cleared yet), New
+  game, Select floor, How to play, Settings, Quit. In **Select floor** a floor opens once
+  the one before it is cleared, and each cleared floor shows its fewest turns.
+- **In a floor**: the Undo, Restart and Menu buttons at the top right. Clearing a floor
+  shows how many turns it took; being caught offers to take the last turn back.
+- **Saved progress**: cleared floors, best turn counts and the settings are kept in
+  `save.cfg` in the game's user folder (on Windows,
+  `%APPDATA%\Godot\app_userdata\Kela-rotta`). Settings > Reset progress clears the floors.
+  Floors are remembered by file name, so reordering the stage list keeps them; renaming
+  a stage file forgets that floor's progress.
+- **Sounds**: the files in `audio/`. Replace a `.wav` with your own under the same name.
+  `music.wav` loops.
 
 ## The Combat stages dock
 
@@ -48,8 +65,9 @@ Changes are saved right away.
    manager's carpet) only change the look.
 4. **Place the pieces.** Select **Entities** and paint pieces the same way. The list on the
    left of the TileMap panel names each piece. You need exactly one **Player start**.
-5. **Set how to win.** Select the top node, **Arena**, and fill in the Inspector. Any one
-   of these is enough to win:
+5. **Name it and set how to win.** Select the top node, **Arena**, and fill in the
+   Inspector. **Title** is the floor's name in the menu and the game; left empty, the
+   file name is used ("copy_room" is "Copy room"). Any one of these is enough to win:
    - **Goal Name**: if you placed a Goal. The game says "Reach the *name*."
    - **Queue Turns**: win by surviving this many turns (-1 = off).
    - **Defeat Enemies**: win when every rival has given up.
@@ -149,10 +167,12 @@ Shown before the first floor and from the **How to play** button.
 |---|---|
 | `stages/` | The stages, and `stage_list.tres` (their order). |
 | `skins/` | One skin per kind of piece. |
-| `art/` | The pictures: one per kind of piece, and the floor and decor tile sheets. |
+| `art/` | The pictures: one per kind of piece, the floor and decor tile sheets, the title screen and the icon. |
 | `tiles/` | The tile sets for floor, decoration and pieces. |
 | `intro/` | The How to play pages and their boards. |
-| `game/` | The game itself, and the main scene: plays the stages in order. |
+| `menu/` | The main menu (the game's first scene), the dialogs and the menus' look (`theme.tres`). |
+| `game/` | The game: plays the floors in order, with undo, restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress. |
+| `audio/` | The music and sound effects. |
 | `arena/` | The rules and the scene every stage is built on (`arena.tscn`). |
 | `entities/` | The code of every piece and the rat's abilities. |
 | `cards/` | The cards that explain pieces and abilities. |

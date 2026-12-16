@@ -9,19 +9,53 @@ script = ExtResource("1_game")
 
 [node name="FloorLabel" type="Label" parent="Hud"]
 offset_left = 20.0
-offset_top = 16.0
-offset_right = 190.0
-offset_bottom = 50.0
-theme_override_font_sizes/font_size = 20
+offset_top = 14.0
+offset_right = 300.0
+offset_bottom = 44.0
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
 
-[node name="HowToPlayButton" type="Button" parent="Hud"]
+[node name="TurnLabel" type="Label" parent="Hud"]
+offset_left = 20.0
+offset_top = 44.0
+offset_right = 300.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(0.78, 0.8, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 15
+
+[node name="TopButtons" type="HBoxContainer" parent="Hud"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -140.0
-offset_top = 16.0
+offset_left = -300.0
+offset_top = 14.0
 offset_right = -20.0
-offset_bottom = 47.0
+offset_bottom = 48.0
 grow_horizontal = 0
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="UndoButton" type="Button" parent="Hud/TopButtons"]
+unique_name_in_owner = true
+layout_mode = 2
 focus_mode = 0
-text = "How to play"
+tooltip_text = "Take your last turn back (Z)"
+text = "Undo"
+
+[node name="RestartButton" type="Button" parent="Hud/TopButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Start the floor again (R)"
+text = "Restart"
+
+[node name="MenuButton" type="Button" parent="Hud/TopButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Pause (Esc)"
+text = "Menu"
