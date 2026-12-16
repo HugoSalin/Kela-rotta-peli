@@ -31,4 +31,4 @@ func pips() -> int:
 
 
 func card() -> Card:
-	return Card.new("Manager", "Never gives up, and can't be shoved or hit with a desk. Thrown paperwork keeps it busy for 2 turns. An office chair pushes it away and stuns it for 4.", body_color)
+	return Card.new("Manager", "Never gives up. Can't be shoved or hit by desks. Paperwork stuns it 2 turns. A rolling chair pushes it and stuns it 4.", body_color)

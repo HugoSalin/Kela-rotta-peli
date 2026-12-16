@@ -19,8 +19,10 @@ signal entity_acted(entity: Entity)
 signal turn_started
 signal turn_ended
 signal combat_finished(won: bool)
-# A turn was taken back: the board is as it was before it.
-signal undone
+# A lost combat was taken back to before its last turn (see take_back).
+signal taken_back
+# The player talked to a coworker (see talk). It takes no turn.
+signal talked(npc: Npc)
 
 # ---- The stage ----
 
@@ -42,19 +44,23 @@ signal undone
 # "Make every rival give up": the player wins when no enemy is left.
 @export var defeat_enemies := false
 
-# How many turns can be taken back.
-const UNDO_LIMIT := 100
-
 # ---- Setup ----
 
 @onready var grid: HexGrid = $Background
 @onready var entity_tiles: TileMapLayer = $Entities
 @onready var view: ArenaView = $View
 @onready var selection: Selection = $Selection
+@onready var camera: ArenaCamera = $Camera
 
 # Set before the arena enters the tree to show it only as an illustration, as the How to
 # play pages do: no labels, buttons, cards or input.
 var demo := false
+# Set before the arena enters the tree. Without the story (outside story mode) the stage's
+# coworkers are left off the board.
+var has_story := true
+# Set before the arena enters the tree. Whether the cards of the pieces the player hasn't
+# met yet are shown before the floor starts (see CardPanel.introduce).
+var introduces_pieces := true
 
 var entities: Array[Entity] = []
 var player: Player
@@ -68,10 +74,10 @@ var end_text := ""
 var announced := false
 # The player's turns on this floor so far.
 var turns_taken := 0
-# The board before each of the player's turns, oldest first, so turns can be taken back.
-var history: Array[Dictionary] = []
-# Whether `history` is kept. The tests' search for a win turns it off, to go faster.
-var keeps_history := true
+# The board before the player's last turn, so a lost combat can be taken back. The tests'
+# search for a win turns this off, to go faster.
+var keeps_last_turn := true
+var before_last_turn := {}
 # The walkable cells (those without an obstacle) and how they connect, for path finding.
 # null after an obstacle moved; built again when next needed.
 var paths: AStar2D
@@ -101,7 +107,9 @@ func _ready() -> void:
 	var painted := entity_tiles.get_used_cells()
 	painted.sort()
 	for cell in painted:
-		place(Kinds.create(entity_tiles.get_cell_tile_data(cell).get_custom_data("kind"), cell))
+		var kind: String = entity_tiles.get_cell_tile_data(cell).get_custom_data("kind")
+		if has_story or Kinds.ALL[kind].type != Npc:
+			place(Kinds.create(kind, cell))
 	if player == null:
 		push_error("The stage has no player tile.")
 	# An enemy that dashes on the first turn shows its warning from the start.
@@ -137,8 +145,16 @@ func move(entity: Entity, to: Vector2i) -> void:
 	obstacles_changed(entity)
 	report(entity_moved, [entity, from, to])
 	var side := grid.straight_side(from, to)
-	if entity.solid and not entity.obstacle and is_wet(to) and side != HexGrid.NO_SIDE and is_free(grid.step(to, side)):
+	if entity.solid and not entity.obstacle and is_wet(to) and side != HexGrid.NO_SIDE and can_slide_onto(grid.step(to, side)):
 		move(entity, grid.step(to, side))
+
+
+# A slide goes on onto a free cell. While rehearsing an enemy's turn for the danger cells,
+# the player's own cell counts as free: the warning must hold wherever the player moves,
+# and a slide the player stops ends next to them, which the warning covers anyway (see
+# Enemy.dash).
+func can_slide_onto(cell: Vector2i) -> bool:
+	return is_free(cell) or (rehearsing and grid.has(cell) and entity_at(cell) == player)
 
 
 func block(entity: Entity, toward: Vector2i) -> void:
@@ -174,6 +190,10 @@ func entity_at(cell: Vector2i) -> Entity:
 
 func enemy_at(cell: Vector2i) -> Enemy:
 	return entity_at(cell) as Enemy
+
+
+func npc_at(cell: Vector2i) -> Npc:
+	return entity_at(cell) as Npc
 
 
 func enemies() -> Array[Enemy]:
@@ -238,14 +258,14 @@ func has_line_of_sight(from: Vector2i, to: Vector2i) -> bool:
 # The player uses the ability on the picked cells; then every other entity acts.
 # The turn is decided at once; the view then shows its changes one after another.
 func take_turn(used: Ability, picked: Array[Vector2i]) -> void:
-	if keeps_history:
-		history.append(turn_state())
-		if history.size() > UNDO_LIMIT:
-			history.pop_front()
+	if keeps_last_turn:
+		before_last_turn = turn_state()
 	turns_taken += 1
 	turn_started.emit()
-	used.use.call(picked)
+	# Those on the board now act after the player; one that comes in during the turn (an
+	# intern the boss calls) acts from the next turn.
 	start_round()
+	used.use.call(picked)
 	danger_is_stale = true
 	report(entity_acted, [player])
 	if is_goal(player.cell) and not is_goal_locked():
@@ -318,7 +338,7 @@ func restore(saved: Dictionary) -> void:
 	waiting.assign(saved.waiting)
 
 
-# ---- Taking turns back ----
+# ---- Taking a lost turn back ----
 
 # Everything a turn changes: the board (see snapshot), the cooldowns and the turn counts.
 func turn_state() -> Dictionary:
@@ -329,8 +349,17 @@ func turn_state() -> Dictionary:
 	return saved
 
 
-# Puts back a turn_state(). A combat that had ended goes on.
-func restore_turn(saved: Dictionary) -> void:
+# Only the turn that lost the combat can be taken back. The game offers it in story mode.
+func can_take_back() -> bool:
+	return finished and not won and not before_last_turn.is_empty()
+
+
+# Puts the board back as it was before the losing turn, and the combat goes on.
+func take_back() -> void:
+	if not can_take_back():
+		return
+	var saved := before_last_turn
+	before_last_turn = {}
 	restore(saved)
 	for index in player.abilities.size():
 		player.abilities[index].turns_until_ready = saved.cooldowns[index]
@@ -342,25 +371,26 @@ func restore_turn(saved: Dictionary) -> void:
 	end_text = ""
 	announced = false
 	danger_is_stale = true
+	taken_back.emit()
 
 
-# A lost combat can be taken back too; a won one can't.
-func can_undo() -> bool:
-	return not history.is_empty() and not won
+# ---- Talking ----
 
-
-# Takes the last turn back.
-func undo() -> void:
-	if not can_undo():
+# The player talks to a coworker next to them. It takes no turn; the game shows what the
+# coworker says (see FloorStory).
+func talk(npc: Npc) -> void:
+	if finished or grid.distance(player.cell, npc.cell) != 1:
 		return
-	restore_turn(history.pop_back())
-	undone.emit()
+	npc.talked = true
+	talked.emit(npc)
+	report(entity_acted, [npc])
 
 
 # ---- The ending ----
 
+# The first ending of a turn is the one that counts.
 func end(player_won: bool, text: String) -> void:
-	if rehearsing:
+	if rehearsing or finished:
 		return
 	finished = true
 	won = player_won
@@ -385,6 +415,8 @@ func objective_text() -> String:
 		parts.append("Your number is called in %d %s." % [turns_left, "turn" if turns_left == 1 else "turns"])
 	if defeat_enemies:
 		parts.append("Make every rival give up." if parts.is_empty() else "Or make every rival give up.")
+	if entities.any(func(entity): return entity is Boss):
+		parts.append("Make the boss give up.")
 	return " ".join(parts)
 
 

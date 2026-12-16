@@ -14,7 +14,8 @@
 [ext_resource type="PackedScene" path="res://stages/server_room.tscn" id="12_jya6y"]
 [ext_resource type="PackedScene" path="res://stages/hr_desk.tscn" id="13_475g6"]
 [ext_resource type="PackedScene" path="res://stages/employment.tscn" id="14_8dlxq"]
+[ext_resource type="PackedScene" path="res://stages/boardroom.tscn" id="15_brd01"]
 
 [resource]
 script = ExtResource("1_g6g5r")
-stages = Array[PackedScene]([ExtResource("2_aqvr5"), ExtResource("3_0pj7g"), ExtResource("4_ja88c"), ExtResource("5_pyfag"), ExtResource("6_it1fp"), ExtResource("7_cdcwj"), ExtResource("8_cduer"), ExtResource("9_hgadd"), ExtResource("10_svcbj"), ExtResource("11_ymlh0"), ExtResource("12_jya6y"), ExtResource("13_475g6"), ExtResource("14_8dlxq")])
+stages = Array[PackedScene]([ExtResource("2_aqvr5"), ExtResource("3_0pj7g"), ExtResource("4_ja88c"), ExtResource("5_pyfag"), ExtResource("6_it1fp"), ExtResource("7_cdcwj"), ExtResource("8_cduer"), ExtResource("9_hgadd"), ExtResource("10_svcbj"), ExtResource("11_ymlh0"), ExtResource("12_jya6y"), ExtResource("13_475g6"), ExtResource("14_8dlxq"), ExtResource("15_brd01")])

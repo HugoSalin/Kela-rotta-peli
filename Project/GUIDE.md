@@ -23,25 +23,87 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
 
 - **One stage**: the play button on its row in **Combat stages**, or open it and press **F6**.
 - **The whole game**: press **F5**. It opens on the main menu (see below).
-- In the game the camera pans with the arrow keys or by dragging with the right mouse
-  button; **C** centers it on the rat.
-- Keys in the game: **Z** (or Backspace) takes the last turn back, **R** starts the floor
-  again, **Escape** pauses, **F11** switches full screen.
+- In the game the camera starts on the middle of the room and, from the first turn,
+  follows the rat smoothly. It pans with the arrow keys or by dragging with the right
+  mouse button, and zooms with the wheel; **C** puts it back on the middle of the room.
+- Keys in the game: **R** starts the floor again (not in Hardcore), **Escape** pauses,
+  **F11** switches full screen.
+- **Touch screens**: tap a cell to aim at it, tap it again to pick it. Drag with one finger
+  to pan, pinch to zoom. The phone's back button works as Escape.
 
 ## Menus, sounds and saved progress
 
-- **Main menu** (`menu/main_menu.tscn`): Continue (the first floor not cleared yet), New
-  game, Select floor, How to play, Settings, Quit. In **Select floor** a floor opens once
-  the one before it is cleared, and each cleared floor shows its fewest turns.
-- **In a floor**: the Undo, Restart and Menu buttons at the top right. Clearing a floor
-  shows how many turns it took; being caught offers to take the last turn back.
-- **Saved progress**: cleared floors, best turn counts and the settings are kept in
+- **Main menu** (`menu/main_menu.tscn`): Continue (the story, from the first floor not
+  cleared yet), a page for each game mode, How to play, Settings, Quit. On the Story page,
+  **Select floor** opens a floor once the one before it is cleared, and each cleared floor
+  shows its fewest turns.
+- **In a floor**: the Restart and Menu buttons at the top right.
+- **Saved progress**: cleared floors, best turn counts, the mode records and the settings are kept in
   `save.cfg` in the game's user folder (on Windows,
   `%APPDATA%\Godot\app_userdata\Kela-rotta`). Settings > Reset progress clears the floors.
   Floors are remembered by file name, so reordering the stage list keeps them; renaming
   a stage file forgets that floor's progress.
 - **Sounds**: the files in `audio/`. Replace a `.wav` with your own under the same name.
   `music.wav` loops.
+
+## Game modes
+
+Each mode is a file in `modes/`. Double-click one to change it in the Inspector: its
+title and text on the main menu, its floors, and its rules (each has a tooltip).
+
+| Mode | Rules |
+|---|---|
+| **Story** (`story.tres`) | Every floor, with the story told before and after each one and a coworker to talk to. Being caught offers **Undo last turn**: the turn that lost is taken back. |
+| **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: start the floor again; the clock keeps running. The fastest run is saved. |
+| **Hardcore** (`hardcore.tres`) | Every floor in one go. No restart and no undo: being caught ends the run, and the next one starts on floor 1. The most floors cleared in a run is saved. |
+
+**Floors** lists stage file names (`lobby` for `stages/lobby.tscn`) in the order they are
+played. Left empty, the mode plays every floor of the stage list.
+
+## Story mode
+
+The story is written in plain text, one file per floor: `story/floors/<stage>.tres`, named
+like the stage (`lobby.tres` for `lobby.tscn`). Double-click it and edit in the Inspector:
+
+- **Before**: told when the floor starts. The first floor's is the opening of the story.
+- **Coworker**: what the floor's coworker says when the player talks to them.
+- **After**: told when the floor is cleared. The last floor's is the ending.
+
+Write one speech per line as `Name: what they say`. A line without a name is narration.
+A line starting with `#` is a note for the writers and is never shown. For example:
+
+```
+# The player arrives at the office.
+The Kela office. Somewhere upstairs is the job you applied for.
+You: My application is in my paws.
+Coworker: Good luck. You'll need it.
+```
+
+The texts there now are placeholders. The portrait beside each name comes from
+`story/cast.tres`: add a name there with a picture to give a new character a face.
+
+**Coworkers**: paint the **Coworker** piece on a stage to put someone there to talk to.
+It blocks the way like a desk. The player talks to it by picking it with Move from the
+next cell, which takes no turn. Coworkers are only on the board in Story mode.
+
+**The boss**: the last floor, `stages/boardroom.tscn`, has the **Boss** piece: a rival
+with 5 motivation that calls in an intern each time it loses one. When it gives up, every
+rival does and the floor is won. It can be painted on any stage.
+
+## Build for Windows and Android
+
+Install the Godot 4.7.1 export templates (Editor > Manage Export Templates), then
+**Project > Export**:
+
+- **Windows Desktop** makes `build/Kela-rotta.exe`, one file with everything in it.
+- **Android** makes `build/Kela-rotta.apk` for phones and tablets (64-bit ARM, Android 7
+  or later), shown in landscape. It needs the Android SDK and Java 17 or later: set their
+  folders in Editor Settings > Export > Android. Godot signs a debug build with its own
+  key. A release build needs your own key (a *keystore*), which must never go into the
+  repository: make one with Java's `keytool` and give it to Godot through
+  the environment variables `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `..._USER` and
+  `..._PASSWORD`. Keep the keystore safe: updates to an installed game must be signed
+  with the same key.
 
 ## The Combat stages dock
 
@@ -118,6 +180,8 @@ FileSystem > **Duplicate**; the copy shows up at the end of the dock.
 | Elevator (brings rivals) | A new rival steps out every 4 turns. |
 | Goal | Ending a turn on it wins, unless something locks it. |
 | Document: application / CV / tax card | Like the key card; named in the objective. |
+| Coworker (story mode only) | Someone to talk to (see Story mode). Blocks the way. |
+| Boss | A rival with 5 motivation that calls in interns. When it gives up the floor is won. |
 
 Players see a card explaining each piece the first time they meet it.
 
@@ -171,7 +235,9 @@ Shown before the first floor and from the **How to play** button.
 | `tiles/` | The tile sets for floor, decoration and pieces. |
 | `intro/` | The How to play pages and their boards. |
 | `menu/` | The main menu (the game's first scene), the dialogs and the menus' look (`theme.tres`). |
-| `game/` | The game: plays the floors in order, with undo, restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress. |
+| `game/` | The game: plays the floors of a mode, with restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress and records; `game_mode.gd` is what a mode file holds. |
+| `modes/` | The game modes: Story, Speedrun, Hardcore. |
+| `story/` | The story: one file of dialogue per floor in `floors/`, the cast's portraits, and the dialogue box. |
 | `audio/` | The music and sound effects. |
 | `arena/` | The rules and the scene every stage is built on (`arena.tscn`). |
 | `entities/` | The code of every piece and the rat's abilities. |

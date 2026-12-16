@@ -11,4 +11,4 @@ func _init(start_cell: Vector2i) -> void:
 
 
 func card() -> Card:
-	return Card.new("Key card", "The goal stays locked until you pick this up: end your action on its cell.", color())
+	return Card.new("Key card", "Step on it to pick it up. The goal is locked until you do.", color())

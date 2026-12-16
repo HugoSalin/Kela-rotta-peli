@@ -27,6 +27,17 @@ theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 15
 
+[node name="ClockLabel" type="Label" parent="Hud"]
+offset_left = 20.0
+offset_top = 70.0
+offset_right = 300.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(1, 0.93, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "0:00.00"
+
 [node name="TopButtons" type="HBoxContainer" parent="Hud"]
 anchors_preset = 1
 anchor_left = 1.0
@@ -38,13 +49,6 @@ offset_bottom = 48.0
 grow_horizontal = 0
 theme_override_constants/separation = 8
 alignment = 2
-
-[node name="UndoButton" type="Button" parent="Hud/TopButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-tooltip_text = "Take your last turn back (Z)"
-text = "Undo"
 
 [node name="RestartButton" type="Button" parent="Hud/TopButtons"]
 unique_name_in_owner = true

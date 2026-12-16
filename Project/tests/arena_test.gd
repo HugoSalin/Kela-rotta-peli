@@ -136,11 +136,16 @@ func run() -> void:
 	test_animation_with_many_enemies()
 	test_several_enemies()
 	test_mouse()
+	test_touch()
+	test_slide_danger()
+	test_take_back()
+	test_talk()
+	test_boss()
+	test_dialogue()
 	await test_cards()
 	test_intro()
 	test_stage_list()
 	test_stages_can_be_won()
-	test_undo()
 	test_save_data()
 	await test_game()
 	print("%d checks, %d failed" % [checks, fails])
@@ -180,7 +185,8 @@ func test_camera() -> void:
 	arena = load(StageList.FOLDER + "open_office.tscn").instantiate()
 	root.add_child(arena)
 	var camera: ArenaCamera = arena.get_node("Camera")
-	check("the camera starts centered on the player", [camera.is_current(), camera.position], [true, arena.grid.map_to_local(arena.player.cell)])
+	var middle := arena.view.room_bounds().get_center()
+	check("the camera starts on the middle of the room, not following", [camera.is_current(), camera.position, camera.following], [true, middle, false])
 	var drag := InputEventMouseMotion.new()
 	drag.relative = Vector2(40, 30)
 	drag.button_mask = MOUSE_BUTTON_MASK_RIGHT
@@ -202,8 +208,67 @@ func test_camera() -> void:
 	center.action = "camera_center"
 	center.pressed = true
 	camera._unhandled_input(center)
-	check("C centers it on the player again", camera.position, arena.grid.map_to_local(arena.player.cell))
+	check("C centers it on the room again", camera.position, middle)
+	test_camera_follow(camera)
+	test_touch_camera(camera)
 	check("the arrow keys pan the camera, and only WASD moves the cursor", [InputMap.action_get_events("camera_up")[0].physical_keycode, InputMap.action_get_events("combat_up").map(func(key): return key.physical_keycode)], [KEY_UP, [KEY_W]])
+
+
+# From the player's first turn the camera follows the rat, within the room.
+func test_camera_follow(camera: ArenaCamera) -> void:
+	var wait: Array[Vector2i] = [arena.player.cell]
+	arena.take_turn(arena.player.abilities[0], wait)
+	arena.view.finish()
+	check("a turn starts the following", camera.following, true)
+	var room := arena.view.room_bounds().grow_individual(ArenaCamera.MARGIN.x, ArenaCamera.MARGIN.y, ArenaCamera.MARGIN.x, ArenaCamera.MARGIN.y)
+	camera.zoom = Vector2.ONE * ArenaCamera.MIN_ZOOM
+	camera._process(10.0)
+	check("zoomed out, the whole room fits and the camera stays on its middle", camera.position.distance_to(room.get_center()) < 1.0, true)
+	camera.zoom = Vector2.ONE * ArenaCamera.MAX_ZOOM
+	camera._process(10.0)
+	var half_view := camera.get_viewport_rect().size / camera.zoom / 2
+	var rat := arena.view.position_of(arena.player)
+	check("zoomed in, it catches up with the rat", camera.position.distance_to(camera.follow_target()) < 1.0, true)
+	check("the rat is at the room's left edge: the view stops at the edge", camera.follow_target().x, room.position.x + half_view.x)
+	check("the rat is in the middle row: up and down the view is on it", camera.follow_target().y, rat.y)
+	camera.zoom = Vector2.ONE * 0.6
+	camera.pan(Vector2(10, 10))
+	check("panning by hand stops the following", camera.following, false)
+
+
+func touch_event(index: int, at: Vector2, pressed: bool) -> InputEventScreenTouch:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = at
+	event.pressed = pressed
+	return event
+
+
+func drag_event(index: int, at: Vector2, relative: Vector2) -> InputEventScreenDrag:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = at
+	event.relative = relative
+	return event
+
+
+# One finger drags the room along once it has moved far enough; two fingers pinch to zoom.
+func test_touch_camera(camera: ArenaCamera) -> void:
+	camera.zoom = Vector2.ONE * 0.6
+	camera.position = arena.view.room_bounds().get_center()
+	var start := camera.position
+	camera._unhandled_input(touch_event(0, Vector2(500, 300), true))
+	camera._unhandled_input(drag_event(0, Vector2(505, 300), Vector2(5, 0)))
+	check("a finger moving a little is still a tap", [camera.position, camera.touch_dragged], [start, false])
+	camera._unhandled_input(drag_event(0, Vector2(540, 300), Vector2(35, 0)))
+	check("moving further, it drags the room along", [camera.position, camera.touch_dragged], [start - Vector2(35, 0) / camera.zoom, true])
+	camera._unhandled_input(touch_event(0, Vector2(540, 300), false))
+	camera._unhandled_input(touch_event(0, Vector2(400, 300), true))
+	camera._unhandled_input(touch_event(1, Vector2(600, 300), true))
+	camera._unhandled_input(drag_event(1, Vector2(700, 300), Vector2(100, 0)))
+	check("two fingers moving apart zoom in", [is_equal_approx(camera.zoom.x, 0.9), camera.touch_dragged], [true, true])
+	camera._unhandled_input(touch_event(1, Vector2(700, 300), false))
+	camera._unhandled_input(touch_event(0, Vector2(400, 300), false))
 
 
 func test_kinds() -> void:
@@ -992,6 +1057,143 @@ func test_manager() -> void:
 	check("a rival shoved into it is knocked, the manager is not", [arena.enemies()[0].health, manager.stunned_turns], [2, 98])
 
 
+# A tap aims at a cell; tapping it again picks it. A tap that dragged the camera picks nothing.
+func test_touch() -> void:
+	setup(Vector2i(3, 3), [FAR])
+	var at := arena.grid.get_global_transform_with_canvas() * arena.grid.map_to_local(Vector2i(4, 3))
+	var tap := func():
+		arena.selection._unhandled_input(touch_event(0, at, true))
+		arena.selection._unhandled_input(touch_event(0, at, false))
+		arena.view.finish()
+	tap.call()
+	check("a first tap puts the cursor on the cell", [arena.selection.point, arena.turns_taken], [arena.selection.cell_to_point(Vector2i(4, 3)), 0])
+	tap.call()
+	check("tapping it again picks it", [arena.player.cell, arena.turns_taken], [Vector2i(4, 3), 1])
+	at = arena.grid.get_global_transform_with_canvas() * arena.grid.map_to_local(Vector2i(5, 3))
+	arena.camera.touch_dragged = true
+	tap.call()
+	tap.call()
+	check("taps that dragged pick nothing", [arena.player.cell, arena.turns_taken, arena.selection.tapped], [Vector2i(4, 3), 1, Selection.NO_CELL])
+	arena.camera.touch_dragged = false
+	var emulated := InputEventMouseButton.new()
+	emulated.device = InputEvent.DEVICE_ID_EMULATION
+	emulated.button_index = MOUSE_BUTTON_LEFT
+	emulated.pressed = true
+	emulated.position = at
+	arena.selection._unhandled_input(emulated)
+	check("the mouse click a touch screen makes of a tap is left out", arena.turns_taken, 1)
+
+
+# A rival's dash that slides on wet floor: the red cells are exactly the cells where the
+# player would be caught, wherever the player stands (or moves) before it.
+func test_slide_danger() -> void:
+	setup(Vector2i(0, 6), [])
+	var rival := Enemy.new(Vector2i(4, 6))
+	arena.add(rival)
+	rival.turns_until_dash = 1
+	rival.dash_side = TileSet.CELL_NEIGHBOR_TOP_SIDE
+	for cell in [Vector2i(4, 5), Vector2i(4, 4), Vector2i(4, 3), Vector2i(4, 2)]:
+		arena.add(WetFloor.new(cell))
+	arena.danger_is_stale = true
+	var preview := arena.danger.duplicate()
+	var saved := arena.snapshot()
+	var wrong: Array[Vector2i] = []
+	for cell in arena.grid.cells:
+		arena.restore(saved)
+		if not arena.is_free(cell) and cell != arena.player.cell:
+			continue
+		arena.finished = false
+		arena.paths = null
+		arena.player.cell = cell
+		var wait: Array[Vector2i] = [cell]
+		arena.take_turn(arena.player.abilities[0], wait)
+		if (arena.finished and not arena.won) != (cell in preview):
+			wrong.append(cell)
+	check("the slide's danger cells are where the player is caught", [wrong, preview.has(Vector2i(4, 1)), preview.has(Vector2i(4, 3))], [[], true, true])
+
+
+# Only the turn that lost can be taken back, and only when the arena keeps it.
+func test_take_back() -> void:
+	setup(Vector2i(4, 3), [Vector2i(4, 5)])
+	var taken_back := [false]
+	arena.taken_back.connect(func(): taken_back[0] = true)
+	check("nothing to take back before a loss", arena.can_take_back(), false)
+	press("SSE")
+	check("moving next to the rival loses", [arena.finished, arena.won, arena.player.cell], [true, false, Vector2i(4, 4)])
+	arena.take_back()
+	arena.view.finish()
+	check("taken back: as before the turn", [arena.finished, arena.player.cell, arena.turns_taken, arena.enemies()[0].turns_until_dash, taken_back[0], arena.can_take_back()], [false, Vector2i(4, 3), 0, Enemy.new(Vector2i.ZERO).turns_until_dash, true, false])
+	press("SSE")
+	arena.take_back()
+	check("the turn after a take back can be taken back again", arena.player.cell, Vector2i(4, 3))
+	arena.keeps_last_turn = false
+	arena.before_last_turn = {}
+	press("SSE")
+	check("not when the arena doesn't keep the last turn", arena.can_take_back(), false)
+
+
+# A coworker blocks the way; picking it with Move from next to it talks, taking no turn.
+func test_talk() -> void:
+	setup(Vector2i(1, 3), [FAR], pieces({Vector2i(0, 0): "player", Vector2i(2, 3): "coworker"}))
+	var npc := arena.npc_at(Vector2i(2, 3))
+	var heard: Array = []
+	arena.talked.connect(func(talked): heard.append(talked))
+	check("a coworker: blocks the way, waits to be talked to", [npc != null, arena.is_obstacle(Vector2i(2, 3)), npc.label(), Vector2i(2, 3) in arena.selection.action_cells()], [true, true, "!", true])
+	mouse(Vector2i(2, 3), true)
+	check("clicking it talks, and takes no turn", [heard, npc.talked, npc.label(), arena.turns_taken, arena.player.cell], [[npc], true, "", 0, Vector2i(1, 3)])
+	arena.player.cell = Vector2i(4, 3)
+	arena.talk(npc)
+	check("not from afar", heard.size(), 1)
+	setup(Vector2i(1, 3), [FAR], func(painted: Arena):
+		pieces({Vector2i(0, 0): "player", Vector2i(2, 3): "coworker"}).call(painted)
+		painted.has_story = false)
+	check("without the story there are no coworkers", arena.npc_at(Vector2i(2, 3)), null)
+
+
+# The boss calls in an intern each time it loses motivation; when it gives up, every rival
+# goes with it and the floor is won.
+func test_boss() -> void:
+	setup(Vector2i(4, 2), [], pieces({Vector2i(4, 2): "player", Vector2i(4, 3): "boss", Vector2i(4, 4): "pillar"}))
+	var boss: Boss = arena.enemy_at(Vector2i(4, 3))
+	check("the boss", [boss.health, arena.objective_text(), boss.card().title], [Boss.BOSS_HEALTH, "Make the boss give up.", "Boss"])
+	var shove: Array[Vector2i] = [Vector2i(4, 3)]
+	arena.take_turn(arena.player.abilities[0], shove)
+	arena.view.finish()
+	var interns := arena.enemies().filter(func(enemy): return enemy is Intern)
+	check("knocked against the pillar: an intern comes in, away from the player, warning of its dash", [boss.health, interns.size(), arena.grid.distance(interns[0].cell, arena.player.cell), interns[0].has_warning(), interns[0].warning_cells().is_empty()], [Boss.BOSS_HEALTH - 1, 1, 2, true, false])
+	boss.health = 1
+	arena.take_turn(arena.player.abilities[0], shove)
+	arena.view.finish()
+	check("at 0 every rival gives up and the floor is won", [arena.enemies().size(), arena.finished, arena.won, arena.end_text, results], [0, true, true, "The boss gave up, and every rival with it. The job is yours!", [true]])
+
+
+func test_dialogue() -> void:
+	var speeches := FloorStory.parse("# A note for the writers\nYou: Hello: there\n\n  The room is quiet.  \nBoss:   Fine.")
+	check("a dialogue: names, narration, notes left out", speeches, [{speaker = "You", text = "Hello: there"}, {speaker = "", text = "The room is quiet."}, {speaker = "Boss", text = "Fine."}])
+	var box := DialogueBox.new("You: Hi.\nThe end.")
+	var ended := [false]
+	box.finished.connect(func(): ended[0] = true)
+	root.add_child(box)
+	check("the first speech, letter by letter, with a portrait", [box.name_label.text, box.text_label.text, box.is_revealing(), box.portrait.visible], ["You", "Hi.", true, true])
+	box.advance()
+	check("the first press shows all of it", [box.is_revealing(), box.name_label.text], [false, "You"])
+	box.advance()
+	check("the next goes on; narration has no portrait", [box.name_label.text, box.text_label.text, box.portrait.visible], ["", "The end.", false])
+	box.advance()
+	box.advance()
+	check("after the last speech it ends", [ended[0], box.is_queued_for_deletion()], [true, true])
+	var cast := Cast.load_cast()
+	var unknown := []
+	for stage in StageList.scene_files():
+		var story := FloorStory.of(load(stage))
+		if story:
+			for text in [story.before, story.coworker, story.after]:
+				for speech in FloorStory.parse(text):
+					if speech.speaker != "" and not cast.portraits.has(speech.speaker):
+						unknown.append(speech.speaker)
+	check("everyone who speaks in the stories has a portrait", unknown, [])
+
+
 func test_stage_list() -> void:
 	var list: StageList = StageList.load_list().duplicate()
 	check("the stage list has every stage file, and only those", list.match_folder(), false)
@@ -1022,9 +1224,11 @@ func test_stages_can_be_won() -> void:
 			arena.free()
 		arena = scene.instantiate()
 		root.add_child(arena)
-		# The search shows nothing, and without the view a turn is much faster.
+		# The search shows nothing, and without the view a turn is much faster. The camera
+		# follows the view, so it goes too.
 		arena.view.free()
-		arena.keeps_history = false
+		arena.camera.free()
+		arena.keeps_last_turn = false
 		# Board states still to try, grouped by remaining(): the nearest to a win is tried first.
 		var seen := {state_key(snapshot()): true}
 		var to_try: Array[Array] = [[snapshot()]]
@@ -1036,7 +1240,7 @@ func test_stages_can_be_won() -> void:
 			var state: Dictionary = to_try[nearest].pop_back()
 			restore(state)
 			for cell in arena.selection.action_cells():
-				if arena.is_throwable(cell):
+				if arena.is_throwable(cell) or arena.npc_at(cell):
 					continue
 				restore(state)
 				arena.selection.pick(cell)
@@ -1050,6 +1254,7 @@ func test_stages_can_be_won() -> void:
 						to_try.append([])
 					to_try[far].append(after)
 		check("%s can be won" % scene.resource_path.get_file(), can_win, true)
+		check("%s has a coworker for the story, and a story" % scene.resource_path.get_file(), [arena.entities.filter(func(entity): return entity is Npc).size(), FloorStory.of(scene) != null], [1, true])
 
 
 # Roughly how many turns the board is from a win: the way to what locks the goal and on to
@@ -1071,9 +1276,12 @@ func remaining() -> int:
 	return result
 
 
-# Everything a turn changes (see Arena.turn_state).
+# The arena's own snapshot plus what else a turn changes: the turns left and cooldowns.
 func snapshot() -> Dictionary:
-	return arena.turn_state()
+	var saved := arena.snapshot()
+	saved.turns_left = arena.turns_left
+	saved.cooldowns = arena.player.abilities.map(func(ability): return ability.turns_until_ready)
+	return saved
 
 
 # A value that is equal for two snapshots of the same board state, so the search can skip
@@ -1084,55 +1292,16 @@ func state_key(saved: Dictionary) -> Array:
 
 
 func restore(saved: Dictionary) -> void:
-	arena.restore_turn(saved)
+	arena.restore(saved)
+	arena.paths = null
+	arena.finished = false
+	arena.won = false
+	arena.announced = false
+	arena.turns_left = saved.turns_left
+	for index in arena.player.abilities.size():
+		arena.player.abilities[index].turns_until_ready = saved.cooldowns[index]
 	arena.selection.ability = arena.player.abilities[0]
 	arena.selection.picks.clear()
-
-
-func test_undo() -> void:
-	setup(Vector2i(4, 3), [FAR])
-	var start := [arena.player.cell, arena.enemies()[0].cell, arena.enemies()[0].turns_until_dash, arena.turns_taken]
-	check("nothing to take back before the first turn", arena.can_undo(), false)
-	press("DWE")
-	check("a turn moves the player and the rival", [arena.player.cell, arena.enemies()[0].cell != FAR, arena.turns_taken], [Vector2i(5, 2), true, 1])
-	arena.undo()
-	check("undo puts the pieces and the turn count back", [arena.player.cell, arena.enemies()[0].cell, arena.enemies()[0].turns_until_dash, arena.turns_taken, arena.can_undo()], start + [false])
-	check("the cursor and the drawing follow", [arena.selection.point, arena.view.position_of(arena.player)], [arena.selection.cell_to_point(Vector2i(4, 3)), arena.grid.map_to_local(Vector2i(4, 3))])
-
-	setup(Vector2i(4, 3), [FAR])
-	press("4")
-	press("WWWWE")
-	check("dash cools down", [arena.player.cell, arena.player.abilities[3].turns_until_ready > 0], [Vector2i(4, 1), true])
-	arena.undo()
-	check("undo makes the dash ready again", [arena.player.cell, arena.player.abilities[3].turns_until_ready], [Vector2i(4, 3), 0])
-
-	setup(Vector2i(4, 3), [Vector2i(4, 1)])
-	arena.enemies()[0].health = 1
-	press("2")
-	press("WWWWE")
-	check("thrown paperwork makes a rival with 1 motivation give up", arena.enemies().size(), 0)
-	arena.undo()
-	check("undo brings the rival back", [arena.enemies().size(), arena.enemies()[0].cell if arena.enemies().size() else null, arena.enemies()[0].health if arena.enemies().size() else null], [1, Vector2i(4, 1), 1])
-
-	setup(Vector2i(4, 3), [Vector2i(6, 3)])
-	press("DSE")
-	check("caught", [arena.finished, results], [true, [false]])
-	check("a loss can be taken back", arena.can_undo(), true)
-	arena.undo()
-	check("after undo the combat goes on", [arena.finished, arena.player.cell, arena.view.status_label.text == "A rival took your form."], [false, Vector2i(4, 3), false])
-	press("AWE")
-	check("and takes turns again", arena.turns_taken, 1)
-
-	setup(Vector2i(7, 3), [])
-	arena.add(Goal.new(Vector2i(8, 3)))
-	arena.view.finish()
-	press("DWE")
-	check("a win can't be taken back", [arena.finished, arena.can_undo()], [true, false])
-
-	setup(Vector2i(4, 3), [])
-	for turn in Arena.UNDO_LIMIT + 5:
-		press("E")
-	check("only the last turns are kept", arena.history.size(), Arena.UNDO_LIMIT)
 
 
 func test_save_data() -> void:
@@ -1166,14 +1335,20 @@ func game_text(game) -> Array:
 	return [game.stage, game.floor_label.text, dialog_text]
 
 
-func floor_name(index: int) -> String:
-	return "Floor %d of %d: %s" % [index + 1, stages.size(), StageList.stage_title(stages[index])]
+func dialog_buttons(game) -> Array:
+	return game.dialog.buttons.get_children().map(func(button): return button.text)
 
 
-# The game scene with the test's save file, starting on `start_floor`.
-func start_game(start_floor := 0):
+func floor_name(index: int, count := stages.size()) -> String:
+	return "Floor %d of %d: %s" % [index + 1, count, StageList.stage_title(stages[index])]
+
+
+# The game scene with the test's save file, in the mode, starting on `start_floor`.
+func start_game(mode_id := "story", start_floor := 0):
 	# The autoload's name isn't known yet when this script is compiled.
-	root.get_node("App").start_floor = start_floor
+	var app := root.get_node("App")
+	app.mode = app.MODES[mode_id]
+	app.start_floor = start_floor
 	var game = load("res://game/game.tscn").instantiate()
 	game.pause = 0.0
 	game.show_intro = false
@@ -1188,58 +1363,148 @@ func end_combat(game, won: bool) -> void:
 	await create_timer(0.05).timeout
 
 
+# The first speech of the dialogue the game is telling; "" if none.
+func telling(game) -> String:
+	if game.dialogue == null:
+		return ""
+	return "%s: %s" % [game.dialogue.name_label.text, game.dialogue.text_label.text]
+
+
+func wait_turn(game) -> void:
+	var wait: Array[Vector2i] = [game.arena.player.cell]
+	game.arena.take_turn(game.arena.player.abilities[0], wait)
+	game.arena.view.finish()
+
+
 func test_game() -> void:
 	arena.free()
 	arena = null
 	SaveData.path = "user://test_save.cfg"
 	DirAccess.remove_absolute(SaveData.path)
 	SaveData.reload()
-	var game = start_game()
-	check("starts on the first floor", [game_text(game), game.arena.goal_name, game.turn_label.text, game.undo_button.disabled], [[0, floor_name(0), ""], "elevator", "Turn 1", true])
-	var wait: Array[Vector2i] = [game.arena.player.cell]
-	game.arena.take_turn(game.arena.player.abilities[0], wait)
-	game.arena.view.finish()
-	check("a turn counts and can be taken back", [game.turn_label.text, game.undo_button.disabled], ["Turn 2", false])
-	game.undo()
-	check("undo from the game", [game.turn_label.text, game.arena.turns_taken, game.undo_button.disabled], ["Turn 1", 0, true])
+	await test_story_mode()
+	await test_speedrun_mode()
+	await test_hardcore_mode()
+	test_main_menu()
+	DirAccess.remove_absolute(SaveData.path)
 
-	await end_combat(game, false)
-	check("caught: a dialog, the floor stays", game_text(game), [0, floor_name(0), "Caught!"])
+
+func test_story_mode() -> void:
+	var game = start_game()
+	var lobby := FloorStory.parse(FloorStory.of(stages[0]).before)
+	check("story: starts on the first floor, telling its story", [game_text(game), game.arena.goal_name, game.turn_label.text, game.restart_button.visible, game.clock_label.visible, telling(game)], [[0, floor_name(0), ""], "elevator", "Turn 1", true, false, "%s: %s" % [lobby[0].speaker, lobby[0].text]])
+	game.dialogue.close()
+	var coworker: Npc = game.arena.entities.filter(func(entity): return entity is Npc)[0]
+	check("a coworker on the floor, waiting to talk", [coworker.label(), telling(game)], ["!", ""])
+	game.arena.player.cell = game.arena.grid.neighbors(coworker.cell)[0]
+	game.arena.talk(coworker)
+	var says := FloorStory.parse(FloorStory.of(stages[0]).coworker)
+	check("talking tells what the coworker says, and takes no turn", [telling(game), game.arena.turns_taken, coworker.label()], ["%s: %s" % [says[0].speaker, says[0].text], 0, ""])
+	game.dialogue.close()
 	game.restart()
 	await process_frame
-	check("start again closes it", [game_text(game), game.arena.finished], [[0, floor_name(0), ""], false])
+
+	wait_turn(game)
+	await end_combat(game, false)
+	check("caught: the losing turn can be taken back", [game_text(game), dialog_buttons(game)], [[0, floor_name(0), "Caught!"], ["Undo last turn", "Start again (R)", "Main menu"]])
+	game.take_back()
+	check("taken back: the turn before it, and the floor goes on", [game.dialog, game.turn_label.text, game.arena.finished], [null, "Turn 1", false])
+	await end_combat(game, false)
+	game.restart()
+	await process_frame
+	check("start again closes it, without the story again", [game_text(game), game.arena.finished, game.dialogue], [[0, floor_name(0), ""], false, null])
 
 	game.arena.turns_taken = 6
 	await end_combat(game, true)
-	check("cleared: a dialog with the turns", [game_text(game), game.dialog.text_label.text], [[0, floor_name(0), "Floor cleared!"], "Test ending. Cleared in 6 turns."])
+	check("cleared: the story after the floor first", [telling(game) != "", game.dialog], [true, null])
+	game.dialogue.close()
+	check("then a dialog with the turns", [game_text(game), game.dialog.text_label.text], [[0, floor_name(0), "Floor cleared!"], "Test ending. Cleared in 6 turns."])
 	check("the clear is saved", [SaveData.best(stages[0]), SaveData.is_unlocked(stages, 1)], [6, true])
 	game.restart()
 	game.arena.turns_taken = 4
 	await end_combat(game, true)
+	game.dialogue.close()
 	check("a better clear", [game.dialog.text_label.text, SaveData.best(stages[0])], ["Test ending. Cleared in 4 turns. A new best!", 4])
 	game.next_floor()
 	await process_frame
-	check("next floor", [game_text(game), game.arena.objective_text(), game.arena.enemies().size(), game.turn_label.text], [[1, floor_name(1), ""], "Reach the stairs.", 2, "Turn 1"])
+	check("next floor, with its story", [game_text(game), game.arena.objective_text(), game.arena.enemies().size(), game.turn_label.text, telling(game) != ""], [[1, floor_name(1), ""], "Reach the stairs.", 2, "Turn 1", true])
+	game.dialogue.close()
 
 	game.open_pause_menu()
-	check("the pause menu pauses", [game_text(game)[2], paused], ["Paused", true])
+	check("the pause menu pauses", [game_text(game)[2], paused, game.arena.visible], ["Paused", true, true])
 	game.close_dialog()
 	check("resume", [game.dialog, paused], [null, false])
 	game.free()
 
-	game = start_game(stages.size() - 1)
-	check("starts on the floor asked for", game_text(game), [stages.size() - 1, floor_name(stages.size() - 1), ""])
-	check("with the best so far", game.turn_label.text, "Turn 1")
+	game = start_game("story", stages.size() - 1)
+	game.dialogue.close()
+	check("starts on the floor asked for: the boss's", [game_text(game), game.turn_label.text, game.arena.objective_text()], [[stages.size() - 1, floor_name(stages.size() - 1), ""], "Turn 1", "Make the boss give up."])
 	await end_combat(game, true)
+	game.dialogue.close()
 	check("clearing the last floor ends the game", game_text(game)[2], "You got the job!")
 	game.free()
 
+
+func test_speedrun_mode() -> void:
+	var app := root.get_node("App")
+	var floors: Array = app.MODES.speedrun.stages()
+	check("speedrun: five floors", floors.map(func(stage): return stage.resource_path.get_file()), ["lobby.tscn", "break_room.tscn", "elevator_hall.tscn", "managers_office.tscn", "employment.tscn"])
+	var game = start_game("speedrun")
+	check("a clock, no story, no coworkers", [game.floor_label.text, game.clock_label.visible, game.dialogue, game.arena.entities.any(func(entity): return entity is Npc), game.arena.introduces_pieces], ["Floor 1 of 5: Lobby", true, null, false, false])
+	game.run_time = 0.0
+	game._process(61.5)
+	check("the clock runs", game.clock_label.text, "1:01.50")
+	await end_combat(game, true)
+	check("a cleared floor goes straight on", [game.stage, game.dialog, game.floor_label.text], [1, null, "Floor 2 of 5: Break room"])
+	await end_combat(game, false)
+	check("caught: start again, no taking back", [game_text(game)[2], dialog_buttons(game)], ["Caught!", ["Start again (R)", "Main menu"]])
+	var time_before: float = game.run_time
+	game.restart()
+	check("starting again keeps the clock", [game.stage, game.run_time >= time_before, game.clock_running], [1, true, true])
+	game.open_pause_menu()
+	check("pausing hides the board", [game.arena.visible, paused], [false, true])
+	game.close_dialog()
+	check("resuming shows it", game.arena.visible, true)
+	game.stage = 4
+	game.start_stage()
+	await end_combat(game, true)
+	check("the last floor ends the run with its time", [game_text(game)[2], game.clock_running, SaveData.speedrun_best == game.run_time, game.dialog.text_label.text.begins_with("5 floors in 1:0")], ["Speedrun finished!", false, true, true])
+	game.start_over()
+	check("run again: from floor 1 with the clock at 0", [game.stage, game.dialog, game.run_time < 1.0], [0, null, true])
+	game.free()
+
+
+func test_hardcore_mode() -> void:
+	var game = start_game("hardcore")
+	check("hardcore: no restart, no coworkers", [game.restart_button.visible, game.dialogue, game.arena.entities.any(func(entity): return entity is Npc)], [false, null, false])
+	game.restart()
+	wait_turn(game)
+	check("R does nothing", game.arena.turns_taken, 1)
+	await end_combat(game, true)
+	check("cleared: on to the next floor, no playing it again", [game_text(game)[2], dialog_buttons(game)], ["Floor cleared!", ["Next floor", "Main menu"]])
+	game.next_floor()
+	await end_combat(game, false)
+	check("caught: the run is over", [game_text(game)[2], dialog_buttons(game), game.dialog.text_label.text], ["Caught!", ["Start over from floor 1", "Main menu"], "Test ending. The run is over: 1 of %d floors cleared. A new record!" % stages.size()])
+	check("the record is saved", SaveData.hardcore_best, 1)
+	game.start_over()
+	check("start over from floor 1", [game.stage, game.dialog], [0, null])
+	game.free()
+
+
+func test_main_menu() -> void:
 	var menu = load("res://menu/main_menu.tscn").instantiate()
 	root.add_child(menu)
-	check("the menu continues from the first floor not cleared", [menu.continue_button.visible, menu.continue_button.text], [true, "Continue: floor 2, %s" % StageList.stage_title(stages[1])])
+	check("the menu continues the story from the first floor not cleared", [menu.continue_button.visible, menu.continue_button.text], [true, "Continue: floor 2, %s" % StageList.stage_title(stages[1])])
+	check("a button for each mode", menu.main_box.get_children().map(func(button): return button.text).slice(1, 4), ["Story", "Speedrun", "Hardcore"])
+	var app := root.get_node("App")
+	menu.show_mode(app.MODES.speedrun)
+	check("a mode's page: its record and how to start it", [menu.mode_title.text, menu.mode_record.text, menu.mode_buttons.get_children().map(func(button): return button.text)], ["Speedrun", "Best run: %s" % SaveData.clock(SaveData.speedrun_best), ["Start", "Back"]])
+	menu.show_mode(app.MODES.hardcore)
+	check("hardcore's record", menu.mode_record.text, "Record: 1 of %d floors in one run." % stages.size())
+	menu.show_mode(app.MODES.story)
+	check("story starts anew or from a floor", menu.mode_buttons.get_children().map(func(button): return button.text), ["New game", "Select floor", "Back"])
 	menu.show_floors()
 	var floor_buttons: Array = menu.floor_grid.get_children()
 	check("cleared and open floors can be picked, the rest are locked", floor_buttons.map(func(button): return button.disabled), range(stages.size()).map(func(index): return index > 1 and index != stages.size() - 1))
 	check("a floor button", floor_buttons[0].text, "1. %s\nCleared in 4 turns" % StageList.stage_title(stages[0]))
 	menu.free()
-	DirAccess.remove_absolute(SaveData.path)

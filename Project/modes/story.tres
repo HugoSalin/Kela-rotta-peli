@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GameMode" format=3]
+
+[ext_resource type="Script" path="res://game/game_mode.gd" id="1_mode"]
+
+[resource]
+script = ExtResource("1_mode")
+id = "story"
+title = "Story"
+description = "Every floor, up to the boss. Talk to the coworkers on the way. Caught? Take the turn back, or start the floor again."
+story = true
+can_take_back = true
+floor_select = true

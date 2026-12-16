@@ -6,7 +6,9 @@
 [ext_resource type="Texture2D" path="res://tiles/pieces/application.png" id="4_016wr"]
 [ext_resource type="Texture2D" path="res://tiles/pieces/cv.png" id="5_47yhk"]
 [ext_resource type="Texture2D" path="res://tiles/pieces/tax_card.png" id="6_mcb1i"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/coworker.png" id="7_45w38"]
 [ext_resource type="Texture2D" path="res://tiles/pieces/intern.png" id="7_m5uq3"]
+[ext_resource type="Texture2D" path="res://tiles/pieces/boss.png" id="8_5tpsb"]
 [ext_resource type="Texture2D" path="res://tiles/pieces/manager.png" id="8_df456"]
 [ext_resource type="Texture2D" path="res://tiles/pieces/desk.png" id="9_ckvfu"]
 [ext_resource type="Texture2D" path="res://tiles/pieces/pillar.png" id="10_uqlnd"]
@@ -15,98 +17,112 @@
 [ext_resource type="Texture2D" path="res://tiles/pieces/wet_floor.png" id="13_ngtyr"]
 [ext_resource type="Texture2D" path="res://tiles/pieces/elevator.png" id="14_rko5n"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d463h"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2d2uo"]
 resource_name = "Player start"
 texture = ExtResource("1_ln2v8")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "player"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_m7qxc"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3fvy1"]
 resource_name = "Rival"
 texture = ExtResource("2_1syd0")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "enemy"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_45w38"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yrfl2"]
 resource_name = "Goal"
 texture = ExtResource("3_gt88y")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "goal"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5tpsb"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ipb2h"]
 resource_name = "Document: application"
 texture = ExtResource("4_016wr")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "application"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2d2uo"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ykj2h"]
 resource_name = "Document: CV"
 texture = ExtResource("5_47yhk")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "cv"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3fvy1"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ealf8"]
 resource_name = "Document: tax card"
 texture = ExtResource("6_mcb1i")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "tax_card"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yrfl2"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bt26y"]
+resource_name = "Coworker (story mode only)"
+texture = ExtResource("7_45w38")
+texture_region_size = Vector2i(160, 140)
+0:0/0 = 0
+0:0/0/custom_data_0 = "coworker"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vxnk8"]
+resource_name = "Boss"
+texture = ExtResource("8_5tpsb")
+texture_region_size = Vector2i(160, 140)
+0:0/0 = 0
+0:0/0/custom_data_0 = "boss"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pn638"]
 resource_name = "Intern"
 texture = ExtResource("7_m5uq3")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "intern"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ipb2h"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y56qr"]
 resource_name = "Manager"
 texture = ExtResource("8_df456")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "manager"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ykj2h"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ktev5"]
 resource_name = "Desk"
 texture = ExtResource("9_ckvfu")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "desk"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ealf8"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6rsnn"]
 resource_name = "Pillar"
 texture = ExtResource("10_uqlnd")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "pillar"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bt26y"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pf26e"]
 resource_name = "Office chair"
 texture = ExtResource("11_kr03x")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "chair"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vxnk8"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n2b5h"]
 resource_name = "Key card"
 texture = ExtResource("12_tc0cq")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "keycard"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pn638"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_irrne"]
 resource_name = "Wet floor"
 texture = ExtResource("13_ngtyr")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "wet_floor"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y56qr"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0icox"]
 resource_name = "Elevator (brings rivals)"
 texture = ExtResource("14_rko5n")
 texture_region_size = Vector2i(160, 140)
@@ -119,17 +135,19 @@ tile_offset_axis = 1
 tile_size = Vector2i(160, 140)
 custom_data_layer_0/name = "kind"
 custom_data_layer_0/type = 4
-sources/0 = SubResource("TileSetAtlasSource_d463h")
-sources/1 = SubResource("TileSetAtlasSource_m7qxc")
-sources/2 = SubResource("TileSetAtlasSource_yrfl2")
-sources/3 = SubResource("TileSetAtlasSource_ipb2h")
-sources/4 = SubResource("TileSetAtlasSource_ykj2h")
-sources/5 = SubResource("TileSetAtlasSource_ealf8")
-sources/6 = SubResource("TileSetAtlasSource_bt26y")
-sources/7 = SubResource("TileSetAtlasSource_vxnk8")
-sources/8 = SubResource("TileSetAtlasSource_pn638")
-sources/9 = SubResource("TileSetAtlasSource_y56qr")
-sources/10 = SubResource("TileSetAtlasSource_45w38")
-sources/11 = SubResource("TileSetAtlasSource_5tpsb")
-sources/12 = SubResource("TileSetAtlasSource_2d2uo")
-sources/13 = SubResource("TileSetAtlasSource_3fvy1")
+sources/0 = SubResource("TileSetAtlasSource_2d2uo")
+sources/1 = SubResource("TileSetAtlasSource_3fvy1")
+sources/2 = SubResource("TileSetAtlasSource_pn638")
+sources/3 = SubResource("TileSetAtlasSource_y56qr")
+sources/4 = SubResource("TileSetAtlasSource_ktev5")
+sources/5 = SubResource("TileSetAtlasSource_6rsnn")
+sources/6 = SubResource("TileSetAtlasSource_pf26e")
+sources/7 = SubResource("TileSetAtlasSource_n2b5h")
+sources/8 = SubResource("TileSetAtlasSource_irrne")
+sources/9 = SubResource("TileSetAtlasSource_0icox")
+sources/10 = SubResource("TileSetAtlasSource_yrfl2")
+sources/11 = SubResource("TileSetAtlasSource_ipb2h")
+sources/12 = SubResource("TileSetAtlasSource_ykj2h")
+sources/13 = SubResource("TileSetAtlasSource_ealf8")
+sources/14 = SubResource("TileSetAtlasSource_bt26y")
+sources/15 = SubResource("TileSetAtlasSource_vxnk8")

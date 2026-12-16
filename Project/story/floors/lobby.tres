@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FloorStory" format=3]
+
+[ext_resource type="Script" path="res://story/floor_story.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
+The Kela office. Somewhere upstairs is the job you applied for.
+You: (Placeholder) My application is in my paws. Nobody takes it from me."
+coworker = "# Placeholder text.
+Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
+after = "# Placeholder text.
+You: (Placeholder) On to the next floor."

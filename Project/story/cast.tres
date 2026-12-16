@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Cast" format=3]
+
+[ext_resource type="Script" path="res://story/cast.gd" id="1_cast"]
+[ext_resource type="Texture2D" path="res://art/pieces/player.png" id="2_you"]
+[ext_resource type="Texture2D" path="res://art/pieces/coworker.png" id="3_coworker"]
+[ext_resource type="Texture2D" path="res://art/pieces/enemy.png" id="4_rival"]
+[ext_resource type="Texture2D" path="res://art/pieces/intern.png" id="5_intern"]
+[ext_resource type="Texture2D" path="res://art/pieces/manager.png" id="6_manager"]
+[ext_resource type="Texture2D" path="res://art/pieces/boss.png" id="7_boss"]
+
+[resource]
+script = ExtResource("1_cast")
+portraits = Dictionary[String, Texture2D]({
+"You": ExtResource("2_you"),
+"Coworker": ExtResource("3_coworker"),
+"Rival": ExtResource("4_rival"),
+"Intern": ExtResource("5_intern"),
+"Manager": ExtResource("6_manager"),
+"Boss": ExtResource("7_boss")
+})

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GameMode" format=3]
+
+[ext_resource type="Script" path="res://game/game_mode.gd" id="1_mode"]
+
+[resource]
+script = ExtResource("1_mode")
+id = "speedrun"
+title = "Speedrun"
+description = "5 floors against the clock. The clock stops only when you pause. Caught? Start the floor again, the clock keeps running."
+floors = Array[String](["lobby", "break_room", "elevator_hall", "managers_office", "employment"])
+timed = true
+introduces_pieces = false

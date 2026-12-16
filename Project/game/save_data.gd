@@ -1,8 +1,9 @@
 class_name SaveData
 extends RefCounted
 
-# What the game remembers between runs: which floors the player has cleared and in how few
-# turns, whether the How to play pages were seen, and the settings. It is kept in one file
+# What the game remembers between runs: which floors the player has cleared in story mode
+# and in how few turns, the speedrun and hardcore records, whether the How to play pages
+# were seen, and the settings. It is kept in one file
 # in the player's user folder (see `path`), read on first use and written on every change.
 #
 # Floors are remembered by their scene's path, so reordering the stage list keeps them.
@@ -15,6 +16,11 @@ static var loaded := false
 # The best (fewest) turns for each cleared floor, by the stage's scene path.
 static var best_turns: Dictionary[String, int] = {}
 static var intro_seen := false
+# The fastest speedrun, in seconds; 0 if none was finished.
+static var speedrun_best := 0.0
+# The most floors cleared in one hardcore run, and how many runs cleared every floor.
+static var hardcore_best := 0
+static var hardcore_wins := 0
 static var fullscreen := false
 # 0 is silent, 1 is full.
 static var music_volume := 0.6
@@ -33,6 +39,9 @@ static func ensure_loaded() -> void:
 		for stage in file.get_section_keys("best_turns"):
 			best_turns[stage] = int(file.get_value("best_turns", stage))
 	intro_seen = file.get_value("progress", "intro_seen", false)
+	speedrun_best = file.get_value("records", "speedrun_best", 0.0)
+	hardcore_best = file.get_value("records", "hardcore_best", 0)
+	hardcore_wins = file.get_value("records", "hardcore_wins", 0)
 	fullscreen = file.get_value("settings", "fullscreen", false)
 	music_volume = file.get_value("settings", "music_volume", music_volume)
 	sound_volume = file.get_value("settings", "sound_volume", sound_volume)
@@ -44,17 +53,23 @@ static func save() -> void:
 	for stage in best_turns:
 		file.set_value("best_turns", stage, best_turns[stage])
 	file.set_value("progress", "intro_seen", intro_seen)
+	file.set_value("records", "speedrun_best", speedrun_best)
+	file.set_value("records", "hardcore_best", hardcore_best)
+	file.set_value("records", "hardcore_wins", hardcore_wins)
 	file.set_value("settings", "fullscreen", fullscreen)
 	file.set_value("settings", "music_volume", music_volume)
 	file.set_value("settings", "sound_volume", sound_volume)
 	file.save(path)
 
 
-# Forgets the cleared floors and the How to play pages; keeps the settings.
+# Forgets the cleared floors, the records and the How to play pages; keeps the settings.
 static func reset_progress() -> void:
 	ensure_loaded()
 	best_turns.clear()
 	intro_seen = false
+	speedrun_best = 0.0
+	hardcore_best = 0
+	hardcore_wins = 0
 	save()
 
 
@@ -63,6 +78,9 @@ static func reload() -> void:
 	loaded = false
 	best_turns.clear()
 	intro_seen = false
+	speedrun_best = 0.0
+	hardcore_best = 0
+	hardcore_wins = 0
 	fullscreen = false
 	music_volume = 0.6
 	sound_volume = 0.8
@@ -110,3 +128,33 @@ static func next_floor(stages: Array[PackedScene]) -> int:
 
 static func cleared_count(stages: Array[PackedScene]) -> int:
 	return stages.filter(func(stage): return is_cleared(stage)).size()
+
+
+# ---- Records ----
+
+# Remembers a finished speedrun. True if it is the fastest yet.
+static func record_speedrun(seconds: float) -> bool:
+	ensure_loaded()
+	var better := speedrun_best == 0.0 or seconds < speedrun_best
+	if better:
+		speedrun_best = seconds
+		save()
+	return better
+
+
+# Remembers how many floors a hardcore run cleared, and whether it cleared them all. True if
+# it is the most yet.
+static func record_hardcore(cleared: int, won: bool) -> bool:
+	ensure_loaded()
+	var better := cleared > hardcore_best
+	hardcore_best = maxi(hardcore_best, cleared)
+	if won:
+		hardcore_wins += 1
+	save()
+	return better
+
+
+# Seconds as a clock: "1:05.37".
+static func clock(seconds: float) -> String:
+	var hundredths := int(round(seconds * 100.0))
+	return "%d:%02d.%02d" % [hundredths / 6000, hundredths / 100 % 60, hundredths % 100]

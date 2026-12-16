@@ -62,11 +62,14 @@ func take_turn() -> void:
 
 # Dashes along the line it warned of. Other enemies on the line lose health and are jumped
 # over; it lands on the last cell without one (a cell an enemy just left by giving up counts).
-# It attacks every cell of the line and the cells around where it lands. Sliding on wet
-# floor ends the dash where the slide ends.
+# Sliding on wet floor ends the dash where the slide ends.
+# It attacks every cell of the line, every cell it slid over, the cell it lands on and the
+# cells around that one. So the danger cells are right wherever the player moves: a player
+# in the way of the slide stops it next to them, and is caught all the same.
 func dash() -> void:
 	turns_until_dash = dash_every
 	var line := dash_cells()
+	var side := dash_side
 	var start := cell
 	dash_side = HexGrid.NO_SIDE
 	for step in line:
@@ -77,7 +80,16 @@ func dash() -> void:
 			arena.move(self, step)
 		if cell != step and arena.enemy_at(step) == null:
 			break
-	arena.threaten(line + arena.grid.neighbors(cell).filter(func(near): return near not in line and near != start and not arena.is_obstacle(near)))
+	var crossed: Array[Vector2i] = []
+	var at := start
+	while at != cell and crossed.size() <= arena.grid.cells.size():
+		at = arena.grid.step(at, side)
+		crossed.append(at)
+	var attacked := line.duplicate()
+	for near in crossed + arena.grid.neighbors(cell).filter(func(near): return near != start and not arena.is_obstacle(near)):
+		if near not in attacked:
+			attacked.append(near)
+	arena.threaten(attacked)
 
 
 # Walks up to `speed` cells along the shortest path toward the player.
@@ -195,4 +207,4 @@ func warning_cells() -> Array[Vector2i]:
 
 
 func card() -> Card:
-	return Card.new("Rival", "Another job-seeker, after your form. It walks one cell a turn and takes the form if its turn starts next to you. Every third turn it dashes two cells in a straight line: a ring and a yellow line warn you a turn ahead, and on the red cells the dash takes your form. The dots are its motivation; with none left it gives up. Shove it to stun it for a turn. Shove it against something to stun it for 2 turns and cost it 1 motivation.", body_color)
+	return Card.new("Rival", "Walks 1 cell a turn toward you. Next to you at the start of its turn: takes your form. Every 3rd turn dashes 2 cells in a line, warned a turn ahead (red cells). Dots = motivation; at 0 it gives up.", body_color)

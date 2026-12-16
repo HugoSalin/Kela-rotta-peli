@@ -12,7 +12,7 @@ func _init(start_cell: Vector2i) -> void:
 
 
 func card() -> Card:
-	return Card.new("Pillar", "Blocks the way and the line of sight of your throws. It can't be moved, and a rival's dash stops at it.", color())
+	return Card.new("Pillar", "Blocks movement and line of sight. Stops dashes. Can't be moved.", color())
 
 
 func color() -> Color:

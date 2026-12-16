@@ -1,8 +1,10 @@
 extends Control
 
-# The title screen, and the game's main scene. Continue goes on from the first floor that
-# isn't cleared yet; New game starts from the first floor; Select floor lists every floor,
-# locked until the one before it is cleared, with the fewest turns of each cleared one.
+# The title screen, and the game's main scene. It picks the mode to play (see GameMode)
+# and shows each mode's records. Continue goes on with the story from the first floor that
+# isn't cleared yet. The Story page starts a new game or selects a floor: Select floor lists
+# every floor, locked until the one before it is cleared, with the fewest turns of each
+# cleared one.
 
 const INTRO := preload("res://intro/intro.tscn")
 const BACKDROP := preload("res://art/title_backdrop.png")
@@ -11,10 +13,17 @@ const OUTLINE_COLOR := Color(0.07, 0.07, 0.1)
 const FLOOR_COLUMNS := 5
 const FLOOR_BUTTON := Vector2(196, 66)
 
-var stages := StageList.load_list().playable()
+var story_mode: GameMode = App.MODES.story
+var stages := story_mode.stages()
 var main_box: VBoxContainer
 var main_screen: Control
 var floors_screen: Control
+# The page of one mode: what it is, its records, and how to start it.
+var mode_screen: Control
+var mode_title: Label
+var mode_text: Label
+var mode_record: Label
+var mode_buttons: VBoxContainer
 var continue_button: Button
 var floors_panel: PanelContainer
 var floor_grid: GridContainer
@@ -27,6 +36,7 @@ func _ready() -> void:
 	add_backdrop()
 	add_title()
 	add_main_buttons()
+	add_mode_panel()
 	add_floors_panel()
 	add_footer()
 	show_main()
@@ -96,11 +106,12 @@ func add_main_buttons() -> void:
 	panel.add_child(margin(main_box))
 	main_screen = panel.get_parent()
 	continue_button = add_button(main_box, "Continue", continue_game)
-	add_button(main_box, "New game", App.play_floor.bind(0))
-	add_button(main_box, "Select floor", show_floors)
+	for mode in App.MODES.values():
+		add_button(main_box, mode.title, show_mode.bind(mode))
 	add_button(main_box, "How to play", open_intro)
 	add_button(main_box, "Settings", open_settings)
-	add_button(main_box, "Quit", get_tree().quit)
+	if not App.is_mobile():
+		add_button(main_box, "Quit", get_tree().quit)
 
 
 func add_button(parent: Container, text: String, on_pressed: Callable) -> Button:
@@ -111,6 +122,30 @@ func add_button(parent: Container, text: String, on_pressed: Callable) -> Button
 	button.pressed.connect(on_pressed)
 	parent.add_child(button)
 	return button
+
+
+func add_mode_panel() -> void:
+	var panel := centered_panel()
+	mode_screen = panel.get_parent()
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 14)
+	rows.custom_minimum_size.x = 420
+	panel.add_child(margin(rows, 24))
+	mode_title = Label.new()
+	mode_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode_title.add_theme_font_size_override("font_size", 30)
+	rows.add_child(mode_title)
+	mode_text = Label.new()
+	mode_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mode_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(mode_text)
+	mode_record = Label.new()
+	mode_record.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode_record.add_theme_color_override("font_color", TEXT_COLOR)
+	rows.add_child(mode_record)
+	mode_buttons = VBoxContainer.new()
+	mode_buttons.add_theme_constant_override("separation", 10)
+	rows.add_child(mode_buttons)
 
 
 func add_floors_panel() -> void:
@@ -138,7 +173,7 @@ func add_floors_panel() -> void:
 	floor_grid.add_theme_constant_override("h_separation", 10)
 	floor_grid.add_theme_constant_override("v_separation", 10)
 	scroll.add_child(floor_grid)
-	var back := add_button(rows, "Back", show_main)
+	var back := add_button(rows, "Back", show_mode.bind(story_mode))
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.custom_minimum_size.x = 200
 	back.shortcut = action_shortcut("ui_cancel")
@@ -154,7 +189,7 @@ func add_footer() -> void:
 	progress_label.offset_right = 400
 	progress_label.offset_bottom = -12
 	add_child(progress_label)
-	var keys := outlined_label("F11: full screen", 16, 6)
+	var keys := outlined_label("" if App.is_mobile() else "F11: full screen", 16, 6)
 	keys.add_theme_color_override("font_color", Color.WHITE)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	keys.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -177,19 +212,55 @@ static func action_shortcut(action: String) -> Shortcut:
 
 func show_main() -> void:
 	floors_screen.hide()
+	mode_screen.hide()
 	main_screen.show()
 	var next := SaveData.next_floor(stages)
 	continue_button.visible = SaveData.cleared_count(stages) > 0 and next != -1
 	if continue_button.visible:
 		continue_button.text = "Continue: floor %d, %s" % [next + 1, StageList.stage_title(stages[next])]
-	progress_label.text = "Floors cleared: %d of %d" % [SaveData.cleared_count(stages), stages.size()]
+	progress_label.text = "Story: %d of %d floors cleared" % [SaveData.cleared_count(stages), stages.size()]
 	if SaveData.cleared_count(stages) == stages.size() and not stages.is_empty():
 		progress_label.text += ". You got the job!"
 	focus_first(main_box)
 
 
+# The mode's page: what it is, its records, and its buttons.
+func show_mode(mode: GameMode) -> void:
+	main_screen.hide()
+	floors_screen.hide()
+	mode_screen.show()
+	mode_title.text = mode.title
+	mode_text.text = mode.description
+	mode_record.text = record_text(mode)
+	mode_record.visible = mode_record.text != ""
+	for old in mode_buttons.get_children():
+		mode_buttons.remove_child(old)
+		old.queue_free()
+	if mode.floor_select:
+		add_button(mode_buttons, "New game", App.play.bind(mode, 0))
+		add_button(mode_buttons, "Select floor", show_floors)
+	else:
+		add_button(mode_buttons, "Start", App.play.bind(mode, 0))
+	var back := add_button(mode_buttons, "Back", show_main)
+	back.shortcut = action_shortcut("ui_cancel")
+	focus_first(mode_buttons)
+
+
+func record_text(mode: GameMode) -> String:
+	var count := mode.stages().size()
+	if mode.timed:
+		return "Best run: %s" % SaveData.clock(SaveData.speedrun_best) if SaveData.speedrun_best > 0 else "No finished run yet."
+	if mode.loss_ends_run:
+		var text := "Record: %d of %d floors in one run." % [SaveData.hardcore_best, count]
+		if SaveData.hardcore_wins > 0:
+			text += " Cleared %d %s." % [SaveData.hardcore_wins, "time" if SaveData.hardcore_wins == 1 else "times"]
+		return text
+	return "%d of %d floors cleared." % [SaveData.cleared_count(stages), count]
+
+
 func show_floors() -> void:
 	main_screen.hide()
+	mode_screen.hide()
 	floors_screen.show()
 	fill_floor_grid()
 	var next := SaveData.next_floor(stages)
@@ -212,7 +283,7 @@ func fill_floor_grid() -> void:
 			state = "Not cleared yet"
 		button.text = "%d. %s\n%s" % [index + 1, StageList.stage_title(stage), state]
 		button.disabled = not SaveData.is_unlocked(stages, index)
-		button.pressed.connect(App.play_floor.bind(index))
+		button.pressed.connect(App.play.bind(story_mode, index))
 		floor_grid.add_child(button)
 
 
@@ -224,7 +295,13 @@ func focus_first(box: Container) -> void:
 
 
 func continue_game() -> void:
-	App.play_floor(maxi(SaveData.next_floor(stages), 0))
+	App.play(story_mode, maxi(SaveData.next_floor(stages), 0))
+
+
+# On a phone the back button on the title screen closes the game.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and main_screen.visible and App.is_mobile():
+		get_tree().quit()
 
 
 # ---- Windows over the menu ----
@@ -250,7 +327,7 @@ func open_settings() -> void:
 
 
 func confirm_reset() -> void:
-	var question := Dialog.new("Reset progress?", "Every cleared floor and best turn count is forgotten. The settings stay.")
+	var question := Dialog.new("Reset progress?", "Every cleared floor, best turn count and record is forgotten. The settings stay.")
 	question.layer = 6
 	question.add_button("Keep my progress", question.close, "ui_cancel")
 	question.add_button("Reset", func():

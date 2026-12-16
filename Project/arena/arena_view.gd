@@ -93,7 +93,7 @@ func _ready() -> void:
 	arena.entity_acted.connect(_on_entity_acted)
 	arena.turn_started.connect(_on_turn_started)
 	arena.turn_ended.connect(_on_turn_ended)
-	arena.undone.connect(finish)
+	arena.taken_back.connect(finish)
 	selection.changed.connect(refresh)
 	arena.ready.connect(build_ability_bar)
 
@@ -302,6 +302,8 @@ func refresh() -> void:
 		ability_buttons[index].text = "> " + entry if abilities[index] == selection.ability else entry
 		ability_buttons[index].disabled = abilities[index].turns_until_ready > 0
 	prompt_label.text = selection.ability.prompts[selection.picks.size()]
+	if DisplayServer.is_touchscreen_available():
+		prompt_label.text += ("   " if prompt_label.text else "") + "Tap a cell, then tap it again to pick it."
 	queue_redraw()
 
 

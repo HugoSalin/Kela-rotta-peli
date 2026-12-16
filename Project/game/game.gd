@@ -1,38 +1,54 @@
 extends Node2D
 
-# The game: plays the stages one after another, from the floor the main menu chose
-# (App.start_floor). Clearing a floor shows how many turns it took and goes on to the next;
-# being caught offers to take the last turn back or to try the floor again. Z takes a turn
-# back at any time, R starts the floor again and Escape pauses.
-# The stages and their order come from stages/stage_list.tres, which the Combat stages dock
-# edits. The How to play pages open before the first floor the first time the game is played.
+# The game: plays the floors of the mode the main menu chose (App.mode), from the floor it
+# chose (App.start_floor), one after another. What happens between floors depends on the
+# mode (see GameMode):
+#   Story     the floor's story is told before and after it, and its coworker can be talked
+#             to. Clearing a floor shows how many turns it took. Being caught offers to take
+#             the losing turn back or to start the floor again.
+#   Speedrun  a clock runs; a cleared floor goes straight on to the next. Being caught
+#             starts the floor again, and the clock keeps running.
+#   Hardcore  being caught ends the run; the next one starts from floor 1. No restarts.
+# R starts the floor again (where the mode allows it) and Escape pauses. The How to play
+# pages open before the first floor the first time the game is played.
 
 const INTRO := preload("res://intro/intro.tscn")
 
 @onready var floor_label: Label = $Hud/FloorLabel
 @onready var turn_label: Label = $Hud/TurnLabel
-@onready var undo_button: Button = %UndoButton
+@onready var clock_label: Label = $Hud/ClockLabel
 @onready var restart_button: Button = %RestartButton
 @onready var menu_button: Button = %MenuButton
 
 # Seconds between the end of a combat and its result.
 var pause := 0.6
-var stages := StageList.load_list().playable()
+var mode: GameMode
+var stages: Array[PackedScene] = []
 # Which of `stages` is being played.
 var stage := 0
 var arena: Arena
+# The floor's story in story mode; null otherwise or if the floor has none.
+var story: FloorStory
 # Whether the How to play pages may open before the first floor (they do once).
 var show_intro := true
 # The window over the game: a floor's result or the pause menu. null if none is open.
 var dialog: Dialog
+# The dialogue being told; null if none.
+var dialogue: DialogueBox
+# The speedrun's clock, in seconds, and whether it is running.
+var run_time := 0.0
+var clock_running := false
 
 
 func _ready() -> void:
-	undo_button.pressed.connect(undo)
 	restart_button.pressed.connect(restart)
 	menu_button.pressed.connect(open_pause_menu)
+	mode = App.mode
+	stages = mode.stages()
+	restart_button.visible = mode.can_restart
+	clock_label.visible = mode.timed
 	if stages.is_empty():
-		floor_label.text = "No stage is turned on in the stage list."
+		floor_label.text = "This mode has no floors to play: check the stage list."
 		return
 	stage = clampi(App.start_floor, 0, stages.size() - 1)
 	SaveData.ensure_loaded()
@@ -50,25 +66,65 @@ func open_intro() -> Intro:
 	return intro
 
 
-func start_stage() -> void:
+# Starts the floor. Its story is told when it is entered, not when it is started again.
+func start_stage(again := false) -> void:
 	close_dialog()
 	if arena:
 		arena.queue_free()
 	arena = stages[stage].instantiate()
+	arena.has_story = mode.story
+	arena.introduces_pieces = mode.introduces_pieces
 	arena.combat_finished.connect(_on_combat_finished)
 	arena.turn_ended.connect(update_hud)
-	arena.undone.connect(update_hud)
+	arena.taken_back.connect(update_hud)
+	arena.talked.connect(_on_talked)
 	add_child(arena)
 	update_hud()
+	story = FloorStory.of(stages[stage]) if mode.story else null
+	if mode.timed:
+		clock_running = true
+	if story and not again:
+		tell(story.before)
 
 
 func update_hud() -> void:
 	floor_label.text = "Floor %d of %d: %s" % [stage + 1, stages.size(), StageList.stage_title(stages[stage])]
-	var best := SaveData.best(stages[stage])
 	turn_label.text = "Turn %d" % (arena.turns_taken + 1)
-	if best > 0:
-		turn_label.text += "   (best: %d turns)" % best
-	undo_button.disabled = not arena.can_undo()
+	if mode.story and SaveData.best(stages[stage]) > 0:
+		turn_label.text += "   (best: %d turns)" % SaveData.best(stages[stage])
+	elif mode.timed and SaveData.speedrun_best > 0:
+		turn_label.text += "   (best run: %s)" % SaveData.clock(SaveData.speedrun_best)
+	elif mode.loss_ends_run and SaveData.hardcore_best > 0:
+		turn_label.text += "   (record: %d %s)" % [SaveData.hardcore_best, "floor" if SaveData.hardcore_best == 1 else "floors"]
+	clock_label.text = SaveData.clock(run_time)
+
+
+# The clock runs only while the game isn't paused: this isn't called then.
+func _process(delta: float) -> void:
+	if clock_running:
+		run_time += delta
+		clock_label.text = SaveData.clock(run_time)
+
+
+# ---- The story ----
+
+# Tells the dialogue over the game and waits until it is over. Nothing to tell: no wait.
+func tell(text: String) -> void:
+	if FloorStory.parse(text).is_empty():
+		return
+	if dialogue:
+		dialogue.close()
+	var box := DialogueBox.new(text)
+	dialogue = box
+	add_child(box)
+	await box.finished
+	if dialogue == box:
+		dialogue = null
+
+
+func _on_talked(_npc: Npc) -> void:
+	if story:
+		tell(story.coworker)
 
 
 # ---- The end of a floor ----
@@ -86,30 +142,85 @@ func _on_combat_finished(won: bool) -> void:
 		caught()
 
 
+func is_last_floor() -> bool:
+	return stage == stages.size() - 1
+
+
 func floor_cleared() -> void:
+	if mode.timed:
+		if is_last_floor():
+			speedrun_finished()
+		else:
+			next_floor()
+		return
 	var turns := arena.turns_taken
-	var old_best := SaveData.best(stages[stage])
-	var new_best := SaveData.record_clear(stages[stage], turns)
 	var how := "%s Cleared in %d %s." % [arena.end_text, turns, "turn" if turns == 1 else "turns"]
-	if new_best and old_best > 0:
-		how += " A new best!"
-	elif not new_best:
-		how += " Your best is %d." % old_best
-	if stage == stages.size() - 1:
-		App.sound("victory")
-		var ending := open_dialog("You got the job!", how + "\n\nYou made it through every floor of the office. Kela has nothing more to ask of you.")
-		ending.add_button("Main menu", App.open_menu, "ui_accept")
-		ending.add_button("Play this floor again", restart, "restart")
+	if mode.story:
+		var old_best := SaveData.best(stages[stage])
+		var new_best := SaveData.record_clear(stages[stage], turns)
+		if new_best and old_best > 0:
+			how += " A new best!"
+		elif not new_best:
+			how += " Your best is %d." % old_best
+	if story:
+		var cleared := arena
+		await tell(story.after)
+		if arena != cleared:
+			return
+	if is_last_floor():
+		game_won(how)
 		return
 	var result := open_dialog("Floor cleared!", how)
 	result.add_button("Next floor", next_floor, "ui_accept")
-	result.add_button("Play it again (R)", restart, "restart")
+	if mode.can_restart:
+		result.add_button("Play it again (R)", restart, "restart")
+	result.add_button("Main menu", App.open_menu)
+
+
+# The last floor is cleared.
+func game_won(how: String) -> void:
+	App.sound("victory")
+	if mode.loss_ends_run:
+		SaveData.record_hardcore(stages.size(), true)
+		how += "\n\nEvery floor in one run, without being caught once. Hardcore cleared!"
+	else:
+		how += "\n\nYou made it through every floor of the office. Kela has nothing more to ask of you."
+	var ending := open_dialog("You got the job!", how)
+	ending.add_button("Main menu", App.open_menu, "ui_accept")
+	if mode.loss_ends_run:
+		ending.add_button("New run", start_over)
+	else:
+		ending.add_button("Play this floor again", restart, "restart")
+
+
+func speedrun_finished() -> void:
+	clock_running = false
+	App.sound("victory")
+	var old_best := SaveData.speedrun_best
+	var new_best := SaveData.record_speedrun(run_time)
+	var how := "%d floors in %s." % [stages.size(), SaveData.clock(run_time)]
+	if new_best and old_best > 0:
+		how += " A new best!"
+	elif not new_best:
+		how += " Your best is %s." % SaveData.clock(old_best)
+	var result := open_dialog("Speedrun finished!", how)
+	result.add_button("Run again", start_over, "ui_accept")
 	result.add_button("Main menu", App.open_menu)
 
 
 func caught() -> void:
-	var result := open_dialog("Caught!", arena.end_text + " Take your last turn back, or start the floor again.")
-	result.add_button("Undo last turn (Z)", undo, "undo")
+	if mode.loss_ends_run:
+		var record := SaveData.record_hardcore(stage, false)
+		var how := "%s The run is over: %d of %d floors cleared." % [arena.end_text, stage, stages.size()]
+		how += " A new record!" if record else " Your record is %d." % SaveData.hardcore_best
+		var over := open_dialog("Caught!", how)
+		over.add_button("Start over from floor 1", start_over, "ui_accept")
+		over.add_button("Main menu", App.open_menu)
+		return
+	var can_take_back := mode.can_take_back and arena.can_take_back()
+	var result := open_dialog("Caught!", arena.end_text + (" Take your last turn back, or start the floor again." if can_take_back else " Start the floor again."))
+	if can_take_back:
+		result.add_button("Undo last turn", take_back)
 	result.add_button("Start again (R)", restart, "restart")
 	result.add_button("Main menu", App.open_menu)
 
@@ -119,17 +230,25 @@ func next_floor() -> void:
 	start_stage()
 
 
-# ---- Undo, restart, pause ----
+# A new run from the first floor, with the clock back at 0.
+func start_over() -> void:
+	stage = 0
+	run_time = 0.0
+	start_stage()
 
-func undo() -> void:
-	if arena and arena.can_undo() and not get_tree().paused:
+
+# ---- Take back, restart, pause ----
+
+# Story mode only: the turn that lost the floor is taken back.
+func take_back() -> void:
+	if arena and mode.can_take_back and arena.can_take_back() and not get_tree().paused:
 		close_dialog()
-		arena.undo()
+		arena.take_back()
 
 
 func restart() -> void:
-	if arena:
-		start_stage()
+	if arena and mode.can_restart:
+		start_stage(true)
 
 
 func open_pause_menu() -> void:
@@ -137,12 +256,17 @@ func open_pause_menu() -> void:
 		return
 	var menu := open_dialog("Paused", floor_label.text)
 	get_tree().paused = true
+	# No planning on a stopped clock.
+	if mode.timed:
+		arena.hide()
 	menu.add_button("Resume", close_dialog, "ui_cancel")
-	menu.add_button("Start the floor again", restart)
+	if mode.can_restart:
+		menu.add_button("Start the floor again", restart)
 	menu.add_button("How to play", func(): show_over(menu, open_intro().closed))
 	menu.add_button("Settings", func(): show_over(menu, open_settings().closed))
 	menu.add_button("Main menu", App.open_menu)
-	menu.add_button("Quit game", get_tree().quit)
+	if not App.is_mobile():
+		menu.add_button("Quit game", get_tree().quit)
 
 
 # Hides the menu until the window over it closes, then gives it back the focus.
@@ -177,6 +301,8 @@ func close_dialog() -> void:
 		dialog.queue_free()
 		dialog = null
 	get_tree().paused = false
+	if arena:
+		arena.show()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -184,9 +310,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		open_pause_menu()
-	elif event.is_action_pressed("undo"):
-		undo()
-	elif event.is_action_pressed("restart"):
+	elif event.is_action_pressed("restart") and mode.can_restart:
 		restart()
 	else:
 		return
