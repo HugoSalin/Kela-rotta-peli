@@ -186,13 +186,13 @@ func test_camera() -> void:
 	camera.position = arena.view.room_bounds().get_center()
 	var start := camera.position
 	camera._unhandled_input(drag)
-	check("dragging with the right button pans: the room follows the mouse", camera.position, start - Vector2(40, 30))
+	check("dragging with the right button pans: the room follows the mouse", camera.position, start - Vector2(40, 30) / camera.zoom)
 	drag.button_mask = MOUSE_BUTTON_MASK_MIDDLE
 	camera._unhandled_input(drag)
-	check("so does the middle button", camera.position, start - Vector2(80, 60))
+	check("so does the middle button", camera.position, start - Vector2(80, 60) / camera.zoom)
 	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
 	camera._unhandled_input(drag)
-	check("the left button doesn't pan", camera.position, start - Vector2(80, 60))
+	check("the left button doesn't pan", camera.position, start - Vector2(80, 60) / camera.zoom)
 	camera.pan(Vector2(100000, -100000))
 	var room := arena.view.room_bounds()
 	check("the camera's center stays inside the room", camera.position, Vector2(room.end.x, room.position.y))
@@ -251,22 +251,25 @@ func test_decor() -> void:
 
 func test_skins() -> void:
 	var skin: PieceSkin = load(Kinds.SKIN_FOLDER + "desk.tres")
-	var saved_texture := skin.texture
+	var saved := [skin.texture, skin.fit, skin.scale, skin.offset]
 	skin.texture = null
+	skin.fit = true
+	skin.scale = 1.0
+	skin.offset = Vector2.ZERO
 	check("a kind's skin without a texture, or no skin, leaves its plain shape", [Kinds.skin("desk"), Kinds.skin("no such kind")], [null, null])
 	setup(Vector2i(4, 3), [Vector2i(4, 0)], pieces({Vector2i(4, 3): "player", Vector2i(2, 2): "desk", Vector2i(6, 2): "elevator"}))
 	check("a painted piece knows its kind", arena.entities.map(func(entity): return entity.kind), ["desk", "player", "elevator", ""])
 	var texture := PlaceholderTexture2D.new()
-	texture.size = Vector2(128, 32)
+	texture.size = Vector2(256, 64)
 	skin.texture = texture
 	check("a skin with a texture is used", Kinds.skin("desk"), skin)
-	check("which is fitted to a cell, keeping its shape", skin.rect_at(Vector2(100, 100)), Rect2(Vector2(68, 92), Vector2(64, 16)))
+	check("which is fitted to a cell, keeping its shape", skin.rect_at(Vector2(100, 100)), Rect2(Vector2(36, 84), Vector2(128, 32)))
 	skin.scale = 2.0
 	skin.offset = Vector2(0, -10)
-	check("then scaled and moved", skin.rect_at(Vector2(100, 100)), Rect2(Vector2(36, 74), Vector2(128, 32)))
+	check("then scaled and moved", skin.rect_at(Vector2(100, 100)), Rect2(Vector2(-28, 58), Vector2(256, 64)))
 	skin.fit = false
 	skin.scale = 1.0
-	check("or drawn at its own size", skin.rect_at(Vector2.ZERO).size, Vector2(128, 32))
+	check("or drawn at its own size", skin.rect_at(Vector2.ZERO).size, Vector2(256, 64))
 	var goal: Entity = Goal.new(Vector2i(0, 0))
 	arena.add(goal)
 	check("a goal is drawn faded only while locked", goal.faded(), false)
@@ -275,9 +278,10 @@ func test_skins() -> void:
 	rival.stunned_turns = 1
 	arena.view.finish()
 	check("a stunned rival and a locked goal are drawn faded", [arena.view.drawn[rival].look.faded, arena.view.drawn[goal].look.faded], [true, true])
-	skin.texture = saved_texture
-	skin.fit = true
-	skin.offset = Vector2.ZERO
+	skin.texture = saved[0]
+	skin.fit = saved[1]
+	skin.scale = saved[2]
+	skin.offset = saved[3]
 
 
 func test_mouse() -> void:
@@ -364,28 +368,28 @@ func test_cursor() -> void:
 	for start in [Vector2i(4, 3), Vector2i(3, 3)]:
 		for c in [
 			# Seams and the cells beside them
-			[1, "D", Vector2(60, 0), true], [1, "DW", Vector2(60, -35), false], [1, "DS", Vector2(60, 35), false],
-			[1, "A", Vector2(-60, 0), true], [1, "AW", Vector2(-60, -35), false], [1, "AS", Vector2(-60, 35), false],
-			[1, "W", Vector2(0, -35), true], [1, "WW", Vector2(0, -70), false], [1, "WD", Vector2(60, -35), false],
-			[1, "S", Vector2(0, 35), true], [1, "SS", Vector2(0, 70), false], [1, "SA", Vector2(-60, 35), false],
-			[1, "DWAS", Vector2(0, 0), false], [1, "WWS", Vector2(0, -35), true], [1, "SSW", Vector2(0, 35), true],
+			[1, "D", Vector2(120, 0), true], [1, "DW", Vector2(120, -70), false], [1, "DS", Vector2(120, 70), false],
+			[1, "A", Vector2(-120, 0), true], [1, "AW", Vector2(-120, -70), false], [1, "AS", Vector2(-120, 70), false],
+			[1, "W", Vector2(0, -70), true], [1, "WW", Vector2(0, -140), false], [1, "WD", Vector2(120, -70), false],
+			[1, "S", Vector2(0, 70), true], [1, "SS", Vector2(0, 140), false], [1, "SA", Vector2(-120, 70), false],
+			[1, "DWAS", Vector2(0, 0), false], [1, "WWS", Vector2(0, -70), true], [1, "SSW", Vector2(0, 70), true],
 			# Points that aren't allowed
-			[1, "DD", Vector2(60, 0), true], [1, "WWW", Vector2(0, -70), false], [1, "DWD", Vector2(60, -35), false],
-			[3, "DD", Vector2(120, 0), false], [3, "DDD", Vector2(180, 0), true], [3, "DDDD", Vector2(180, 0), true],
-			[3, "DDDW", Vector2(180, -35), false], [3, "DDDWWD", Vector2(180, -70), true],
-			[3, "WWWWWW", Vector2(0, -210), false], [3, "DSSSSS", Vector2(60, 175), false],
+			[1, "DD", Vector2(120, 0), true], [1, "WWW", Vector2(0, -140), false], [1, "DWD", Vector2(120, -70), false],
+			[3, "DD", Vector2(240, 0), false], [3, "DDD", Vector2(360, 0), true], [3, "DDDD", Vector2(360, 0), true],
+			[3, "DDDW", Vector2(360, -70), false], [3, "DDDWWD", Vector2(360, -140), true],
+			[3, "WWWWWW", Vector2(0, -420), false], [3, "DSSSSS", Vector2(120, 350), false],
 			# On to the diagonal cell when exactly one is allowed
-			[1, "WWD", Vector2(60, -35), false], [1, "WWA", Vector2(-60, -35), false], [1, "SSD", Vector2(60, 35), false],
-			[1, "DSS", Vector2(0, 70), false], [1, "ASS", Vector2(0, 70), false], [1, "DWW", Vector2(0, -70), false],
-			[1, "AWW", Vector2(0, -70), false], [3, "WWWWWWD", Vector2(60, -175), false],
-			[3, "DSSSSSS", Vector2(0, 210), false],
+			[1, "WWD", Vector2(120, -70), false], [1, "WWA", Vector2(-120, -70), false], [1, "SSD", Vector2(120, 70), false],
+			[1, "DSS", Vector2(0, 140), false], [1, "ASS", Vector2(0, 140), false], [1, "DWW", Vector2(0, -140), false],
+			[1, "AWW", Vector2(0, -140), false], [3, "WWWWWWD", Vector2(120, -350), false],
+			[3, "DSSSSSS", Vector2(0, 420), false],
 		]:
 			check("%s range %d %s" % [start, c[0], c[1]], cursor_after(start, c[0], c[1]), [c[2], c[3]])
 	cursor_after(Vector2i(4, 3), 99, "DDDDDDDDDDDD")
 	check("right edge", arena.selection.point, arena.selection.cell_to_point(Vector2i(8, 3)))
 	cursor_after(Vector2i(4, 3), 99, "WWWWWWWWWWWW")
 	check("top edge", arena.selection.point, arena.selection.cell_to_point(Vector2i(4, 0)))
-	check("bottom row, odd column: D goes to the only cell", cursor_after(Vector2i(5, 6), 1, "D"), [Vector2(60, -35), false])
+	check("bottom row, odd column: D goes to the only cell", cursor_after(Vector2i(5, 6), 1, "D"), [Vector2(120, -70), false])
 	check("bottom row: S does nothing", cursor_after(Vector2i(4, 6), 1, "S"), [Vector2(0, 0), false])
 	check("corner: A does nothing", cursor_after(Vector2i(0, 0), 1, "A"), [Vector2(0, 0), false])
 

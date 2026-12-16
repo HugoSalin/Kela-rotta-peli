@@ -12,18 +12,18 @@ extends SceneTree
 #   godot --headless --path Project --script res://tools/make_piece_tiles.gd
 #   godot --headless --path Project --import
 #
-# The images are always drawn again. The tile set file is only written when the kinds or
-# their names changed, so the editor doesn't have to reload it for a new look.
+# The images are always drawn again. The tile set file is only written when the kinds, their
+# names or the cell size changed, so the editor doesn't have to reload it for a new look.
 
 const IMAGE_FOLDER := "res://tiles/pieces/"
 const TILE_SET_PATH := "res://tiles/piece_tiles.tres"
 # The size of a cell, the same as in floor_tiles.tres.
-const TILE := Vector2i(80, 70)
-const EDGE_WIDTH := 2.0
+const TILE := Vector2i(160, 140)
+const EDGE_WIDTH := 4.0
 # Pieces that others can stand on (a goal, wet floor) are drawn as a hex outline this much
 # smaller than the cell, with a thicker line.
 const OUTLINE_SIZE := 0.85
-const OUTLINE_WIDTH := 5.0
+const OUTLINE_WIDTH := 10.0
 const TRANSPARENT := Color(0, 0, 0, 0)
 
 
@@ -37,7 +37,8 @@ func _initialize() -> void:
 		entity.arena = arena
 		draw_piece(entity).save_png(image_path(kind))
 	arena.free()
-	if tile_sources(load_tile_set()) != wanted_sources():
+	var tile_set := load_tile_set()
+	if tile_set == null or tile_set.tile_size != TILE or tile_sources(tile_set) != wanted_sources():
 		ResourceSaver.save(make_tile_set(), TILE_SET_PATH)
 	print("Drew the tiles of %d kinds of piece." % Kinds.ALL.size())
 	quit()

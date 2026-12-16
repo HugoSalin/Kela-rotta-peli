@@ -9,7 +9,7 @@ extends Resource
 # once and redraws the piece tiles, which then match the game in the stage editor.
 
 # The size a texture is fitted into when `fit` is on: about a cell.
-const FIT_SIZE := Vector2(64, 64)
+const FIT_SIZE := Vector2(128, 128)
 
 # Drawn centered on the piece's cell.
 @export var texture: Texture2D:

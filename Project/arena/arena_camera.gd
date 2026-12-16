@@ -6,7 +6,7 @@ extends Camera2D
 # the player again. Its center can't leave the room, so some of the room is always in view.
 
 # How fast the arrow keys pan, in pixels per second.
-const PAN_SPEED := 600.0
+const PAN_SPEED := 1000.0
 
 @onready var arena: Arena = get_parent()
 

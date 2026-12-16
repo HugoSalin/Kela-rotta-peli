@@ -1,6 +1,10 @@
 [gd_resource type="Resource" script_class="PieceSkin" format=3 uid="uid://50f1f51lt6aj"]
 
 [ext_resource type="Script" uid="uid://c54f15pay3cos" path="res://skins/piece_skin.gd" id="1_4fsgu"]
+[ext_resource type="Texture2D" path="res://art/pieces/desk.png" id="2_art"]
 
 [resource]
 script = ExtResource("1_4fsgu")
+texture = ExtResource("2_art")
+fit = false
+offset = Vector2(1, -12)

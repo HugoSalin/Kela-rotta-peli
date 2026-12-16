@@ -43,7 +43,9 @@ Changes are saved right away.
 2. Make sure the main view is on **2D**.
 3. **Paint the floor.** In the Scene dock, select **Background**. The **TileMap** panel opens
    at the bottom. Click a floor tile in it, then click or drag on the grid. Painted cells
-   are floor; everything else is wall.
+   are floor; everything else is wall. A new stage starts as a 9 x 7 room of office
+   carpet. The other floors (wood, break room tiles, server room panels, lobby stone,
+   manager's carpet) only change the look.
 4. **Place the pieces.** Select **Entities** and paint pieces the same way. The list on the
    left of the TileMap panel names each piece. You need exactly one **Player start**.
 5. **Set how to win.** Select the top node, **Arena**, and fill in the Inspector. Any one
@@ -52,7 +54,12 @@ Changes are saved right away.
    - **Queue Turns**: win by surviving this many turns (-1 = off).
    - **Defeat Enemies**: win when every rival has given up.
 6. **Decorate** (optional). **Backdrop** is drawn under the floor (walls, windows),
-   **Decor** over it (rugs, plants). They don't affect the game.
+   **Decor** over it (plants, water coolers). They don't affect the game. Every stage
+   starts with an office back wall along the top of the 9 x 7 room; repaint or erase it
+   on these two layers if your room has another shape. Big things (a window, a door) are
+   several tiles: drag over the whole block in the palette, then click once to paint it.
+   Things that hang on the wall go on **Backdrop**; things that stand on the floor go on
+   **Decor**, so the wall shows behind them.
 7. **Save** (Ctrl+S). The stage is checked; problems such as a missing Player start or a
    piece with no floor under it appear in **Output**.
 8. **Play it** with the play button in the dock.
@@ -100,12 +107,17 @@ Players see a card explaining each piece the first time they meet it.
 
 Each kind of piece has a *skin* in `skins/` (`desk.tres`, `player.tres`, ...).
 
-1. Drag your image (PNG) from your computer into the FileSystem dock, e.g. into an `art`
-   folder.
+The pictures they use are in `art/pieces/`. They are pixel art drawn at the game's own
+pixel size, the same as the rats in `kelarotta.png` and `kelarottaviholainen.png`: a cell
+is 160 x 140 pixels, so one pixel of the picture is one pixel of the board.
+
+1. Drag your image (PNG) from your computer into the FileSystem dock, e.g. into `art/`.
 2. Double-click the skin, e.g. `skins/desk.tres`. It opens in the Inspector.
 3. Drag the image from FileSystem onto the skin's **Texture** slot.
-4. Adjust if needed: **Fit** scales it to a cell, **Scale** and **Offset** (pixels from
-   the cell's center) fine-tune it.
+4. Adjust if needed: **Fit** scales it to a cell; leave it off for a picture drawn at
+   the game's pixel size, like those in `art/pieces/`. **Scale** and **Offset** (pixels
+   from the cell's center) fine-tune it: the pictures in `art/pieces/` use **Offset** to
+   stand each piece on its cell.
 
 The game, the cards, the How to play pages and the painting palette all update by themselves.
 If the palette doesn't, use **Project > Tools > Combat: Redraw piece tiles**. Clear
@@ -113,10 +125,12 @@ If the palette doesn't, use **Project > Tools > Combat: Redraw piece tiles**. Cl
 
 ## Floor and decoration tiles
 
-To add your own floor or decor art, double-click `tiles/floor_tiles.tres` or
-`decor_tiles.tres`, and drag an image into the **TileSet** panel at the bottom. Floor tiles
-are hexes of 80 x 70 pixels; decor tiles are 32 x 32 squares. Don't edit
-`piece_tiles.tres` or `tiles/pieces/`: those are drawn from the skins.
+The floor and decor pictures are the sheets `art/floor_tiles.png` and
+`art/decor_tiles.png`. Floor tiles are hexes of 160 x 140 pixels whose patterns run on
+from one cell to the next. Decor tiles are 40 x 35 pixels, a quarter of the hex pattern,
+so decor lines up with the cells. To add your own, double-click `tiles/floor_tiles.tres`
+or `decor_tiles.tres`, and drag an image into the **TileSet** panel at the bottom. Don't
+edit `piece_tiles.tres` or `tiles/pieces/`: those are drawn from the skins.
 
 ## The How to play pages
 
@@ -135,6 +149,7 @@ Shown before the first floor and from the **How to play** button.
 |---|---|
 | `stages/` | The stages, and `stage_list.tres` (their order). |
 | `skins/` | One skin per kind of piece. |
+| `art/` | The pictures: one per kind of piece, and the floor and decor tile sheets. |
 | `tiles/` | The tile sets for floor, decoration and pieces. |
 | `intro/` | The How to play pages and their boards. |
 | `game/` | The game itself, and the main scene: plays the stages in order. |

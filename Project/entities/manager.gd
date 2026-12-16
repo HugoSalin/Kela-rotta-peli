@@ -10,7 +10,7 @@ const PAPER_STUN := 2
 func _init(start_cell: Vector2i) -> void:
 	super(start_cell)
 	shovable = false
-	radius = 24.0
+	radius = 48.0
 	body_color = Color(0.45, 0.25, 0.6)
 
 
