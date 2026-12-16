@@ -754,6 +754,12 @@ func test_throw_desk() -> void:
 	check("while moving, a desk next to the player can be picked", Vector2i(4, 4) in arena.selection.action_cells(), true)
 	press("WWE")
 	check("picking it starts the desk throw with it", [arena.selection.ability.title, arena.selection.picks, arena.enemies()[0].stunned_turns], ["Throw desk", [Vector2i(4, 4)], 99])
+	press("E")
+	check("picking the desk again calls the throw off: back to Move, no turn", [arena.selection.ability.title, arena.selection.picks, arena.enemies()[0].stunned_turns, desks()], ["Move / Shove", [], 99, [Vector2i(4, 4)]])
+	press("3")
+	mouse(Vector2i(4, 4), true)
+	mouse(Vector2i(4, 4), true)
+	check("with the mouse too, and after choosing Throw desk with its key", [arena.selection.ability.title, arena.selection.picks, arena.enemies()[0].stunned_turns], ["Move / Shove", [], 99])
 	press("1")
 	arena.player.desk_throw.turns_until_ready = 2
 	check("not while the throw cools down", Vector2i(4, 4) in arena.selection.action_cells(), false)
@@ -1214,9 +1220,17 @@ func test_stage_list() -> void:
 	check("a new stage file is added at the end and a missing one dropped", [list.match_folder(), list.stages.size(), list.stages.has(null)], [true, StageList.scene_files().size(), false])
 
 
-# Searches every sequence of moves and shoves on each stage, played or skipped, and fails
-# for a stage none of them wins. Throws and desk picks are left out because they make the
-# search too slow; a stage that can be won without them can certainly be won with them.
+# Searches the turns the player can take on each stage, played or skipped, and fails for a
+# stage none of them wins. Move / Shove alone is tried first, since it is quick; a stage it
+# can't win within MOVE_ONLY_STATES board states (one that needs a desk thrown, say) is
+# searched again with every ability.
+const MOVE_ONLY_STATES := 3000
+const EVERY_ABILITY_STATES := 20000
+# How far from the player's start a stage's coworker may stand, so that talking to it
+# costs no detour.
+const COWORKER_DISTANCE := 4
+
+
 func test_stages_can_be_won() -> void:
 	for path in StageList.scene_files():
 		var scene: PackedScene = load(path)
@@ -1229,32 +1243,63 @@ func test_stages_can_be_won() -> void:
 		arena.view.free()
 		arena.camera.free()
 		arena.keeps_last_turn = false
-		# Board states still to try, grouped by remaining(): the nearest to a win is tried first.
-		var seen := {state_key(snapshot()): true}
-		var to_try: Array[Array] = [[snapshot()]]
-		var can_win := false
-		while not can_win:
-			var nearest := to_try.find_custom(func(states): return not states.is_empty())
-			if nearest == -1:
-				break
-			var state: Dictionary = to_try[nearest].pop_back()
-			restore(state)
-			for cell in arena.selection.action_cells():
-				if arena.is_throwable(cell) or arena.npc_at(cell):
-					continue
-				restore(state)
-				arena.selection.pick(cell)
-				var after := snapshot()
-				if arena.won:
-					can_win = true
-				elif not arena.finished and not seen.has(state_key(after)):
-					seen[state_key(after)] = true
-					var far := remaining()
-					while to_try.size() <= far:
-						to_try.append([])
-					to_try[far].append(after)
+		var start := snapshot()
+		var start_cell := arena.player.cell
+		var can_win := can_be_won(start, false, MOVE_ONLY_STATES) or can_be_won(start, true, EVERY_ABILITY_STATES)
 		check("%s can be won" % scene.resource_path.get_file(), can_win, true)
-		check("%s has a coworker for the story, and a story" % scene.resource_path.get_file(), [arena.entities.filter(func(entity): return entity is Npc).size(), FloorStory.of(scene) != null], [1, true])
+		var coworkers := arena.entities.filter(func(entity): return entity is Npc)
+		check("%s has a coworker for the story, and a story" % scene.resource_path.get_file(), [coworkers.size(), FloorStory.of(scene) != null], [1, true])
+		if coworkers.size() == 1:
+			check("%s: the coworker is on the way, near the start" % scene.resource_path.get_file(), arena.grid.distance(coworkers[0].cell, start_cell) <= COWORKER_DISTANCE, true)
+
+
+# Is there a win from the board state, found within that many board states? The board
+# states still to try are grouped by remaining(): the nearest to a win is tried first.
+func can_be_won(start: Dictionary, every_ability: bool, most_states: int) -> bool:
+	var seen := {state_key(start): true}
+	var to_try: Array[Array] = [[start]]
+	for tried in most_states:
+		var nearest := to_try.find_custom(func(states): return not states.is_empty())
+		if nearest == -1:
+			return false
+		var state: Dictionary = to_try[nearest].pop_back()
+		for turn in turns(state, every_ability):
+			restore(state)
+			arena.take_turn(turn[0], turn[1])
+			var after := snapshot()
+			if arena.won:
+				return true
+			if not arena.finished and not seen.has(state_key(after)):
+				seen[state_key(after)] = true
+				var far := remaining()
+				while to_try.size() <= far:
+					to_try.append([])
+				to_try[far].append(after)
+	return false
+
+
+# The turns the player can take from the board state: [ability, picked cells] for each.
+# Talking takes no turn, and with Move alone a desk is not picked (that starts a throw).
+func turns(state: Dictionary, every_ability: bool) -> Array:
+	var result := []
+	var abilities := arena.player.abilities
+	for index in abilities.size() if every_ability else 1:
+		restore(state)
+		var ability: Ability = abilities[index]
+		if ability.turns_until_ready > 0:
+			continue
+		arena.selection.ability = ability
+		for cell in arena.selection.action_cells():
+			if index == 0 and (arena.is_throwable(cell) or arena.npc_at(cell)):
+				continue
+			if ability.reaches.size() == 1:
+				result.append([ability, [cell] as Array[Vector2i]])
+				continue
+			arena.selection.picks.assign([cell])
+			for second in arena.selection.action_cells():
+				result.append([ability, [cell, second] as Array[Vector2i]])
+			arena.selection.picks.clear()
+	return result
 
 
 # Roughly how many turns the board is from a win: the way to what locks the goal and on to

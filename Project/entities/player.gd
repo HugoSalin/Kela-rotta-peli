@@ -22,7 +22,7 @@ func placed() -> void:
 # ---- Abilities ----
 
 # Kept in its own variable because Move / Shove hands over to it when a desk is picked.
-var desk_throw := Ability.new("Throw desk", "Move a desk next to you to another cell next to you. Onto a rival: the desk breaks, rival stunned 2 turns, -1 motivation.", 0, [1, 1], [1, DESK_THROW_RANGE], ["Pick a desk next to you.", "Pick where it lands."], can_throw_desk, throw_desk)
+var desk_throw := Ability.new("Throw desk", "Move a desk next to you to another cell next to you. Onto a rival: the desk breaks, rival stunned 2 turns, -1 motivation.", 0, [1, 1], [1, DESK_THROW_RANGE], ["Pick a desk next to you.", "Pick where it lands, or the desk again to call it off."], can_throw_desk, throw_desk)
 var abilities: Array[Ability] = [
 	Ability.new("Move / Shove", "Move 1 cell, or pick yourself to wait. Pick a rival next to you to shove it 1 cell back: stunned 1 turn. Blocked behind it: stunned 2 turns, -1 motivation. Shoved chairs roll. Picking a desk next to you starts Throw desk.", 0, [0], [1], [""], can_move_or_shove, move_or_shove, false, desk_throw),
 	Ability.new("Throw paperwork", "Hit a rival 2-3 cells away in line of sight: -1 motivation, cancels its warned dash.", 0, [PAPER_MIN_RANGE], [PAPER_RANGE], ["Pick a rival."], can_throw_paper, throw_paper),

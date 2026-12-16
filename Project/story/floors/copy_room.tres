@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_story")
 before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 10: the copy room."
+You: (Placeholder) Floor 9: the copy room."
 coworker = "# Placeholder text.
 Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
 after = "# Placeholder text.

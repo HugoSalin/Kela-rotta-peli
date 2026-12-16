@@ -60,7 +60,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	for index in arena.player.abilities.size():
 		if event.is_action_pressed("combat_ability_%d" % (index + 1)):
 			select(index)
-	if event.is_action_pressed("ui_accept") and not is_seam(point) and point_to_cell(point) in action_cells():
+	if event.is_action_pressed("ui_accept") and not is_seam(point) and is_pickable(point_to_cell(point)):
 		pick(point_to_cell(point))
 
 
@@ -71,7 +71,7 @@ func point_at(cell: Vector2i, clicked: bool) -> void:
 	if point != cell_to_point(cell):
 		point = cell_to_point(cell)
 		changed.emit()
-	if clicked and cell in action_cells():
+	if clicked and is_pickable(cell):
 		pick(cell)
 
 
@@ -115,8 +115,12 @@ func ability_for(cell: Vector2i) -> Ability:
 	return ability
 
 
-# Picking a coworker with Move / Shove talks to it instead, and takes no turn.
+# Picking a coworker with Move / Shove talks to it instead, and takes no turn. Picking a cell
+# already picked (the desk about to be thrown) calls the choice off and goes back to Move.
 func pick(cell: Vector2i) -> void:
+	if cell in picks:
+		reset()
+		return
 	var npc := arena.npc_at(cell)
 	if npc and picks.is_empty() and ability == arena.player.abilities[0]:
 		arena.talk(npc)
@@ -160,6 +164,12 @@ func range_cells() -> Array[Vector2i]:
 		if distance >= min_reach() and distance <= reach() and on_line and arena.has_line_of_sight(arena.player.cell, cell):
 			result.append(cell)
 	return result
+
+
+# Can the cell be picked now: one of the action cells, or a cell already picked, which calls
+# the choice off (see pick).
+func is_pickable(cell: Vector2i) -> bool:
+	return cell in picks or cell in action_cells()
 
 
 # The cells the player can pick next for the chosen ability.

@@ -26,6 +26,8 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
 - In the game the camera starts on the middle of the room and, from the first turn,
   follows the rat smoothly. It pans with the arrow keys or by dragging with the right
   mouse button, and zooms with the wheel; **C** puts it back on the middle of the room.
+- **Throw desk** takes two picks, the desk and where it lands; picking the desk again
+  instead calls the throw off and goes back to Move.
 - Keys in the game: **R** starts the floor again (not in Hardcore), **Escape** pauses,
   **F11** switches full screen.
 - **Touch screens**: tap a cell to aim at it, tap it again to pick it. Drag with one finger
@@ -84,7 +86,9 @@ The texts there now are placeholders. The portrait beside each name comes from
 
 **Coworkers**: paint the **Coworker** piece on a stage to put someone there to talk to.
 It blocks the way like a desk. The player talks to it by picking it with Move from the
-next cell, which takes no turn. Coworkers are only on the board in Story mode.
+next cell, which takes no turn. Coworkers are only on the board in Story mode. Put the
+coworker on or right beside the route the player takes from the start, so talking to it
+costs no detour (a coworker in a far corner is rarely reached alive).
 
 **The boss**: the last floor, `stages/boardroom.tscn`, has the **Boss** piece: a rival
 with 5 motivation that calls in an intern each time it loses one. When it gives up, every
