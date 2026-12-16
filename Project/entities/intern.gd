@@ -7,7 +7,7 @@ extends Lunger
 func _init(start_cell: Vector2i) -> void:
 	super(start_cell)
 	health = 2
-	radius = 16.0
+	radius = 32.0
 	body_color = Color(0.95, 0.55, 0.2)
 
 

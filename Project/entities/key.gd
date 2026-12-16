@@ -13,7 +13,7 @@ func _init(start_cell: Vector2i) -> void:
 	super(start_cell)
 	solid = false
 	locks_goal = true
-	radius = 9.0
+	radius = 18.0
 
 
 func take_turn() -> void:

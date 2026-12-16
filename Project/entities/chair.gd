@@ -14,7 +14,7 @@ func _init(start_cell: Vector2i) -> void:
 	super(start_cell)
 	obstacle = true
 	shovable = true
-	radius = 14.0
+	radius = 28.0
 
 
 func shove(side: int) -> void:

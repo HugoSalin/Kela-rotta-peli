@@ -4,9 +4,10 @@ extends Control
 # A picture of one piece for its card, drawn the way the board draws it: its skin's texture
 # if its kind has one, otherwise its plain shape and color. So it follows new art by itself.
 
-const SIZE := Vector2(84, 74)
-# The plain shapes are drawn on a hex as big as a cell.
-const CELL := Vector2(80, 70)
+# The board's cell, and the share of its size the icon draws it at.
+const CELL := Vector2(160, 140)
+const SCALE := 0.75
+const SIZE := CELL * SCALE
 const OUTLINE_SIZE := 0.85
 
 var piece: Entity
@@ -18,31 +19,33 @@ func _init(shown: Entity) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+# Drawn in the board's sizes around the icon's center, then shrunk to the icon.
 func _draw() -> void:
-	var center := size / 2
+	draw_set_transform(size / 2, 0.0, Vector2.ONE * SCALE)
 	var skin := Kinds.skin(piece.kind)
 	if skin:
-		draw_texture_rect(skin.texture, skin.rect_at(center), false)
+		draw_texture_rect(skin.texture, skin.rect_at(Vector2.ZERO), false)
 		return
 	match piece.shape:
 		Entity.Shape.HEX:
-			draw_colored_polygon(hex(center, 1.0), piece.color())
-			draw_polyline(hex(center, 1.0), ArenaView.LINE_COLOR, 2.0)
+			draw_colored_polygon(hex(1.0), piece.color())
+			draw_polyline(hex(1.0), ArenaView.LINE_COLOR, 4.0)
 		Entity.Shape.CIRCLE:
-			draw_circle(center, piece.radius, piece.color())
+			draw_circle(Vector2.ZERO, piece.radius, piece.color())
 		Entity.Shape.MARK:
-			draw_polyline(hex(center, OUTLINE_SIZE), piece.color(), 5.0)
+			draw_polyline(hex(OUTLINE_SIZE), piece.color(), 10.0)
 
 
-# The corners of a flat-topped hex, `share` of a cell's size, closed for a polyline.
-func hex(center: Vector2, share: float) -> PackedVector2Array:
+# The corners of a flat-topped hex around the center, `share` of a cell's size, closed for
+# a polyline.
+func hex(share: float) -> PackedVector2Array:
 	var half := CELL / 2 * share
 	return [
-		center + Vector2(-half.x, 0),
-		center + Vector2(-half.x / 2, -half.y),
-		center + Vector2(half.x / 2, -half.y),
-		center + Vector2(half.x, 0),
-		center + Vector2(half.x / 2, half.y),
-		center + Vector2(-half.x / 2, half.y),
-		center + Vector2(-half.x, 0),
+		Vector2(-half.x, 0),
+		Vector2(-half.x / 2, -half.y),
+		Vector2(half.x / 2, -half.y),
+		Vector2(half.x, 0),
+		Vector2(half.x / 2, half.y),
+		Vector2(-half.x / 2, half.y),
+		Vector2(-half.x, 0),
 	]

@@ -34,7 +34,7 @@ var motion := Motion.new()
 # HEX fills the cell, CIRCLE is a disc of `radius`, MARK is an outline on the floor, used
 # for things others can stand on.
 var shape := Shape.CIRCLE
-var radius := 20.0
+var radius := 40.0
 
 
 func _init(start_cell: Vector2i) -> void:

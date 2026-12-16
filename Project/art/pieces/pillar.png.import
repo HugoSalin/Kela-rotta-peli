@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmujgck3h8s1q"
-path="res://.godot/imported/decor_tiles.png-995c067cfd41b960142e93dd72432db9.ctex"
+uid="uid://dpj4257a2ia0x"
+path="res://.godot/imported/pillar.png-2bc6c41f59005a4fff29ab1895456a59.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tiles/decor_tiles.png"
-dest_files=["res://.godot/imported/decor_tiles.png-995c067cfd41b960142e93dd72432db9.ctex"]
+source_file="res://art/pieces/pillar.png"
+dest_files=["res://.godot/imported/pillar.png-2bc6c41f59005a4fff29ab1895456a59.ctex"]
 
 [params]
 
