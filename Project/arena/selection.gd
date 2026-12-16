@@ -29,6 +29,7 @@ var point: Vector2i
 func _ready() -> void:
 	arena.ready.connect(start)
 	arena.turn_ended.connect(reset)
+	arena.undone.connect(start)
 
 
 func start() -> void:

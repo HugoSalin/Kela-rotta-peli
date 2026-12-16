@@ -140,6 +140,8 @@ func run() -> void:
 	test_intro()
 	test_stage_list()
 	test_stages_can_be_won()
+	test_undo()
+	test_save_data()
 	await test_game()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
@@ -1022,6 +1024,7 @@ func test_stages_can_be_won() -> void:
 		root.add_child(arena)
 		# The search shows nothing, and without the view a turn is much faster.
 		arena.view.free()
+		arena.keeps_history = false
 		# Board states still to try, grouped by remaining(): the nearest to a win is tried first.
 		var seen := {state_key(snapshot()): true}
 		var to_try: Array[Array] = [[snapshot()]]
@@ -1068,12 +1071,9 @@ func remaining() -> int:
 	return result
 
 
-# The arena's own snapshot plus what else a turn changes: the turns left and cooldowns.
+# Everything a turn changes (see Arena.turn_state).
 func snapshot() -> Dictionary:
-	var saved := arena.snapshot()
-	saved.turns_left = arena.turns_left
-	saved.cooldowns = arena.player.abilities.map(func(ability): return ability.turns_until_ready)
-	return saved
+	return arena.turn_state()
 
 
 # A value that is equal for two snapshots of the same board state, so the search can skip
@@ -1084,37 +1084,162 @@ func state_key(saved: Dictionary) -> Array:
 
 
 func restore(saved: Dictionary) -> void:
-	arena.restore(saved)
-	arena.paths = null
-	arena.finished = false
-	arena.won = false
-	arena.announced = false
-	arena.turns_left = saved.turns_left
-	for index in arena.player.abilities.size():
-		arena.player.abilities[index].turns_until_ready = saved.cooldowns[index]
+	arena.restore_turn(saved)
 	arena.selection.ability = arena.player.abilities[0]
 	arena.selection.picks.clear()
+
+
+func test_undo() -> void:
+	setup(Vector2i(4, 3), [FAR])
+	var start := [arena.player.cell, arena.enemies()[0].cell, arena.enemies()[0].turns_until_dash, arena.turns_taken]
+	check("nothing to take back before the first turn", arena.can_undo(), false)
+	press("DWE")
+	check("a turn moves the player and the rival", [arena.player.cell, arena.enemies()[0].cell != FAR, arena.turns_taken], [Vector2i(5, 2), true, 1])
+	arena.undo()
+	check("undo puts the pieces and the turn count back", [arena.player.cell, arena.enemies()[0].cell, arena.enemies()[0].turns_until_dash, arena.turns_taken, arena.can_undo()], start + [false])
+	check("the cursor and the drawing follow", [arena.selection.point, arena.view.position_of(arena.player)], [arena.selection.cell_to_point(Vector2i(4, 3)), arena.grid.map_to_local(Vector2i(4, 3))])
+
+	setup(Vector2i(4, 3), [FAR])
+	press("4")
+	press("WWWWE")
+	check("dash cools down", [arena.player.cell, arena.player.abilities[3].turns_until_ready > 0], [Vector2i(4, 1), true])
+	arena.undo()
+	check("undo makes the dash ready again", [arena.player.cell, arena.player.abilities[3].turns_until_ready], [Vector2i(4, 3), 0])
+
+	setup(Vector2i(4, 3), [Vector2i(4, 1)])
+	arena.enemies()[0].health = 1
+	press("2")
+	press("WWWWE")
+	check("thrown paperwork makes a rival with 1 motivation give up", arena.enemies().size(), 0)
+	arena.undo()
+	check("undo brings the rival back", [arena.enemies().size(), arena.enemies()[0].cell if arena.enemies().size() else null, arena.enemies()[0].health if arena.enemies().size() else null], [1, Vector2i(4, 1), 1])
+
+	setup(Vector2i(4, 3), [Vector2i(6, 3)])
+	press("DSE")
+	check("caught", [arena.finished, results], [true, [false]])
+	check("a loss can be taken back", arena.can_undo(), true)
+	arena.undo()
+	check("after undo the combat goes on", [arena.finished, arena.player.cell, arena.view.status_label.text == "A rival took your form."], [false, Vector2i(4, 3), false])
+	press("AWE")
+	check("and takes turns again", arena.turns_taken, 1)
+
+	setup(Vector2i(7, 3), [])
+	arena.add(Goal.new(Vector2i(8, 3)))
+	arena.view.finish()
+	press("DWE")
+	check("a win can't be taken back", [arena.finished, arena.can_undo()], [true, false])
+
+	setup(Vector2i(4, 3), [])
+	for turn in Arena.UNDO_LIMIT + 5:
+		press("E")
+	check("only the last turns are kept", arena.history.size(), Arena.UNDO_LIMIT)
+
+
+func test_save_data() -> void:
+	SaveData.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.reload()
+	check("a fresh save", [SaveData.cleared_count(stages), SaveData.next_floor(stages), SaveData.is_unlocked(stages, 0), SaveData.is_unlocked(stages, 1), SaveData.intro_seen], [0, 0, true, false, false])
+	check("a first clear is a best", SaveData.record_clear(stages[0], 9), true)
+	check("more turns is not", [SaveData.record_clear(stages[0], 12), SaveData.best(stages[0])], [false, 9])
+	check("fewer turns is", [SaveData.record_clear(stages[0], 7), SaveData.best(stages[0])], [true, 7])
+	check("the next floor opens", [SaveData.is_unlocked(stages, 1), SaveData.is_unlocked(stages, 2), SaveData.next_floor(stages)], [true, false, 1])
+	SaveData.intro_seen = true
+	SaveData.music_volume = 0.25
+	SaveData.save()
+	SaveData.reload()
+	check("the file keeps the floors and settings", [SaveData.best(stages[0]), SaveData.is_cleared(stages[1]), SaveData.intro_seen, SaveData.music_volume], [7, false, true, 0.25])
+	for stage in stages:
+		SaveData.record_clear(stage, 5)
+	check("every floor cleared", [SaveData.cleared_count(stages), SaveData.next_floor(stages)], [stages.size(), -1])
+	SaveData.reset_progress()
+	SaveData.reload()
+	check("reset forgets the floors, keeps the settings", [SaveData.cleared_count(stages), SaveData.intro_seen, SaveData.music_volume], [0, false, 0.25])
+	var app := root.get_node("App")
+	check("volume 0 is silent, 1 is full", [app.volume_db(0.0), app.volume_db(1.0)], [-80.0, 0.0])
+
+
+func game_text(game) -> Array:
+	var dialog_text := ""
+	if game.dialog:
+		dialog_text = game.dialog.title_label.text
+	return [game.stage, game.floor_label.text, dialog_text]
+
+
+func floor_name(index: int) -> String:
+	return "Floor %d of %d: %s" % [index + 1, stages.size(), StageList.stage_title(stages[index])]
+
+
+# The game scene with the test's save file, starting on `start_floor`.
+func start_game(start_floor := 0):
+	# The autoload's name isn't known yet when this script is compiled.
+	root.get_node("App").start_floor = start_floor
+	var game = load("res://game/game.tscn").instantiate()
+	game.pause = 0.0
+	game.show_intro = false
+	root.add_child(game)
+	return game
+
+
+# Ends the game's combat as if the last turn had won or lost it.
+func end_combat(game, won: bool) -> void:
+	game.arena.end(won, "Test ending.")
+	game.arena.announce()
+	await create_timer(0.05).timeout
 
 
 func test_game() -> void:
 	arena.free()
 	arena = null
-	var game = load("res://game/game.tscn").instantiate()
-	game.pause = 0.0
-	game.show_intro = false
-	root.add_child(game)
-	check("starts on the first stage", [game.stage, game.arena.goal_name, game.floor_label.text], [0, "elevator", "Floor 1 of %d" % stages.size()])
-	game.arena.combat_finished.emit(false)
-	await create_timer(0.1).timeout
-	check("a loss restarts the first stage", [game.stage, game.arena.finished], [0, false])
-	game.arena.combat_finished.emit(true)
-	await create_timer(0.1).timeout
-	check("a win goes to the next stage", [game.stage, game.arena.objective_text(), game.arena.enemies().size(), game.floor_label.text], [1, "Reach the stairs.", 2, "Floor 2 of %d" % stages.size()])
-	game.arena.combat_finished.emit(false)
-	await create_timer(0.1).timeout
-	check("a loss on the second stage starts it again", [game.stage, game.arena.finished], [1, false])
-	for stage in stages.size():
-		game.arena.combat_finished.emit(true)
-		await create_timer(0.1).timeout
-	check("winning the last stage ends the run", [game.stage, game.floor_label.text], [stages.size() - 1, "You got the job."])
+	SaveData.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.reload()
+	var game = start_game()
+	check("starts on the first floor", [game_text(game), game.arena.goal_name, game.turn_label.text, game.undo_button.disabled], [[0, floor_name(0), ""], "elevator", "Turn 1", true])
+	var wait: Array[Vector2i] = [game.arena.player.cell]
+	game.arena.take_turn(game.arena.player.abilities[0], wait)
+	game.arena.view.finish()
+	check("a turn counts and can be taken back", [game.turn_label.text, game.undo_button.disabled], ["Turn 2", false])
+	game.undo()
+	check("undo from the game", [game.turn_label.text, game.arena.turns_taken, game.undo_button.disabled], ["Turn 1", 0, true])
+
+	await end_combat(game, false)
+	check("caught: a dialog, the floor stays", game_text(game), [0, floor_name(0), "Caught!"])
+	game.restart()
+	await process_frame
+	check("start again closes it", [game_text(game), game.arena.finished], [[0, floor_name(0), ""], false])
+
+	game.arena.turns_taken = 6
+	await end_combat(game, true)
+	check("cleared: a dialog with the turns", [game_text(game), game.dialog.text_label.text], [[0, floor_name(0), "Floor cleared!"], "Test ending. Cleared in 6 turns."])
+	check("the clear is saved", [SaveData.best(stages[0]), SaveData.is_unlocked(stages, 1)], [6, true])
+	game.restart()
+	game.arena.turns_taken = 4
+	await end_combat(game, true)
+	check("a better clear", [game.dialog.text_label.text, SaveData.best(stages[0])], ["Test ending. Cleared in 4 turns. A new best!", 4])
+	game.next_floor()
+	await process_frame
+	check("next floor", [game_text(game), game.arena.objective_text(), game.arena.enemies().size(), game.turn_label.text], [[1, floor_name(1), ""], "Reach the stairs.", 2, "Turn 1"])
+
+	game.open_pause_menu()
+	check("the pause menu pauses", [game_text(game)[2], paused], ["Paused", true])
+	game.close_dialog()
+	check("resume", [game.dialog, paused], [null, false])
 	game.free()
+
+	game = start_game(stages.size() - 1)
+	check("starts on the floor asked for", game_text(game), [stages.size() - 1, floor_name(stages.size() - 1), ""])
+	check("with the best so far", game.turn_label.text, "Turn 1")
+	await end_combat(game, true)
+	check("clearing the last floor ends the game", game_text(game)[2], "You got the job!")
+	game.free()
+
+	var menu = load("res://menu/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	check("the menu continues from the first floor not cleared", [menu.continue_button.visible, menu.continue_button.text], [true, "Continue: floor 2, %s" % StageList.stage_title(stages[1])])
+	menu.show_floors()
+	var floor_buttons: Array = menu.floor_grid.get_children()
+	check("cleared and open floors can be picked, the rest are locked", floor_buttons.map(func(button): return button.disabled), range(stages.size()).map(func(index): return index > 1 and index != stages.size() - 1))
+	check("a floor button", floor_buttons[0].text, "1. %s\nCleared in 4 turns" % StageList.stage_title(stages[0]))
+	menu.free()
+	DirAccess.remove_absolute(SaveData.path)

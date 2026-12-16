@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://arena/arena.tscn" id="1_arena"]
 
 [node name="Arena" instance=ExtResource("1_arena")]
+title = "HR desk"
 queue_turns = 10
 
 [node name="Entities" parent="." index="1"]
