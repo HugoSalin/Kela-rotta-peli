@@ -4,8 +4,8 @@ extends Control
 # and shows each mode's records. Continue goes on with the story from the first floor that
 # isn't cleared yet. The Story page starts a new game or selects a floor: Select floor lists
 # every floor, locked until the one before it is cleared, with the fewest turns of each
-# cleared one. High scores shows the best speedruns and hardcore runs, and the story's
-# fewest turns on each floor.
+# cleared one. High scores shows the best speedruns and hardcore runs, this device's or
+# every player's online (see the Online autoload), and the story's fewest turns on each floor.
 #
 # A text the menu puts together (like "Continue: floor 2, Open office") is translated when
 # it is made, so a change of language builds the menu again (see rebuild).
@@ -42,6 +42,13 @@ var scores_screen: Control
 var score_tab_buttons: Dictionary[String, Button] = {}
 var score_header: HBoxContainer
 var score_rows: VBoxContainer
+# The switch between this device's runs and everyone's online, and which one is shown.
+var score_places: HBoxContainer
+var score_place_buttons: Dictionary[bool, Button] = {}
+var scores_online := false
+# Counts the tables shown, so an online table that arrives after another was asked for is
+# dropped.
+var scores_shown := 0
 
 
 func _ready() -> void:
@@ -50,6 +57,8 @@ func _ready() -> void:
 	build()
 	show_main()
 	App.language_changed.connect(rebuild)
+	# Runs that couldn't be sent before.
+	Online.send_unsent()
 
 
 func build() -> void:
@@ -262,6 +271,21 @@ func add_scores_panel() -> void:
 		button.custom_minimum_size = Vector2(150, 36)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		score_tab_buttons[tab] = button
+	# This device or online, for the speedrun and hardcore tables. The row keeps its height
+	# on the story tab, which has no online table, so the table doesn't move.
+	score_places = HBoxContainer.new()
+	score_places.alignment = BoxContainer.ALIGNMENT_CENTER
+	score_places.add_theme_constant_override("separation", 6)
+	score_places.custom_minimum_size.y = 30
+	score_places.visible = Online.available()
+	rows.add_child(score_places)
+	for online in [false, true]:
+		var button := add_button(score_places, tr("Online") if online else tr("This device"), show_scores_from.bind(online))
+		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(130, 30)
+		button.add_theme_font_size_override("font_size", 15)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		score_place_buttons[online] = button
 	score_header = HBoxContainer.new()
 	rows.add_child(score_header)
 	var scroll := ScrollContainer.new()
@@ -408,31 +432,71 @@ func show_scores(tab: String = SaveData.SPEEDRUN) -> void:
 	scores_screen.set_meta("tab", tab)
 	for each in score_tab_buttons:
 		score_tab_buttons[each].set_pressed_no_signal(each == tab)
-	for row in score_header.get_children() + score_rows.get_children():
-		row.get_parent().remove_child(row)
-		row.queue_free()
+	scores_shown += 1
+	clear_scores(score_header)
+	clear_scores(score_rows)
+	for online in score_place_buttons:
+		score_place_buttons[online].set_pressed_no_signal(online == scores_online)
+		score_place_buttons[online].visible = tab != "story"
 	if tab == "story":
 		fill_story_scores()
+	elif scores_online and Online.available():
+		fill_online_scores(tab)
 	else:
 		fill_run_scores(tab)
 	focus_later.call_deferred(score_tab_buttons[tab])
 
 
-# The best runs of a mode: place, name, what was done, and when.
+# Switches between this device's runs and everyone's online, on the same tab.
+func show_scores_from(online: bool) -> void:
+	scores_online = online
+	show_scores(scores_screen.get_meta("tab", SaveData.SPEEDRUN))
+	focus_later.call_deferred(score_place_buttons[online])
+
+
+func clear_scores(parent: Container) -> void:
+	for row in parent.get_children():
+		parent.remove_child(row)
+		row.queue_free()
+
+
+# The best runs of a mode on this device: place, name, what was done, and when.
 func fill_run_scores(tab: String) -> void:
-	var speedrun := tab == SaveData.SPEEDRUN
-	if speedrun:
-		add_score_row(score_header, ["#", tr("Name"), tr("Time"), tr("Turns"), tr("Date")], true)
-	else:
-		add_score_row(score_header, ["#", tr("Name"), tr("Floors"), tr("Turns"), tr("Date")], true)
+	add_run_header(tab)
 	var list := SaveData.scores(tab)
 	for place in list.size():
-		var score: Dictionary = list[place]
-		var done := SaveData.clock(score.seconds) if speedrun else str(score.floors)
-		var turns := str(score.turns) if score.turns >= 0 else "-"
-		add_score_row(score_rows, [str(place + 1), score.name, done, turns, score.date])
+		add_run_row(tab, place, list[place])
 	if list.is_empty():
 		add_note_row(tr("No scores yet."))
+
+
+# The best runs of a mode online, once they arrive. This device's runs are highlighted.
+func fill_online_scores(tab: String) -> void:
+	add_run_header(tab)
+	add_note_row(tr("Loading..."))
+	var asked := scores_shown
+	var list = await Online.best(tab)
+	if asked != scores_shown or not is_instance_valid(score_rows) or not scores_screen.visible:
+		return
+	clear_scores(score_rows)
+	if list == null:
+		add_note_row(tr("The online high scores can't be reached right now."))
+		return
+	for place in list.size():
+		add_run_row(tab, place, list[place], Online.is_mine(list[place]))
+	if list.is_empty():
+		add_note_row(tr("No scores yet."))
+
+
+func add_run_header(tab: String) -> void:
+	var done := tr("Time") if tab == SaveData.SPEEDRUN else tr("Floors")
+	add_score_row(score_header, ["#", tr("Name"), done, tr("Turns"), tr("Date")], true)
+
+
+func add_run_row(tab: String, place: int, score: Dictionary, mine := false) -> void:
+	var done := SaveData.clock(score.seconds) if tab == SaveData.SPEEDRUN else str(score.floors)
+	var turns := str(score.turns) if score.turns >= 0 else "-"
+	add_score_row(score_rows, [str(place + 1), score.name, done, turns, score.date], false, SCORE_WIDTHS, mine)
 
 
 # The story's fewest turns on each floor, and their sum once every floor is cleared.
@@ -447,8 +511,9 @@ func fill_story_scores() -> void:
 		add_score_row(score_rows, ["", tr("Total"), str(total)], true, STORY_WIDTHS)
 
 
-# One row of a table: a cell for each column. A heading's cells are dimmer.
-func add_score_row(parent: Container, cells: Array, heading := false, widths := SCORE_WIDTHS) -> void:
+# One row of a table: a cell for each column. A heading's cells are dimmer, and a
+# highlighted row is in the title's color.
+func add_score_row(parent: Container, cells: Array, heading := false, widths := SCORE_WIDTHS, highlight := false) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	for column in cells.size():
@@ -463,6 +528,8 @@ func add_score_row(parent: Container, cells: Array, heading := false, widths := 
 		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if column == 1 else HORIZONTAL_ALIGNMENT_CENTER
 		if heading:
 			cell.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+		elif highlight:
+			cell.add_theme_color_override("font_color", TEXT_COLOR)
 		row.add_child(cell)
 	parent.add_child(row)
 

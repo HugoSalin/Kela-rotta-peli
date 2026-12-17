@@ -43,15 +43,17 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
   shows its fewest turns.
 - **In a floor**: the Restart and Menu buttons at the top right. In Speedrun the menu also
   offers **Restart speedrun**: back to the first floor, with the clock and turns at zero.
-- **Settings**: the language (English or Finnish, see Languages), full screen, and the
-  music and sound volumes.
+- **Settings**: the language (English or Finnish, see Languages), full screen, the
+  music and sound volumes, and **Share runs online** (see Online high scores).
 - **High scores**: the ten best speedruns (fastest first) and hardcore runs (most floors,
   then fewest turns), each with the player's name, its turns and its date, plus the
   story's fewest turns on each floor and their total. A run that makes a table says its
   place when it ends and asks for a name (up to 16 characters); the name typed is saved
   at once and offered for the next run. A hardcore run that cleared no floor has no score.
+  **This device / Online** switches the speedrun and hardcore tables to every player's 50
+  best runs (see Online high scores); this device's runs are highlighted there.
 - **Saved progress**: cleared floors, best turn counts, the mode records, the high scores,
-  the last name typed and the settings are kept in
+  the last name typed, the runs not sent online yet and the settings are kept in
   `save.cfg` in the game's user folder (on Windows,
   `%APPDATA%\Godot\app_userdata\Kela-rotta`; on Linux,
   `~/.local/share/godot/app_userdata/Kela-rotta`). Settings > Reset progress clears the
@@ -161,6 +163,34 @@ For programmers: texts are shown with `tr("English")`, or `tr_n()` when they dep
 count, and the English stays in the code. A text in quotes that must not be translated
 (a file name, a key's name) gets the comment `# Not translated.` on its line, or the
 tests ask for its Finnish.
+
+## Online high scores
+
+Every finished speedrun, and every hardcore run that cleared a floor, is sent to an online
+table when its result window closes, under the name typed there (or the last name used).
+Without the internet it waits in the save file and is sent the next time the main menu
+opens. **Settings > Share runs online** turns sending off. The tables are kept in a free
+**Firestore** database of Google Firebase, read and written by `game/online.gd` (the *Online*
+autoload). Anyone can add a run, and nothing checks that it is real.
+
+To set it up (once, about five minutes, free, no credit card):
+
+1. On [console.firebase.google.com](https://console.firebase.google.com), sign in with a
+   Google account and **Create a project** (any name, like *kela-rotta*). Google Analytics
+   and Gemini are not needed.
+2. In the project: **Build > Firestore Database > Create database**. Standard edition, the
+   database ID `(default)`, a location near the players (like `europe-north1`, Finland),
+   and **production mode**.
+3. On the database's **Rules** tab, replace the rules with those in `firestore.rules` at
+   the top of the repository, and **Publish**.
+4. In **Project settings** (the gear), copy the **Project ID**, like `kela-rotta-1a2b3`,
+   into `PROJECT_ID` at the top of `game/online.gd`. Export the game again.
+
+With `PROJECT_ID` empty the game has no online high scores: nothing is sent, and the high
+scores page and settings don't mention them. The free plan allows 50,000 reads and 20,000
+new runs a day (a look at the online table reads 50); past that the online table stops
+until the next day, and nothing is ever charged. To remove a run, delete its document in
+the Firebase console (Firestore Database > Data).
 
 ## Build for Windows, Linux and Android
 
@@ -309,7 +339,7 @@ Shown before the first floor and from the **How to play** button.
 | `tiles/` | The tile sets for floor, decoration and pieces. |
 | `intro/` | The How to play pages and their boards. |
 | `menu/` | The main menu (the game's first scene), the dialogs and the menus' look (`theme.tres`). |
-| `game/` | The game: plays the floors of a mode, with restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress and records; `game_mode.gd` is what a mode file holds. |
+| `game/` | The game: plays the floors of a mode, with restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress and records; `online.gd` (the *Online* autoload) sends and reads the online high scores; `game_mode.gd` is what a mode file holds. |
 | `modes/` | The game modes: Story, Speedrun, Hardcore. |
 | `story/` | The story: one file of dialogue per floor in `floors/`, the cast's portraits, and the dialogue box. |
 | `localization/` | The Finnish translation, `fi.po` (see Languages). |

@@ -30,7 +30,9 @@ Three modes:
 
 Speedrun and Hardcore keep a table of the ten best runs, under the name you type when a run
 makes it, and the story keeps your fewest turns on each floor: see **High scores** on the
-main menu.
+main menu. Finished runs also go to online tables shared by every player, under the same
+name (**Settings > Share runs online** turns that off). Setting up the online tables'
+free database is described in `Project/GUIDE.md`, under Online high scores.
 
 Click a cell, or move the cursor with **W A S D** and press **Enter** or **Space**. Keys
 **1–4** choose the rat's abilities. **R** restarts the floor, **Escape** pauses,

@@ -20,6 +20,7 @@ config/quit_on_go_back=false
 [autoload]
 
 App="*res://game/app.gd"
+Online="*res://game/online.gd"
 
 [display]
 

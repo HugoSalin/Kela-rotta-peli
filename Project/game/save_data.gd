@@ -2,8 +2,9 @@ class_name SaveData
 extends RefCounted
 
 # What the game remembers between runs: which floors the player has cleared in story mode
-# and in how few turns, the speedrun and hardcore records and high scores, whether the How
-# to play pages were seen, and the settings (the language among them). It is kept in one file
+# and in how few turns, the speedrun and hardcore records and high scores, the runs still to
+# be sent online, whether the How to play pages were seen, and the settings (the language
+# among them). It is kept in one file
 # in the player's user folder (see `path`), read on first use and written on every change.
 #
 # Floors are remembered by their scene's path, so reordering the stage list keeps them.
@@ -42,6 +43,16 @@ static var high_scores: Dictionary[String, Array] = {SPEEDRUN: [], HARDCORE: []}
 # The name the last high score was saved under, offered for the next one.
 static var player_name := DEFAULT_NAME
 
+# ---- Online high scores (see the Online autoload) ----
+# Whether finished runs are sent to the online high scores.
+static var share_online := true
+# Finished runs not sent yet, oldest first: each is {"table": SPEEDRUN or HARDCORE, "score":
+# a score with an "id" added}. They are sent when the game can reach the internet.
+static var online_unsent: Array = []
+# The ids of the runs sent from this device, newest last, so the online table can show them.
+const ONLINE_MINE := 100
+static var online_mine: Array = []
+
 
 static func ensure_loaded() -> void:
 	if loaded:
@@ -65,6 +76,9 @@ static func ensure_loaded() -> void:
 	player_name = file.get_value("settings", "player_name", player_name)
 	for table in high_scores:
 		high_scores[table] = file.get_value("high_scores", table, [])
+	share_online = file.get_value("online", "share", share_online)
+	online_unsent = file.get_value("online", "unsent", [])
+	online_mine = file.get_value("online", "mine", [])
 	carry_over_records()
 
 
@@ -93,11 +107,14 @@ static func save() -> void:
 	file.set_value("settings", "player_name", player_name)
 	for table in high_scores:
 		file.set_value("high_scores", table, high_scores[table])
+	file.set_value("online", "share", share_online)
+	file.set_value("online", "unsent", online_unsent)
+	file.set_value("online", "mine", online_mine)
 	file.save(path)
 
 
 # Forgets the cleared floors, the records, the high scores and the How to play pages; keeps
-# the settings.
+# the settings, and the runs still to be sent online.
 static func reset_progress() -> void:
 	ensure_loaded()
 	best_turns.clear()
@@ -126,6 +143,9 @@ static func read_again() -> void:
 	player_name = DEFAULT_NAME
 	for table in high_scores:
 		high_scores[table] = []
+	share_online = true
+	online_unsent = []
+	online_mine = []
 	ensure_loaded()
 
 

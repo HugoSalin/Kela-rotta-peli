@@ -195,6 +195,8 @@ func game_won(how: String) -> void:
 		how += "\n\n" + tr("Joona reached the Owner, switched off the virus and gave Kela back to the people.")
 	var ending := open_dialog(tr("Kela is taken apart!"), how)
 	add_name_entry(ending, SaveData.HARDCORE, place)
+	if mode.loss_ends_run:
+		send_online(ending, SaveData.HARDCORE, stages.size())
 	ending.add_button(tr("Main menu"), App.open_menu, "ui_accept")
 	if mode.loss_ends_run:
 		ending.add_button(tr("New run"), start_over)
@@ -215,6 +217,7 @@ func speedrun_finished() -> void:
 		how += " " + tr("Your best is %s.") % SaveData.clock(old_best)
 	var result := open_dialog(tr("Speedrun complete!"), how)
 	add_name_entry(result, SaveData.SPEEDRUN, place)
+	send_online(result, SaveData.SPEEDRUN, stages.size(), run_time)
 	result.add_button(tr("Run again"), start_over, "ui_accept")
 	result.add_button(tr("Main menu"), App.open_menu)
 
@@ -227,6 +230,7 @@ func caught() -> void:
 		how += " " + (tr("New record!") if record else tr("Your record is %d.") % SaveData.hardcore_best)
 		var over := open_dialog(tr("Caught!"), how)
 		add_name_entry(over, SaveData.HARDCORE, place)
+		send_online(over, SaveData.HARDCORE, stage)
 		over.add_button(tr("Start over from floor 1"), start_over, "ui_accept")
 		over.add_button(tr("Main menu"), App.open_menu)
 		return
@@ -281,6 +285,16 @@ func add_name_entry(result: Dialog, table: String, place: int) -> void:
 	field.text_submitted.connect(func(_text: String): result.focus_first())
 	row.add_child(field)
 	result.add_content(row)
+
+
+# Sends a finished run to the online high scores (see the Online autoload) once its window
+# closes, under the name typed in it. A hardcore run that cleared no floor isn't sent.
+func send_online(result: Dialog, table: String, floors: int, seconds := 0.0) -> void:
+	if floors <= 0:
+		return
+	var turns := run_turns
+	var date := SaveData.today()
+	result.tree_exiting.connect(func(): Online.send(table, SaveData.score_of(SaveData.player_name, floors, turns, seconds, date)))
 
 
 # ---- Take back, restart, pause ----

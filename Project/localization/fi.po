@@ -550,6 +550,24 @@ msgstr "Yhteensä"
 msgid "No scores yet."
 msgstr "Ei vielä tuloksia."
 
+#. The high scores: this device's runs, as opposed to everyone's online.
+msgid "This device"
+msgstr "Tämä laite"
+
+#. The high scores: every player's runs, sent over the internet.
+msgid "Online"
+msgstr "Verkossa"
+
+msgid "Loading..."
+msgstr "Ladataan..."
+
+msgid "The online high scores can't be reached right now."
+msgstr "Verkon tuloksiin ei saada nyt yhteyttä."
+
+#. Setting: send finished speedruns and hardcore runs to the online high scores.
+msgid "Share runs online"
+msgstr "Jaa suoritukset verkossa"
+
 # ---- Counts: one, then many ----
 
 msgid "Hold out for %d more turn until your number is called."

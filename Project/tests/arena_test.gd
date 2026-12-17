@@ -17,6 +17,24 @@ var arena: Arena
 var results: Array[bool] = []
 var checks := 0
 var fails := 0
+var net := FakeNet.new()
+
+
+# The internet as the online high scores see it: answers each request a frame later with
+# the next of `replies` (the last one again once they run out), and keeps what was asked.
+class FakeNet:
+	var tree: SceneTree
+	var requests: Array = []
+	var replies: Array = [{"code": 0, "body": ""}]
+
+	func answer(url: String, method: int, body: String) -> Dictionary:
+		requests.append({"url": url, "method": method, "body": JSON.parse_string(body)})
+		var reply: Dictionary = replies[0] if replies.size() == 1 else replies.pop_front()
+		await tree.process_frame
+		return reply
+
+	func reply(code: int, body := "") -> void:
+		replies = [{"code": code, "body": body}]
 
 
 func check(what: String, actual, expected) -> void:
@@ -116,6 +134,10 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	# No test reaches the internet: the online high scores answer from `net`.
+	online().project = ""
+	net.tree = self
+	online().transport = net.answer
 	test_grid()
 	test_layout()
 	test_camera()
@@ -150,6 +172,7 @@ func run() -> void:
 	test_stages_can_be_won()
 	test_save_data()
 	test_high_scores()
+	await test_online_scores()
 	await test_game()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
@@ -1811,3 +1834,164 @@ func test_high_scores_page(menu) -> void:
 	check("an empty table says so", [menu.score_rows.get_child_count(), menu.score_rows.get_child(0).text], [1, "No scores yet."])
 	menu.show_main()
 	check("back to the main page", [menu.scores_screen.visible, menu.main_screen.visible], [false, true])
+
+
+func online() -> Node:
+	# The autoload's name isn't known yet when this script is compiled.
+	return root.get_node("Online")
+
+
+func frames(count := 3) -> void:
+	for i in count:
+		await process_frame
+
+
+func test_online_scores() -> void:
+	SaveData.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.read_again()
+	var site = online()
+	var run := SaveData.score_of("Oona", 5, 42, 61.5, "2026-12-17")
+	check("no project: no online high scores, and nothing is sent", [site.available(), await site.best(SaveData.SPEEDRUN)], [false, null])
+	site.send(SaveData.SPEEDRUN, run)
+	check("nor kept to send", SaveData.online_unsent, [])
+
+	# What is stored, and how it is sorted.
+	var hardcore := func(floors: int, turns: int): return site.rank_of(SaveData.HARDCORE, SaveData.score_of("", floors, turns, 0.0, ""))
+	check("speedruns sort by time; hardcore runs by more floors, then fewer turns", [site.rank_of(SaveData.SPEEDRUN, run), hardcore.call(12, 400) < hardcore.call(11, 10), hardcore.call(5, 30) < hardcore.call(5, 31)], [61.5, true, true])
+	var document: Dictionary = site.document_of(SaveData.SPEEDRUN, run)
+	check("a run as a document", document.fields, {"name": {"stringValue": "Oona"}, "floors": {"integerValue": "5"}, "turns": {"integerValue": "42"}, "seconds": {"doubleValue": 61.5}, "date": {"stringValue": "2026-12-17"}, "rank": {"doubleValue": 61.5}})
+	document.name = "projects/p/databases/(default)/documents/speedrun/abc123"
+	var back: Dictionary = site.score_of(JSON.parse_string(JSON.stringify(document)))
+	check("and back, with its id", back, SaveData.score_of("Oona", 5, 42, 61.5, "2026-12-17").merged({"id": "abc123"}))
+	check("a document with a field missing is skipped", site.score_of({"fields": {"name": {"stringValue": "X"}}}), {})
+	var id: String = site.new_id()
+	check("ids: 20 letters and digits, a new one each time", [id.length(), id.is_valid_identifier() or id.is_valid_int() or id.length() == 20, id != site.new_id()], [20, true, true])
+
+	# Sending.
+	site.project = "test-project"
+	net.requests.clear()
+	net.reply(200, "{}")
+	site.send(SaveData.SPEEDRUN, run)
+	await frames()
+	var sent: Dictionary = net.requests[0]
+	var sent_id: String = sent.url.get_slice("documentId=", 1)
+	check("a run is sent to its table, under an id of its own", [sent.url.get_slice("?", 0), sent.method, sent_id.length(), sent.body.fields.name], ["https://firestore.googleapis.com/v1/projects/test-project/databases/(default)/documents/speedrun", HTTPClient.METHOD_POST, 20, {"stringValue": "Oona"}])
+	check("and remembered as this device's", [SaveData.online_unsent, SaveData.online_mine, site.is_mine({"id": sent_id}), site.is_mine({"id": "someone"})], [[], [sent_id], true, false])
+	net.reply(0)
+	site.send(SaveData.HARDCORE, SaveData.score_of("Oona", 3, 50, 0.0, "2026-12-17"))
+	await frames()
+	SaveData.read_again()
+	check("no internet: the run waits in the save file", [SaveData.online_unsent.size(), SaveData.online_unsent[0].table, SaveData.online_unsent[0].score.floors], [1, SaveData.HARDCORE, 3])
+	net.requests.clear()
+	net.reply(503)
+	await site.send_unsent()
+	check("the server busy: it still waits", SaveData.online_unsent.size(), 1)
+	net.reply(200, "{}")
+	await site.send_unsent()
+	check("then it is sent, with the same id", [SaveData.online_unsent, net.requests[-1].url == net.requests[0].url, SaveData.online_mine.size()], [[], true, 2])
+	net.reply(409)
+	site.send(SaveData.SPEEDRUN, run)
+	await frames()
+	net.reply(400)
+	site.send(SaveData.SPEEDRUN, run)
+	await frames()
+	check("stored already counts as sent; a refused run is dropped", [SaveData.online_unsent, SaveData.online_mine.size()], [[], 3])
+	SaveData.share_online = false
+	net.requests.clear()
+	site.send(SaveData.SPEEDRUN, run)
+	await frames()
+	check("sending turned off: nothing is sent or kept", [net.requests, SaveData.online_unsent], [[], []])
+	SaveData.share_online = true
+
+	# Reading the best runs.
+	var stored := []
+	for index in 3:
+		var doc: Dictionary = site.document_of(SaveData.SPEEDRUN, SaveData.score_of("P%d" % index, 5, 40 + index, 60.0 + index, "2026-12-1%d" % index))
+		doc.name = "projects/test-project/databases/(default)/documents/speedrun/" + (sent_id if index == 1 else "id%d" % index)
+		stored.append({"document": doc, "readTime": "2026-12-17T10:00:00Z"})
+	net.requests.clear()
+	net.reply(200, JSON.stringify(stored))
+	var list = await site.best(SaveData.SPEEDRUN)
+	var query: Dictionary = net.requests[0].body.structuredQuery
+	check("the best runs: sorted by rank, at most SHOWN", [net.requests[0].url.ends_with("/documents:runQuery"), query.from, query.orderBy, query.limit], [true, [{"collectionId": "speedrun"}], [{"direction": "ASCENDING", "field": {"fieldPath": "rank"}}], float(site.SHOWN)])
+	check("each with its name, time and id", list.map(func(score): return [score.name, score.seconds, score.id]), [["P0", 60.0, "id0"], ["P1", 61.0, sent_id], ["P2", 62.0, "id2"]])
+	net.reply(200, '[{"readTime": "2026-12-17T10:00:00Z"}]')
+	check("an empty table", await site.best(SaveData.HARDCORE), [])
+	net.reply(0)
+	check("no internet", await site.best(SaveData.HARDCORE), null)
+	net.reply(403, "{}")
+	check("an error", await site.best(SaveData.HARDCORE), null)
+
+	# A finished run is sent once its window closes, under the name typed in it.
+	net.requests.clear()
+	net.reply(200, "{}")
+	var game = start_game("speedrun", 4)
+	game.run_time = 75.25
+	game.run_turns = 33
+	game.speedrun_finished()
+	var field: LineEdit = game.dialog.find_child("NameField", true, false)
+	field.text = "Aino"
+	field.text_changed.emit("Aino")
+	check("nothing sent while the window is open", net.requests, [])
+	game.close_dialog()
+	await frames()
+	var body: Dictionary = net.requests[0].body.fields if net.requests.size() == 1 else {}
+	check("closed: sent under the typed name", [body.get("name"), body.get("seconds"), body.get("turns"), body.get("floors")], [{"stringValue": "Aino"}, {"doubleValue": 75.25}, {"integerValue": "33"}, {"integerValue": "5"}])
+	game.free()
+	net.requests.clear()
+	game = start_game("hardcore")
+	await end_combat(game, false)
+	game.close_dialog()
+	await frames()
+	check("a hardcore run that cleared no floor isn't sent", net.requests, [])
+	game.free()
+
+	# The high scores page.
+	var stored_hardcore := []
+	for index in 2:
+		var doc: Dictionary = site.document_of(SaveData.HARDCORE, SaveData.score_of("H%d" % index, 12 - index, 300, 0.0, "2026-12-17"))
+		doc.name = "x/hardcore/h%d" % index
+		stored_hardcore.append({"document": doc})
+	net.reply(200, JSON.stringify(stored))
+	var menu = load("res://menu/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	menu.show_scores(SaveData.SPEEDRUN)
+	var places: Array = menu.score_place_buttons.values()
+	check("the page: this device first, or online", [menu.score_places.visible, places.map(func(button): return [button.text, button.visible, button.button_pressed])], [true, [["This device", true, true], ["Online", true, false]]])
+	places[1].pressed.emit()
+	check("online: loading first", [menu.score_rows.get_child(0).text, places[1].button_pressed], ["Loading...", true])
+	await frames()
+	var rows: Array = menu.score_rows.get_children()
+	check("then everyone's runs", rows.map(func(row): return cell_texts(row)), [["1", "P0", "1:00.00", "40", "2026-12-10"], ["2", "P1", "1:01.00", "41", "2026-12-11"], ["3", "P2", "1:02.00", "42", "2026-12-12"]])
+	check("this device's highlighted", rows.map(func(row): return row.get_child(1).has_theme_color_override("font_color")), [false, true, false])
+	net.reply(200, JSON.stringify(stored_hardcore))
+	menu.show_scores(SaveData.HARDCORE)
+	await frames()
+	check("the hardcore tab stays online", menu.score_rows.get_children().map(func(row): return cell_texts(row).slice(0, 4)), [["1", "H0", "12", "300"], ["2", "H1", "11", "300"]])
+	net.reply(0)
+	menu.show_scores(SaveData.SPEEDRUN)
+	await frames()
+	check("no internet: it says so", menu.score_rows.get_child(0).text, "The online high scores can't be reached right now.")
+	net.reply(200, JSON.stringify(stored))
+	menu.show_scores(SaveData.HARDCORE)
+	menu.show_scores("story")
+	await frames()
+	check("story: no online table, and a late answer for another tab is dropped", [places.map(func(button): return button.visible), menu.score_rows.get_child_count(), cell_texts(menu.score_header.get_child(0))], [[false, false], stages.size(), ["#", "Floor", "Turns"]])
+	places[0].pressed.emit()
+	menu.show_scores(SaveData.SPEEDRUN)
+	check("back on this device: the speedrun finished above", [cell_texts(menu.score_rows.get_child(0)).slice(0, 3), places[0].button_pressed], [["1", "Aino", "1:15.25"], true])
+	var settings = load("res://menu/settings_panel.gd").new()
+	var share: CheckButton = settings.get_children().filter(func(child): return child is CheckButton and not child == settings.fullscreen)[0]
+	share.button_pressed = false
+	check("the settings turn sending off", SaveData.share_online, false)
+	share.button_pressed = true
+	settings.free()
+	menu.free()
+	site.project = ""
+	menu = load("res://menu/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	check("a game without a project: no switch", menu.score_places.visible, false)
+	menu.free()
+	net.reply(0)
+	DirAccess.remove_absolute(SaveData.path)

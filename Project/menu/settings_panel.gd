@@ -1,7 +1,8 @@
 class_name SettingsPanel
 extends GridContainer
 
-# The settings: the language, full screen (not on a phone), music and sound volume. Each
+# The settings: the language, full screen (not on a phone), music and sound volume, and
+# whether runs are sent to the online high scores (if the game has them). Each
 # change takes effect and is saved at once (see App and SaveData). The main menu and the
 # pause menu show it in a Dialog.
 
@@ -26,6 +27,14 @@ func _init() -> void:
 	# Letting go of the slider plays a sound at the new volume.
 	sounds.drag_ended.connect(func(_changed): App.sound("pickup"))
 	add_row("Sound effects", sounds)
+	if Online.available():
+		var share := CheckButton.new()
+		share.button_pressed = SaveData.share_online
+		share.toggled.connect(func(on: bool):
+			SaveData.share_online = on
+			SaveData.save()
+			Online.send_unsent())
+		add_row("Share runs online", share)
 
 
 # F11 changes full screen while the settings are open, too.
