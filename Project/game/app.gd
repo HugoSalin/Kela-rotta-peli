@@ -1,11 +1,25 @@
 extends Node
 
-# What lasts for the whole run of the game, across scenes: the settings, the music and the
-# sound effects, the full screen key (F11), the phone's back button, and the mode and floor
-# the game scene starts with. It is an autoload, so any script can call App.sound("step").
+# What lasts for the whole run of the game, across scenes: the settings, the language, the
+# music and the sound effects, the full screen key (F11), the phone's back button, and the
+# mode and floor the game scene starts with. It is an autoload, so any script can call
+# App.sound("step").
+#
+# The texts are written in English, the game's own language, and translated with tr(): the
+# Finnish is in localization/fi.po (see GUIDE.md, "Languages"). The game starts in English
+# whatever the system's language is; the settings change it.
 
 # A setting changed, perhaps by a key (F11) rather than in the settings.
 signal settings_changed
+# The language changed: texts already shown are put together again in the new one.
+signal language_changed
+
+# The languages the game can be played in: each locale code with its name in that language,
+# which is not translated.
+const LANGUAGES: Dictionary[String, String] = {
+	"en": "English", # Not translated.
+	"fi": "Suomi", # Not translated.
+}
 
 const MUSIC := preload("res://audio/music.wav")
 # The sound effects, by name. Each is audio/<name>.wav.
@@ -58,6 +72,7 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		voices.append(voice)
+	apply_language()
 	apply_settings()
 	if not is_silent():
 		music.play()
@@ -72,6 +87,23 @@ func apply_settings() -> void:
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if SaveData.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
+	settings_changed.emit()
+
+
+# The saved language, or English if the saved one isn't known.
+func apply_language() -> void:
+	if not LANGUAGES.has(SaveData.language):
+		SaveData.language = "en"
+	TranslationServer.set_locale(SaveData.language)
+
+
+func set_language(code: String) -> void:
+	if code == SaveData.language or not LANGUAGES.has(code):
+		return
+	SaveData.language = code
+	SaveData.save()
+	apply_language()
+	language_changed.emit()
 	settings_changed.emit()
 
 

@@ -11,10 +11,10 @@
 [resource]
 script = ExtResource("1_cast")
 portraits = Dictionary[String, Texture2D]({
-"You": ExtResource("2_you"),
-"Coworker": ExtResource("3_coworker"),
+"Joona": ExtResource("2_you"),
+"Ritva": ExtResource("3_coworker"),
 "Rival": ExtResource("4_rival"),
 "Intern": ExtResource("5_intern"),
 "Manager": ExtResource("6_manager"),
-"Boss": ExtResource("7_boss")
+"Owner": ExtResource("7_boss")
 })

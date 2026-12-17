@@ -4,9 +4,12 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 11: the employment."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "Employment. The last step before the job is Joona's.
+Rival: Oops! Did I knock your papers all over the floor?
+Joona: My application, my CV, my tax card. I need every one of them to sign."
+coworker = "Ritva: Your contract has a clause twelve. The employee shall never set foot on the top floor.
+Ritva: So I swapped that page for a page of the coffee machine manual. Nobody reads contracts.
+Ritva: Collect your application, your CV and your tax card, then get to the signing desk. Hurry!"
+after = "Joona signs. For the first time in years, Joona has a livelihood.
+Joona: A staff pass. It even opens the top floor.
+Ritva: Clause twelve, how to descale the coffee machine. Go on. The Owner is waiting."

@@ -113,6 +113,10 @@ toggle_fullscreen={
 ]
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/fi.po")
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

@@ -4,11 +4,20 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-Boss: (Placeholder) So you are the one who made it all the way up here.
-You: (Placeholder) I came for the job."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-Boss: (Placeholder) Fine. The job is yours.
-You: (Placeholder) I got the job!"
+before = "The top floor. Nobody has set foot up here since the takeover.
+Owner: An employee. On my floor. On the first day.
+Joona: I'm not here as an employee. I'm here as a citizen.
+Owner: Citizens? There are no citizens. Only customers.
+Joona: Then let's put it to a vote.
+Owner: I don't do votes. I do benefits. Interns!"
+coworker = "Ritva: The last delivery of my career. One letter, for the Owner. My resignation.
+Ritva: The Owner has five motivation, and calls in an intern every time one is lost.
+Ritva: Wear the Owner down to zero, and every rival in the building gives up too.
+Ritva: Go on. I'll be right behind you. Well, a safe distance behind you."
+after = "# The ending of the story.
+Owner: Enough. Enough! Take it. Take all of it.
+The Owner has given up. Without an owner, Kela belongs to nobody, which means it belongs to everybody.
+Kela's payments stop, and the virus goes with them. Across Finland, whiskers fall out and tails shrink away.
+Ritva: Forty years. I'll have to get used to having no tail.
+Joona: Tomorrow everyone reads the minutes. The day after, we vote.
+Kela has been taken apart from the inside. For the first time in decades, the people decide."

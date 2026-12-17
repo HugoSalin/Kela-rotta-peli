@@ -2,7 +2,9 @@
 
 This guide is also in the editor: **Project > Tools > Project Guide**.
 
-A combat floor (a *stage*) is a small hex-grid room where the rat dodges rival job-seekers.
+The year is 2060 and Kela owns the world. Joona, a rat on benefits like everyone else,
+climbs Kela's office floor by floor to take it apart from the inside (see Story mode).
+Each floor (a *stage*) is a small hex-grid room where Joona dodges rival job-seekers.
 You make stages by painting them, like in a paint program, and you change how pieces look
 by swapping their images. No code needed for either.
 
@@ -40,6 +42,8 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
   **Select floor** opens a floor once the one before it is cleared, and each cleared floor
   shows its fewest turns.
 - **In a floor**: the Restart and Menu buttons at the top right.
+- **Settings**: the language (English or Finnish, see Languages), full screen, and the
+  music and sound volumes.
 - **Saved progress**: cleared floors, best turn counts, the mode records and the settings are kept in
   `save.cfg` in the game's user folder (on Windows,
   `%APPDATA%\Godot\app_userdata\Kela-rotta`). Settings > Reset progress clears the floors.
@@ -55,7 +59,7 @@ title and text on the main menu, its floors, and its rules (each has a tooltip).
 
 | Mode | Rules |
 |---|---|
-| **Story** (`story.tres`) | Every floor, with the story told before and after each one and a coworker to talk to. Being caught offers **Undo last turn**: the turn that lost is taken back. |
+| **Story** (`story.tres`) | Every floor, with the story told before and after each one and Ritva to talk to. Being caught offers **Undo last turn**: the turn that lost is taken back. |
 | **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: start the floor again; the clock keeps running. The fastest run is saved. |
 | **Hardcore** (`hardcore.tres`) | Every floor in one go. No restart and no undo: being caught ends the run, and the next one starts on floor 1. The most floors cleared in a run is saved. |
 
@@ -64,35 +68,78 @@ played. Left empty, the mode plays every floor of the stage list.
 
 ## Story mode
 
+**The story.** 2060. Kela has taken over the world; a job is as rare as a lottery win.
+A virus, Kelarotta, splices rat genes into human ones, and the only cure is to stop
+drawing Kela's benefits. To get off them you must reach the top floor of Kela's office and
+fight its owner, and no one ever dared: it takes a livelihood. Until Joona.
+Joona applies for the one job Kela offers this year, gets in, climbs the twelve floors,
+is hired on Employment (floor 11), and on the Top floor makes the Owner give up. Kela
+then belongs to everybody, the payments stop, the virus goes, and the people vote.
+
+**The cast**: **Joona** (the player); **Ritva** from Internal Mail, 40 years at Kela, the
+ally met on every floor, who knows the building and gives the useful hints; the rivals
+(other job-seekers), interns and managers; and **the Owner**, patient zero of the virus,
+on the Top floor.
+
 The story is written in plain text, one file per floor: `story/floors/<stage>.tres`, named
 like the stage (`lobby.tres` for `lobby.tscn`). Double-click it and edit in the Inspector:
 
 - **Before**: told when the floor starts. The first floor's is the opening of the story.
-- **Coworker**: what the floor's coworker says when the player talks to them.
+- **Coworker**: what Ritva says when the player talks to Ritva on that floor.
 - **After**: told when the floor is cleared. The last floor's is the ending.
 
-Write one speech per line as `Name: what they say`. A line without a name is narration.
-A line starting with `#` is a note for the writers and is never shown. For example:
+Write one speech per line as `Name: what they say`. A line without a name is narration,
+and must have no colon in it (the part before the colon would be read as a name). A line
+starting with `#` is a note for the writers and is never shown. For example:
 
 ```
-# The player arrives at the office.
-The Kela office. Somewhere upstairs is the job you applied for.
-You: My application is in my paws.
-Coworker: Good luck. You'll need it.
+# Joona arrives at the office.
+Kela's head office. Twelve floors of forms, and one job opening.
+Joona: My application is in my paws.
+Ritva: Good luck, dear. You'll need it.
 ```
 
-The texts there now are placeholders. The portrait beside each name comes from
-`story/cast.tres`: add a name there with a picture to give a new character a face.
+The story is written in English; the Finnish of each line is in the Finnish translation
+(see Languages), so a changed or new line needs its Finnish there too. The names are the
+cast's English names, and the portrait beside each name comes from `story/cast.tres`: add a
+name there with a picture to give a new character a face.
 
-**Coworkers**: paint the **Coworker** piece on a stage to put someone there to talk to.
-It blocks the way like a desk. The player talks to it by picking it with Move from the
-next cell, which takes no turn. Coworkers are only on the board in Story mode. Put the
-coworker on or right beside the route the player takes from the start, so talking to it
-costs no detour (a coworker in a far corner is rarely reached alive).
+**Ritva**: paint the **Ritva, the ally** piece on a stage to put Ritva there to talk to.
+It blocks the way like a desk. The player talks to Ritva by picking Ritva with Move from
+the next cell, which takes no turn. Ritva is only on the board in Story mode. Put Ritva on
+or right beside the route the player takes from the start, so talking costs no detour
+(someone in a far corner is rarely reached alive).
 
-**The boss**: the last floor, `stages/boardroom.tscn`, has the **Boss** piece: a rival
-with 5 motivation that calls in an intern each time it loses one. When it gives up, every
-rival does and the floor is won. It can be painted on any stage.
+**The Owner**: the last floor, `stages/boardroom.tscn` (the Top floor), has **The Owner**
+piece: a rival with 5 motivation that calls in an intern each time it loses one. When it
+gives up, every rival does and the floor is won. It can be painted on any stage.
+
+## Languages
+
+The game is written in English and can also be played in Finnish: **Settings > Language**.
+It starts in English whatever the computer's language is, and remembers the choice.
+
+The Finnish is in `localization/fi.po`, a translation file: each entry has the English
+text as the game has it (`msgid`) and the Finnish shown in its place (`msgstr`). Edit it
+with a PO editor such as Poedit (poedit.net) or with any text editor. Godot reads
+it when the game starts (Project Settings > Localization lists it).
+
+- **A new or changed text** (a card, a menu button, a line of the story, a floor's name)
+  needs its entry in `fi.po`, with the English exactly as it is in the game. Until then
+  the English is shown. The tests list every text without Finnish.
+- **Goals** (a stage's **Goal Name**, like `elevator`) have entries with
+  `msgctxt "goal"`: the Finnish is the form for "go to", as in "Mene **hissille**."
+- **Numbers**: a text with `%d`, `%s` and the like keeps them in its Finnish, in the
+  same order (they can't be swapped). Texts that change with a count ("1 turn", "2 turns") have one Finnish
+  form for one (`msgstr[0]`) and one for more (`msgstr[1]`).
+- **Another language**: copy `fi.po` to, say, `sv.po`, change its `Language:` line and
+  the `msgstr`s, add it in Project Settings > Localization, and add the language to
+  `LANGUAGES` in `game/app.gd`.
+
+For programmers: texts are shown with `tr("English")`, or `tr_n()` when they depend on a
+count, and the English stays in the code. A text in quotes that must not be translated
+(a file name, a key's name) gets the comment `# Not translated.` on its line, or the
+tests ask for its Finnish.
 
 ## Build for Windows and Android
 
@@ -184,8 +231,8 @@ FileSystem > **Duplicate**; the copy shows up at the end of the dock.
 | Elevator (brings rivals) | A new rival steps out every 4 turns. |
 | Goal | Ending a turn on it wins, unless something locks it. |
 | Document: application / CV / tax card | Like the key card; named in the objective. |
-| Coworker (story mode only) | Someone to talk to (see Story mode). Blocks the way. |
-| Boss | A rival with 5 motivation that calls in interns. When it gives up the floor is won. |
+| Ritva, the ally (story mode only) | Joona's ally, to talk to (see Story mode). Blocks the way. |
+| The Owner (boss) | A rival with 5 motivation that calls in interns. When it gives up the floor is won. |
 
 Players see a card explaining each piece the first time they meet it.
 
@@ -242,6 +289,7 @@ Shown before the first floor and from the **How to play** button.
 | `game/` | The game: plays the floors of a mode, with restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress and records; `game_mode.gd` is what a mode file holds. |
 | `modes/` | The game modes: Story, Speedrun, Hardcore. |
 | `story/` | The story: one file of dialogue per floor in `floors/`, the cast's portraits, and the dialogue box. |
+| `localization/` | The Finnish translation, `fi.po` (see Languages). |
 | `audio/` | The music and sound effects. |
 | `arena/` | The rules and the scene every stage is built on (`arena.tscn`). |
 | `entities/` | The code of every piece and the rat's abilities. |

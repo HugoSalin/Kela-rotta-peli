@@ -1,6 +1,11 @@
 # Kela-rotta
 
-A turn-based hex-grid game made with Godot.
+A turn-based hex-grid game made with Godot, in English and Finnish.
+
+2060. Kela has taken over the world, and a virus called Kelarotta is turning people into
+rats. The only cure is to get off Kela's benefits, and the only way off them is to reach
+the top floor of the Kela office and face its owner. Joona, a rat with a job application,
+is going to take Kela apart from the inside.
 
 ## Setup
 
@@ -16,14 +21,15 @@ build (`Kela-rotta.apk`) on a phone or tablet. Progress is saved on the device.
 
 Three modes:
 
-- **Story**: every floor up to the boss, with a story and coworkers to talk to. Caught?
-  Take the losing turn back, or start the floor again.
+- **Story**: every floor up to the Owner, with the story told on the way and Ritva, Joona's
+  ally inside Kela, to talk to. Caught? Take the losing turn back, or start the floor again.
 - **Speedrun**: 5 floors against the clock.
 - **Hardcore**: every floor in one go. Caught once, and you start over from floor 1.
 
 Click a cell, or move the cursor with **W A S D** and press **Enter** or **Space**. Keys
 **1–4** choose the rat's abilities. **R** starts the floor again, **Escape** pauses,
 **F11** switches full screen. The arrow keys pan the camera, the mouse wheel zooms.
+**Settings > Language** switches between English and Finnish (suomi).
 
 On a touch screen, tap a cell to aim and tap it again to pick it. Drag to pan, pinch to
 zoom.

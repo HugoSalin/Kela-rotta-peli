@@ -72,7 +72,7 @@ func _init(dialogue: String) -> void:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(name_label)
 	skip_button = Button.new()
-	skip_button.text = "Skip"
+	skip_button.text = tr("Skip")
 	skip_button.focus_mode = Control.FOCUS_NONE
 	skip_button.pressed.connect(close)
 	top.add_child(skip_button)
@@ -86,7 +86,7 @@ func _init(dialogue: String) -> void:
 	hint_label.add_theme_font_size_override("font_size", 14)
 	hint_label.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hint_label.text = "Tap: next" if DisplayServer.is_touchscreen_available() else "Enter or click: next     Esc: skip"
+	hint_label.text = tr("Tap: next") if DisplayServer.is_touchscreen_available() else tr("Enter or click: next     Esc: skip")
 	column.add_child(hint_label)
 
 
@@ -101,8 +101,9 @@ func next() -> void:
 		close()
 		return
 	var speech: Dictionary = speeches[current]
-	name_label.text = speech.speaker
-	text_label.text = speech.text
+	# The dialogue is written in English; the speech and the name are shown translated.
+	name_label.text = tr(speech.speaker)
+	text_label.text = tr(speech.text)
 	portrait.texture = cast.portraits.get(speech.speaker)
 	portrait.visible = portrait.texture != null
 	letters = 0.0

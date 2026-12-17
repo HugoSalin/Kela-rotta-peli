@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 9: the copy room."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "The copy room. Three copies of everything, that's the Kela way.
+Rival: You made it to the final round too? Only one of us gets the job!"
+coworker = "Ritva: The copiers have been jammed since 2052. Nobody dares to report it, because reports need copies.
+Ritva: The other finalists won't leave on their own. Wear their motivation down until every last one gives up.
+Ritva: A tip from an old clerk. A rival shoved into something loses a dot and stays stunned longer."
+after = "The copier whirs to life for the first time in years and prints Joona's application three times."

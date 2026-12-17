@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 4: the break room."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "The chute drops Joona into the staff break room. Someone has spilled coffee all over the floor.
+Joona: The coffee machine. The hatch must be behind it."
+coworker = "Ritva: Coffee break! Free coffee is the one perk Kela gives its staff. Free, and terrible.
+Ritva: Careful on the wet floor. Step onto it and you slide on until you reach dry floor or hit something.
+Ritva: The rivals slide too. A rival sliding past is a rival that isn't next to you."
+after = "Behind the coffee machine, a narrow hatch leads up. It smells of forty years of burnt coffee."

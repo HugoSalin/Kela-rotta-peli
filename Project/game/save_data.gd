@@ -3,7 +3,7 @@ extends RefCounted
 
 # What the game remembers between runs: which floors the player has cleared in story mode
 # and in how few turns, the speedrun and hardcore records, whether the How to play pages
-# were seen, and the settings. It is kept in one file
+# were seen, and the settings (the language among them). It is kept in one file
 # in the player's user folder (see `path`), read on first use and written on every change.
 #
 # Floors are remembered by their scene's path, so reordering the stage list keeps them.
@@ -25,6 +25,8 @@ static var fullscreen := false
 # 0 is silent, 1 is full.
 static var music_volume := 0.6
 static var sound_volume := 0.8
+# The language of the game's texts, as a locale code: "en" or "fi" (see App.LANGUAGES).
+static var language := "en"
 
 
 static func ensure_loaded() -> void:
@@ -45,6 +47,7 @@ static func ensure_loaded() -> void:
 	fullscreen = file.get_value("settings", "fullscreen", false)
 	music_volume = file.get_value("settings", "music_volume", music_volume)
 	sound_volume = file.get_value("settings", "sound_volume", sound_volume)
+	language = file.get_value("settings", "language", language)
 
 
 static func save() -> void:
@@ -59,6 +62,7 @@ static func save() -> void:
 	file.set_value("settings", "fullscreen", fullscreen)
 	file.set_value("settings", "music_volume", music_volume)
 	file.set_value("settings", "sound_volume", sound_volume)
+	file.set_value("settings", "language", language)
 	file.save(path)
 
 
@@ -73,8 +77,9 @@ static func reset_progress() -> void:
 	save()
 
 
-# Reads the file again from `path`, as on a fresh start. For the tests.
-static func reload() -> void:
+# Reads the file again from `path`, as on a fresh start. For the tests. (Not named reload:
+# SaveData.reload() would reload the script itself, putting `path` back to the default.)
+static func read_again() -> void:
 	loaded = false
 	best_turns.clear()
 	intro_seen = false
@@ -84,6 +89,7 @@ static func reload() -> void:
 	fullscreen = false
 	music_volume = 0.6
 	sound_volume = 0.8
+	language = "en"
 	ensure_loaded()
 
 

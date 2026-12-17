@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 7: the elevator hall."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "The elevator hall. The elevators never stop, and every few turns another applicant steps out.
+Joona: The stairwell door is across the hall. The elevators would be faster, but they're full of rivals."
+coworker = "Ritva: Every elevator in Kela stops here. Applicants, interns, couriers. Mostly applicants.
+Ritva: A new rival steps out every few turns, and the number on the elevator shows when. Stand on it, and nobody gets out.
+Ritva: The stairwell door is locked, so find the key card first."
+after = "Joona: Next is the manager's office. My job interview. Time to look employable."

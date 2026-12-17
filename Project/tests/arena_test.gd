@@ -145,6 +145,8 @@ func run() -> void:
 	await test_cards()
 	test_intro()
 	test_stage_list()
+	test_translations()
+	test_finnish()
 	test_stages_can_be_won()
 	test_save_data()
 	await test_game()
@@ -283,7 +285,7 @@ func test_kinds() -> void:
 		if not arena.entities.any(func(entity): return entity.cell == cell and entity.get_script() == kind.type):
 			wrong += 1
 	check("a painted tile of each kind puts that piece on its cell", [arena.entities.size(), wrong], [kinds.size(), 0])
-	check("a kind's properties are set on its piece", arena.entities.filter(func(entity): return entity is Document).map(func(entity): return entity.title()), ["application", "CV", "tax card"])
+	check("a kind's properties are set on its piece", arena.entities.filter(func(entity): return entity is Document).map(func(entity): return entity.title()), ["the application", "the CV", "the tax card"])
 
 
 # A room with a hole in the middle and a cell added outside the 9 by 7 of arena.tscn.
@@ -373,7 +375,7 @@ func test_cards() -> void:
 	var confirm := InputEventAction.new()
 	confirm.action = "ui_accept"
 	confirm.pressed = true
-	check("the kinds met for the first time show together, one card each", [cards.visible, cards.title_label.text, card_titles(cards), cards.close_button.text], [true, "New on this floor", ["Rival", "Desk", "You"], "Start"])
+	check("the kinds met for the first time show together, one card each", [cards.visible, cards.title_label.text, card_titles(cards), cards.close_button.text], [true, "New on this floor", ["Rival", "Desk", "Joona"], "Start"])
 	check("a piece's card shows its picture", cards.grid.get_child(0).get_child(0).get_child(0) is PieceIcon, true)
 	cards._input(confirm)
 	check("confirming closes it", cards.visible, false)
@@ -1138,7 +1140,8 @@ func test_take_back() -> void:
 	check("not when the arena doesn't keep the last turn", arena.can_take_back(), false)
 
 
-# A coworker blocks the way; picking it with Move from next to it talks, taking no turn.
+# The coworker (Ritva, the ally) blocks the way; picking it with Move from next to it talks,
+# taking no turn.
 func test_talk() -> void:
 	setup(Vector2i(1, 3), [FAR], pieces({Vector2i(0, 0): "player", Vector2i(2, 3): "coworker"}))
 	var npc := arena.npc_at(Vector2i(2, 3))
@@ -1156,12 +1159,12 @@ func test_talk() -> void:
 	check("without the story there are no coworkers", arena.npc_at(Vector2i(2, 3)), null)
 
 
-# The boss calls in an intern each time it loses motivation; when it gives up, every rival
-# goes with it and the floor is won.
+# The boss (the Owner) calls in an intern each time it loses motivation; when it gives up,
+# every rival goes with it and the floor is won.
 func test_boss() -> void:
 	setup(Vector2i(4, 2), [], pieces({Vector2i(4, 2): "player", Vector2i(4, 3): "boss", Vector2i(4, 4): "pillar"}))
 	var boss: Boss = arena.enemy_at(Vector2i(4, 3))
-	check("the boss", [boss.health, arena.objective_text(), boss.card().title], [Boss.BOSS_HEALTH, "Make the boss give up.", "Boss"])
+	check("the boss", [boss.health, arena.objective_text(), boss.card().title], [Boss.BOSS_HEALTH, "Make the Owner give up.", "The Owner"])
 	var shove: Array[Vector2i] = [Vector2i(4, 3)]
 	arena.take_turn(arena.player.abilities[0], shove)
 	arena.view.finish()
@@ -1170,19 +1173,19 @@ func test_boss() -> void:
 	boss.health = 1
 	arena.take_turn(arena.player.abilities[0], shove)
 	arena.view.finish()
-	check("at 0 every rival gives up and the floor is won", [arena.enemies().size(), arena.finished, arena.won, arena.end_text, results], [0, true, true, "The boss gave up, and every rival with it. The job is yours!", [true]])
+	check("at 0 every rival gives up and the floor is won", [arena.enemies().size(), arena.finished, arena.won, arena.end_text, results], [0, true, true, "The Owner gave up. So did every rival in the building.", [true]])
 
 
 func test_dialogue() -> void:
-	var speeches := FloorStory.parse("# A note for the writers\nYou: Hello: there\n\n  The room is quiet.  \nBoss:   Fine.")
-	check("a dialogue: names, narration, notes left out", speeches, [{speaker = "You", text = "Hello: there"}, {speaker = "", text = "The room is quiet."}, {speaker = "Boss", text = "Fine."}])
-	var box := DialogueBox.new("You: Hi.\nThe end.")
+	var speeches := FloorStory.parse("# A note for the writers\nJoona: Hello: there\n\n  The room is quiet.  \nOwner:   Fine.")
+	check("a dialogue: names, narration, notes left out", speeches, [{speaker = "Joona", text = "Hello: there"}, {speaker = "", text = "The room is quiet."}, {speaker = "Owner", text = "Fine."}])
+	var box := DialogueBox.new("Joona: Hi.\nThe end.")
 	var ended := [false]
 	box.finished.connect(func(): ended[0] = true)
 	root.add_child(box)
-	check("the first speech, letter by letter, with a portrait", [box.name_label.text, box.text_label.text, box.is_revealing(), box.portrait.visible], ["You", "Hi.", true, true])
+	check("the first speech, letter by letter, with a portrait", [box.name_label.text, box.text_label.text, box.is_revealing(), box.portrait.visible], ["Joona", "Hi.", true, true])
 	box.advance()
-	check("the first press shows all of it", [box.is_revealing(), box.name_label.text], [false, "You"])
+	check("the first press shows all of it", [box.is_revealing(), box.name_label.text], [false, "Joona"])
 	box.advance()
 	check("the next goes on; narration has no portrait", [box.name_label.text, box.text_label.text, box.portrait.visible], ["", "The end.", false])
 	box.advance()
@@ -1198,6 +1201,156 @@ func test_dialogue() -> void:
 					if speech.speaker != "" and not cast.portraits.has(speech.speaker):
 						unknown.append(speech.speaker)
 	check("everyone who speaks in the stories has a portrait", unknown, [])
+
+
+# ---- Languages ----
+
+const FINNISH := "res://localization/fi.po"
+# The folders whose scripts and scenes the player never sees: their texts aren't translated.
+const UNTRANSLATED_FOLDERS := ["res://tests/", "res://addons/", "res://tools/", "res://.godot/"]
+# Calls whose string arguments are names or messages for developers, not texts for players.
+const NOT_TEXT := ["get_node(", "get_node_or_null(", "has_node(", "push_error(", "push_warning(", "print(", "preload(", "load(", "name = ", "is_action", "has_meta(", "set_meta(", "get_meta("]
+
+
+# Every text a player can see has a Finnish translation, with the same %d and %s in it.
+# The texts are found in the game's scripts (every string that reads like words), its
+# scenes (labels, buttons, stage titles and goals), the modes and the story.
+func test_translations() -> void:
+	var finnish: Translation = load(FINNISH)
+	check("the Finnish translation is loaded with the project", [finnish != null, finnish.locale, ProjectSettings.get_setting("internationalization/locale/translations")], [true, "fi", PackedStringArray([FINNISH])])
+	var missing: Array[String] = []
+	var wrong_format: Array[String] = []
+	var texts := game_texts()
+	for entry in texts:
+		var translated: String = finnish.get_plural_message(entry.text, entry.plural, 2, entry.context) if entry.plural else finnish.get_message(entry.text, entry.context)
+		if translated == "":
+			missing.append("%s%s  (%s)" % ["[%s] " % entry.context if entry.context else "", entry.text, entry.where])
+		elif placeholders(translated) != placeholders(entry.text):
+			wrong_format.append("%s -> %s" % [entry.text, translated])
+	check("texts found to translate", texts.size() > 300, true)
+	check("every text has a Finnish translation", "\n".join(missing), "")
+	check("each translation keeps the %d and %s of its text", "\n".join(wrong_format), "")
+
+
+# The %d and %s in a text, in order.
+func placeholders(text: String) -> Array:
+	var found := []
+	for match in RegEx.create_from_string("%[ds]").search_all(text):
+		found.append(match.get_string())
+	return found
+
+
+# The texts to translate: each {text, plural, context, where}.
+func game_texts() -> Array[Dictionary]:
+	var texts: Array[Dictionary] = []
+	for path in files_in("res://", ".gd"):
+		texts.append_array(script_texts(path))
+	for path in files_in("res://", ".tscn"):
+		var state: SceneState = load(path).get_state()
+		for node in state.get_node_count():
+			for index in state.get_node_property_count(node):
+				var property := state.get_node_property_name(node, index)
+				var value = state.get_node_property_value(node, index)
+				if property in ["text", "tooltip_text", "title", "goal_name"] and value is String and (reads_like_words(value) or property == "goal_name" and value != ""):
+					texts.append({text = value, plural = "", context = "goal" if property == "goal_name" else "", where = path})
+	for stage in stages:
+		texts.append({text = StageList.english_title(stage), plural = "", context = "", where = stage.resource_path})
+	for mode in root.get_node("App").MODES.values():
+		texts.append({text = mode.title, plural = "", context = "", where = mode.resource_path})
+		texts.append({text = mode.description, plural = "", context = "", where = mode.resource_path})
+	for stage in stages:
+		var story := FloorStory.of(stage)
+		for dialogue in [story.before, story.coworker, story.after]:
+			for speech in FloorStory.parse(dialogue):
+				texts.append({text = speech.text, plural = "", context = "", where = story.resource_path})
+				if speech.speaker != "":
+					texts.append({text = speech.speaker, plural = "", context = "", where = story.resource_path})
+	return texts
+
+
+# The texts in a script: every string that reads like words, except names and messages for
+# developers (see NOT_TEXT) and those on a line marked "not translated". The two texts of
+# tr_n() are one plural entry.
+func script_texts(path: String) -> Array[Dictionary]:
+	var texts: Array[Dictionary] = []
+	var strings := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var plurals := RegEx.create_from_string("tr_n\\(\"([^\"]*)\",\\s*\"([^\"]*)\"")
+	var number := 0
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		number += 1
+		var code := line.strip_edges()
+		if code.begins_with("#") or code.to_lower().contains("not translated"):
+			continue
+		var plural_texts := []
+		for match in plurals.search_all(line):
+			texts.append({text = match.get_string(1), plural = match.get_string(2), context = "", where = "%s:%d" % [path, number]})
+			plural_texts.append_array([match.get_string(1), match.get_string(2)])
+		for match in strings.search_all(line):
+			var text := match.get_string(1).c_unescape()
+			var before := line.substr(0, match.get_start())
+			if before.count("\"") % 2 == 1 or "#" in before.replace("\"#\"", ""):
+				continue
+			if text in plural_texts or not reads_like_words(text) or NOT_TEXT.any(func(call): return before.ends_with(call) or before.strip_edges().ends_with(call.strip_edges())):
+				continue
+			texts.append({text = text, plural = "", context = "", where = "%s:%d" % [path, number]})
+	return texts
+
+
+# Words, not a name in the code: a letter and a space, or a capitalized word.
+func reads_like_words(text: String) -> bool:
+	if "://" in text or text.begins_with("res:") or text.begins_with("user:"):
+		return false
+	if " " in text.strip_edges():
+		return RegEx.create_from_string("[A-Za-z]{2}").search(text) != null
+	return RegEx.create_from_string("^[A-Z][a-z]+[^/_.]*$").search(text) != null
+
+
+func files_in(folder: String, extension: String) -> Array[String]:
+	var found: Array[String] = []
+	if folder in UNTRANSLATED_FOLDERS:
+		return found
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(extension):
+			found.append(folder + file)
+	for sub in DirAccess.get_directories_at(folder):
+		found.append_array(files_in(folder + sub + "/", extension))
+	return found
+
+
+# The game in Finnish: the objective and its goal in their Finnish forms, cards, the story,
+# and the menu and settings switching the language.
+func test_finnish() -> void:
+	var app := root.get_node("App")
+	SaveData.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.read_again()
+	check("the game starts in English", [SaveData.language, TranslationServer.get_locale()], ["en", "en"])
+	app.set_language("fi")
+	check("Finnish is chosen and saved", [TranslationServer.get_locale(), SaveData.language], ["fi", "fi"])
+	SaveData.read_again()
+	check("the saved language is remembered", SaveData.language, "fi")
+	setup(Vector2i(1, 1), [])
+	arena.goal_name = "server"
+	arena.add(Goal.new(Vector2i(4, 4)))
+	arena.add(Keycard.new(Vector2i(2, 2)))
+	arena.view.refresh()
+	check("the objective with its goal and key in Finnish", arena.view.status_label.text, "Hae avainkortti ja mene sitten palvelimelle.")
+	check("the abilities and prompt", ability_line().split("\n")[0].begins_with("> [1] Liiku / Tönäise   [2] Heitä paperit"), true)
+	check("a card", [arena.player.card().title, arena.player.abilities[3].card().text.ends_with("Jäähtyy 3 vuoroa.")], ["Joona", true])
+	check("the floor names", [StageList.stage_title(stages[0]), StageList.stage_title(stages[-1])], ["Aula", "Ylin kerros"])
+	var box := DialogueBox.new("Rival: Hand over that application! There's only one job!")
+	root.add_child(box)
+	check("the story", [box.name_label.text, box.text_label.text], ["Kilpailija", "Anna se hakemus tänne! Työpaikkoja on vain yksi!"])
+	box.free()
+	var menu = load("res://menu/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	check("the menu", menu.main_box.get_children().map(func(button): return button.text).slice(1, 4), ["Tarina", "Speedrun", "Hardcore"])
+	menu.show_mode(app.MODES.story)
+	app.set_language("en")
+	check("a change of language builds the menu again, on the same page", [menu.mode_title.text, menu.mode_screen.visible, menu.main_box.get_children()[1].text], ["Story", true, "Story"])
+	menu.free()
+	check("back in English", [TranslationServer.get_locale(), arena.player.card().title], ["en", "Joona"])
+	DirAccess.remove_absolute(SaveData.path)
 
 
 func test_stage_list() -> void:
@@ -1352,7 +1505,7 @@ func restore(saved: Dictionary) -> void:
 func test_save_data() -> void:
 	SaveData.path = "user://test_save.cfg"
 	DirAccess.remove_absolute(SaveData.path)
-	SaveData.reload()
+	SaveData.read_again()
 	check("a fresh save", [SaveData.cleared_count(stages), SaveData.next_floor(stages), SaveData.is_unlocked(stages, 0), SaveData.is_unlocked(stages, 1), SaveData.intro_seen], [0, 0, true, false, false])
 	check("a first clear is a best", SaveData.record_clear(stages[0], 9), true)
 	check("more turns is not", [SaveData.record_clear(stages[0], 12), SaveData.best(stages[0])], [false, 9])
@@ -1361,13 +1514,13 @@ func test_save_data() -> void:
 	SaveData.intro_seen = true
 	SaveData.music_volume = 0.25
 	SaveData.save()
-	SaveData.reload()
+	SaveData.read_again()
 	check("the file keeps the floors and settings", [SaveData.best(stages[0]), SaveData.is_cleared(stages[1]), SaveData.intro_seen, SaveData.music_volume], [7, false, true, 0.25])
 	for stage in stages:
 		SaveData.record_clear(stage, 5)
 	check("every floor cleared", [SaveData.cleared_count(stages), SaveData.next_floor(stages)], [stages.size(), -1])
 	SaveData.reset_progress()
-	SaveData.reload()
+	SaveData.read_again()
 	check("reset forgets the floors, keeps the settings", [SaveData.cleared_count(stages), SaveData.intro_seen, SaveData.music_volume], [0, false, 0.25])
 	var app := root.get_node("App")
 	check("volume 0 is silent, 1 is full", [app.volume_db(0.0), app.volume_db(1.0)], [-80.0, 0.0])
@@ -1426,7 +1579,7 @@ func test_game() -> void:
 	arena = null
 	SaveData.path = "user://test_save.cfg"
 	DirAccess.remove_absolute(SaveData.path)
-	SaveData.reload()
+	SaveData.read_again()
 	await test_story_mode()
 	await test_speedrun_mode()
 	await test_hardcore_mode()
@@ -1483,10 +1636,10 @@ func test_story_mode() -> void:
 
 	game = start_game("story", stages.size() - 1)
 	game.dialogue.close()
-	check("starts on the floor asked for: the boss's", [game_text(game), game.turn_label.text, game.arena.objective_text()], [[stages.size() - 1, floor_name(stages.size() - 1), ""], "Turn 1", "Make the boss give up."])
+	check("starts on the floor asked for: the boss's", [game_text(game), game.turn_label.text, game.arena.objective_text()], [[stages.size() - 1, floor_name(stages.size() - 1), ""], "Turn 1", "Make the Owner give up."])
 	await end_combat(game, true)
 	game.dialogue.close()
-	check("clearing the last floor ends the game", game_text(game)[2], "You got the job!")
+	check("clearing the last floor ends the game", game_text(game)[2], "Kela is dismantled!")
 	game.free()
 
 

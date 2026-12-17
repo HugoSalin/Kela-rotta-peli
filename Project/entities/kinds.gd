@@ -24,11 +24,11 @@ static var ALL: Dictionary[String, Dictionary] = {
 	"wet_floor": {type = WetFloor, name = "Wet floor"},
 	"elevator": {type = Elevator, name = "Elevator (brings rivals)"},
 	"goal": {type = Goal, name = "Goal"},
-	"application": {type = Document, name = "Document: application", properties = {called = "application"}},
-	"cv": {type = Document, name = "Document: CV", properties = {called = "CV", body_color = Color(0.7, 0.85, 0.95)}},
-	"tax_card": {type = Document, name = "Document: tax card", properties = {called = "tax card", body_color = Color(0.75, 0.93, 0.7)}},
-	"coworker": {type = Npc, name = "Coworker (story mode only)"},
-	"boss": {type = Boss, name = "Boss"},
+	"application": {type = Document, name = "Document: application", properties = {called = "the application"}},
+	"cv": {type = Document, name = "Document: CV", properties = {called = "the CV", body_color = Color(0.7, 0.85, 0.95)}},
+	"tax_card": {type = Document, name = "Document: tax card", properties = {called = "the tax card", body_color = Color(0.75, 0.93, 0.7)}},
+	"coworker": {type = Npc, name = "Ritva, the ally (story mode only)"},
+	"boss": {type = Boss, name = "The Owner (boss)"},
 }
 # Each kind's tile source in piece_tiles.tres holds one tile, at these atlas coordinates.
 const PIECE_TILE := Vector2i(0, 0)

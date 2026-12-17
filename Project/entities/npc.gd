@@ -27,4 +27,4 @@ func label() -> String:
 
 
 func card() -> Card:
-	return Card.new("Coworker", "Not a rival. Blocks movement, not throws. Pick it with Move from next to it to talk: takes no turn.", COLOR)
+	return Card.new(tr("Ritva"), tr("Your ally inside Kela, not a rival. Blocks movement, not throws. To talk, stand next to Ritva and pick Ritva with Move: takes no turn."), COLOR)

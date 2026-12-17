@@ -5,7 +5,8 @@ extends RefCounted
 # picks one or more cells for it, then it is used. Player.abilities lists them.
 
 var title: String
-# What it does, in words for the player.
+# What it does, in words for the player, in English (card() translates it). A %d in it is
+# the cooldown.
 var description: String
 # Turns it can't be used after using it; 0 for none.
 var cooldown: int
@@ -40,5 +41,17 @@ func _init(a_title: String, a_description: String, a_cooldown: int, a_min_reache
 	hands_over_to = a_hands_over_to
 
 
+# Its title in the player's language. `title` stays the English, which the code goes by.
+func shown_title() -> String:
+	return tr(title)
+
+
+# The prompt while picking the next cell, in the player's language.
+func prompt(picked: int) -> String:
+	return tr(prompts[picked]) if prompts[picked] != "" else ""
+
+
+# The description may hold a %d for the cooldown.
 func card() -> Card:
-	return Card.new(title, description)
+	var text := tr(description)
+	return Card.new(shown_title(), text % cooldown if "%d" in text else text)

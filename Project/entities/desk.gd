@@ -12,7 +12,7 @@ func _init(start_cell: Vector2i) -> void:
 
 
 func card() -> Card:
-	return Card.new("Desk", "Blocks movement, not throws. Throw desk moves it. Thrown onto a rival: breaks, rival stunned 2 turns, -1 motivation.", color())
+	return Card.new(tr("Desk"), tr("Blocks movement, not throws. Throw desk moves it. Thrown onto a rival: breaks, rival stunned 2 turns, -1 motivation."), color())
 
 
 func color() -> Color:

@@ -4,9 +4,11 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 5: the job fair."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "Kela's yearly job fair. One opening, and every applicant in the country wants it.
+Rival: Go home! You'll never get this job!
+Joona: I don't have to beat you. I just have to make you give up."
+coworker = "Ritva: Kela holds a job fair every year, so everyone can see how many people want the same job. It keeps people humble.
+Ritva: These rivals won't leave until their motivation runs out. Those are the dots over their heads.
+Ritva: Shove them into desks and walls, throw paperwork, dash right through them. Every hit costs them a dot."
+after = "Rival: Fine, keep your job. I'm going back to the benefits queue.
+Joona: I'm sorry. When this is over, there won't be a queue."

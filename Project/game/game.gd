@@ -48,10 +48,11 @@ func _ready() -> void:
 	restart_button.visible = mode.can_restart
 	clock_label.visible = mode.timed
 	if stages.is_empty():
-		floor_label.text = "This mode has no floors to play: check the stage list."
+		floor_label.text = tr("This mode has no floors to play: check the stage list.")
 		return
 	stage = clampi(App.start_floor, 0, stages.size() - 1)
 	SaveData.ensure_loaded()
+	App.language_changed.connect(_on_language_changed)
 	if show_intro and not SaveData.intro_seen:
 		await open_intro().closed
 		SaveData.intro_seen = true
@@ -88,14 +89,14 @@ func start_stage(again := false) -> void:
 
 
 func update_hud() -> void:
-	floor_label.text = "Floor %d of %d: %s" % [stage + 1, stages.size(), StageList.stage_title(stages[stage])]
-	turn_label.text = "Turn %d" % (arena.turns_taken + 1)
+	floor_label.text = tr("Floor %d of %d: %s") % [stage + 1, stages.size(), StageList.stage_title(stages[stage])]
+	turn_label.text = tr("Turn %d") % (arena.turns_taken + 1)
 	if mode.story and SaveData.best(stages[stage]) > 0:
-		turn_label.text += "   (best: %d turns)" % SaveData.best(stages[stage])
+		turn_label.text += "   " + tr_n("(best: %d turn)", "(best: %d turns)", SaveData.best(stages[stage])) % SaveData.best(stages[stage])
 	elif mode.timed and SaveData.speedrun_best > 0:
-		turn_label.text += "   (best run: %s)" % SaveData.clock(SaveData.speedrun_best)
+		turn_label.text += "   " + tr("(best run: %s)") % SaveData.clock(SaveData.speedrun_best)
 	elif mode.loss_ends_run and SaveData.hardcore_best > 0:
-		turn_label.text += "   (record: %d %s)" % [SaveData.hardcore_best, "floor" if SaveData.hardcore_best == 1 else "floors"]
+		turn_label.text += "   " + tr_n("(record: %d floor)", "(record: %d floors)", SaveData.hardcore_best) % SaveData.hardcore_best
 	clock_label.text = SaveData.clock(run_time)
 
 
@@ -154,14 +155,14 @@ func floor_cleared() -> void:
 			next_floor()
 		return
 	var turns := arena.turns_taken
-	var how := "%s Cleared in %d %s." % [arena.end_text, turns, "turn" if turns == 1 else "turns"]
+	var how := arena.end_text + " " + tr_n("Cleared in %d turn.", "Cleared in %d turns.", turns) % turns
 	if mode.story:
 		var old_best := SaveData.best(stages[stage])
 		var new_best := SaveData.record_clear(stages[stage], turns)
 		if new_best and old_best > 0:
-			how += " A new best!"
+			how += " " + tr("A new best!")
 		elif not new_best:
-			how += " Your best is %d." % old_best
+			how += " " + tr("Your best is %d.") % old_best
 	if story:
 		var cleared := arena
 		await tell(story.after)
@@ -170,11 +171,11 @@ func floor_cleared() -> void:
 	if is_last_floor():
 		game_won(how)
 		return
-	var result := open_dialog("Floor cleared!", how)
-	result.add_button("Next floor", next_floor, "ui_accept")
+	var result := open_dialog(tr("Floor cleared!"), how)
+	result.add_button(tr("Next floor"), next_floor, "ui_accept")
 	if mode.can_restart:
-		result.add_button("Play it again (R)", restart, "restart")
-	result.add_button("Main menu", App.open_menu)
+		result.add_button(tr("Play it again (R)"), restart, "restart")
+	result.add_button(tr("Main menu"), App.open_menu)
 
 
 # The last floor is cleared.
@@ -182,15 +183,15 @@ func game_won(how: String) -> void:
 	App.sound("victory")
 	if mode.loss_ends_run:
 		SaveData.record_hardcore(stages.size(), true)
-		how += "\n\nEvery floor in one run, without being caught once. Hardcore cleared!"
+		how += "\n\n" + tr("Every floor in one run, without being caught once. Hardcore cleared!")
 	else:
-		how += "\n\nYou made it through every floor of the office. Kela has nothing more to ask of you."
-	var ending := open_dialog("You got the job!", how)
-	ending.add_button("Main menu", App.open_menu, "ui_accept")
+		how += "\n\n" + tr("Joona climbed every floor and took Kela apart from the inside. The world is back in the people's hands.")
+	var ending := open_dialog(tr("Kela is dismantled!"), how)
+	ending.add_button(tr("Main menu"), App.open_menu, "ui_accept")
 	if mode.loss_ends_run:
-		ending.add_button("New run", start_over)
+		ending.add_button(tr("New run"), start_over)
 	else:
-		ending.add_button("Play this floor again", restart, "restart")
+		ending.add_button(tr("Play this floor again"), restart, "restart")
 
 
 func speedrun_finished() -> void:
@@ -198,31 +199,31 @@ func speedrun_finished() -> void:
 	App.sound("victory")
 	var old_best := SaveData.speedrun_best
 	var new_best := SaveData.record_speedrun(run_time)
-	var how := "%d floors in %s." % [stages.size(), SaveData.clock(run_time)]
+	var how := tr_n("%d floor in %s.", "%d floors in %s.", stages.size()) % [stages.size(), SaveData.clock(run_time)]
 	if new_best and old_best > 0:
-		how += " A new best!"
+		how += " " + tr("A new best!")
 	elif not new_best:
-		how += " Your best is %s." % SaveData.clock(old_best)
-	var result := open_dialog("Speedrun finished!", how)
-	result.add_button("Run again", start_over, "ui_accept")
-	result.add_button("Main menu", App.open_menu)
+		how += " " + tr("Your best is %s.") % SaveData.clock(old_best)
+	var result := open_dialog(tr("Speedrun finished!"), how)
+	result.add_button(tr("Run again"), start_over, "ui_accept")
+	result.add_button(tr("Main menu"), App.open_menu)
 
 
 func caught() -> void:
 	if mode.loss_ends_run:
 		var record := SaveData.record_hardcore(stage, false)
-		var how := "%s The run is over: %d of %d floors cleared." % [arena.end_text, stage, stages.size()]
-		how += " A new record!" if record else " Your record is %d." % SaveData.hardcore_best
-		var over := open_dialog("Caught!", how)
-		over.add_button("Start over from floor 1", start_over, "ui_accept")
-		over.add_button("Main menu", App.open_menu)
+		var how := arena.end_text + " " + tr("The run is over: %d of %d floors cleared.") % [stage, stages.size()]
+		how += " " + (tr("A new record!") if record else tr("Your record is %d.") % SaveData.hardcore_best)
+		var over := open_dialog(tr("Caught!"), how)
+		over.add_button(tr("Start over from floor 1"), start_over, "ui_accept")
+		over.add_button(tr("Main menu"), App.open_menu)
 		return
 	var can_take_back := mode.can_take_back and arena.can_take_back()
-	var result := open_dialog("Caught!", arena.end_text + (" Take your last turn back, or start the floor again." if can_take_back else " Start the floor again."))
+	var result := open_dialog(tr("Caught!"), arena.end_text + " " + (tr("Take your last turn back, or start the floor again.") if can_take_back else tr("Start the floor again.")))
 	if can_take_back:
-		result.add_button("Undo last turn", take_back)
-	result.add_button("Start again (R)", restart, "restart")
-	result.add_button("Main menu", App.open_menu)
+		result.add_button(tr("Undo last turn"), take_back)
+	result.add_button(tr("Start again (R)"), restart, "restart")
+	result.add_button(tr("Main menu"), App.open_menu)
 
 
 func next_floor() -> void:
@@ -254,27 +255,41 @@ func restart() -> void:
 func open_pause_menu() -> void:
 	if arena == null or dialog:
 		return
-	var menu := open_dialog("Paused", floor_label.text)
+	var menu := open_dialog(tr("Paused"), floor_label.text)
 	get_tree().paused = true
 	# No planning on a stopped clock.
 	if mode.timed:
 		arena.hide()
-	menu.add_button("Resume", close_dialog, "ui_cancel")
+	menu.add_button(tr("Resume"), close_dialog, "ui_cancel")
 	if mode.can_restart:
-		menu.add_button("Start the floor again", restart)
-	menu.add_button("How to play", func(): show_over(menu, open_intro().closed))
-	menu.add_button("Settings", func(): show_over(menu, open_settings().closed))
-	menu.add_button("Main menu", App.open_menu)
+		menu.add_button(tr("Start the floor again"), restart)
+	menu.add_button(tr("How to play"), func(): show_over(menu, open_intro().closed))
+	menu.add_button(tr("Settings"), func(): show_over(menu, open_settings().closed))
+	menu.add_button(tr("Main menu"), App.open_menu)
 	if not App.is_mobile():
-		menu.add_button("Quit game", get_tree().quit)
+		menu.add_button(tr("Quit game"), get_tree().quit)
 
 
-# Hides the menu until the window over it closes, then gives it back the focus.
+# Hides the menu until the window over it closes, then gives it back the focus. If the
+# language changed meanwhile, the menu comes back in the new one.
 func show_over(menu: Dialog, over_closed: Signal) -> void:
 	menu.hide()
+	var language := SaveData.language
 	await over_closed
 	if is_instance_valid(menu) and menu == dialog:
-		menu.open()
+		if language == SaveData.language:
+			menu.open()
+		else:
+			dialog = null
+			menu.queue_free()
+			open_pause_menu()
+
+
+# The texts put together in the old language are put together again.
+func _on_language_changed() -> void:
+	if arena:
+		update_hud()
+		arena.view.refresh()
 
 
 func open_settings() -> Dialog:

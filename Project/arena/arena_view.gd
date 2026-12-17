@@ -103,7 +103,7 @@ func _ready() -> void:
 func build_ability_bar() -> void:
 	for index in arena.player.abilities.size():
 		ability_buttons.append(add_button("", selection.select.bind(index)))
-		add_button("?", func(): cards.show_cards("Ability", [arena.player.abilities[index].card()]))
+		add_button("?", func(): cards.show_cards(tr("Ability"), [arena.player.abilities[index].card()]))
 
 
 func add_button(text: String, on_pressed: Callable) -> Button:
@@ -296,14 +296,14 @@ func refresh() -> void:
 	status_label.text = arena.end_text if arena.announced else arena.objective_text()
 	var abilities := arena.player.abilities
 	for index in ability_buttons.size():
-		var entry := "[%d] %s" % [index + 1, abilities[index].title]
+		var entry := "[%d] %s" % [index + 1, abilities[index].shown_title()]
 		if abilities[index].turns_until_ready > 0:
 			entry += " (%d)" % abilities[index].turns_until_ready
 		ability_buttons[index].text = "> " + entry if abilities[index] == selection.ability else entry
 		ability_buttons[index].disabled = abilities[index].turns_until_ready > 0
-	prompt_label.text = selection.ability.prompts[selection.picks.size()]
+	prompt_label.text = selection.ability.prompt(selection.picks.size())
 	if DisplayServer.is_touchscreen_available():
-		prompt_label.text += ("   " if prompt_label.text else "") + "Tap a cell, then tap it again to pick it."
+		prompt_label.text += ("   " if prompt_label.text else "") + tr("Tap a cell, then tap it again to pick it.")
 	queue_redraw()
 
 

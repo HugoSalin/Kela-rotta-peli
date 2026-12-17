@@ -103,7 +103,7 @@ func refresh() -> void:
 
 # "managers_office.tscn" reads "Managers office".
 func stage_title(stage: PackedScene) -> String:
-	return StageList.stage_title(stage)
+	return StageList.english_title(stage)
 
 
 func selected_stage() -> PackedScene:

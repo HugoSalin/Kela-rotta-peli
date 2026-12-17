@@ -77,15 +77,15 @@ theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="Center/Panel/Margin/Rows/Pages/Findajob/Words"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-text = "Find a job"
+text = "The climb"
 
 [node name="Text" type="Label" parent="Center/Panel/Margin/Rows/Pages/Findajob/Words"]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "You are a rat on benefits, carrying a job application form. Kela says: find a job.
+text = "You are Joona, a rat on benefits with a job application, climbing Kela's office to the top floor.
 
-Each floor of the office has an objective, shown at the top of the screen. Often it is to reach the goal, the blue outline. Win a floor and you go up to the next one."
+Each floor has an objective, shown at the top of the screen. Often it is to reach the goal, the blue outline. Win a floor and you go up to the next one."
 autowrap_mode = 3
 
 [node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Findajob"]

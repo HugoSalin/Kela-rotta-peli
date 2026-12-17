@@ -5,6 +5,9 @@ extends Control
 # isn't cleared yet. The Story page starts a new game or selects a floor: Select floor lists
 # every floor, locked until the one before it is cleared, with the fewest turns of each
 # cleared one.
+#
+# A text the menu puts together (like "Continue: floor 2, Open office") is translated when
+# it is made, so a change of language builds the menu again (see rebuild).
 
 const INTRO := preload("res://intro/intro.tscn")
 const BACKDROP := preload("res://art/title_backdrop.png")
@@ -33,13 +36,39 @@ var progress_label: Label
 func _ready() -> void:
 	SaveData.ensure_loaded()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	build()
+	show_main()
+	App.language_changed.connect(rebuild)
+
+
+func build() -> void:
 	add_backdrop()
 	add_title()
 	add_main_buttons()
 	add_mode_panel()
 	add_floors_panel()
 	add_footer()
-	show_main()
+
+
+# Builds the menu again in the new language, on the same page. The windows over it (like
+# the settings) stay open.
+func rebuild() -> void:
+	var page := "main"
+	if mode_screen.visible:
+		page = mode_title.get_meta("mode")
+	elif floors_screen.visible:
+		page = "floors"
+	for child in get_children():
+		if child is Control:
+			remove_child(child)
+			child.queue_free()
+	build()
+	if page == "floors":
+		show_floors()
+	elif page != "main":
+		show_mode(App.MODES[page])
+	else:
+		show_main()
 
 
 # ---- Building the screen ----
@@ -55,11 +84,11 @@ func add_backdrop() -> void:
 
 
 func add_title() -> void:
-	var title := outlined_label("Kela-rotta", 84, 18)
+	var title := outlined_label("Kela-rotta", 84, 18) # The name of the game: not translated.
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	title.offset_top = 26
 	add_child(title)
-	var tagline := outlined_label("Find a job before the rivals take your application.", 22, 8)
+	var tagline := outlined_label(tr("2060. Kela owns the world. Joona wants it back."), 22, 8)
 	tagline.add_theme_color_override("font_color", Color.WHITE)
 	tagline.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	tagline.offset_top = 138
@@ -105,13 +134,13 @@ func add_main_buttons() -> void:
 	var panel := centered_panel()
 	panel.add_child(margin(main_box))
 	main_screen = panel.get_parent()
-	continue_button = add_button(main_box, "Continue", continue_game)
+	continue_button = add_button(main_box, tr("Continue"), continue_game)
 	for mode in App.MODES.values():
-		add_button(main_box, mode.title, show_mode.bind(mode))
-	add_button(main_box, "How to play", open_intro)
-	add_button(main_box, "Settings", open_settings)
+		add_button(main_box, tr(mode.title), show_mode.bind(mode))
+	add_button(main_box, tr("How to play"), open_intro)
+	add_button(main_box, tr("Settings"), open_settings)
 	if not App.is_mobile():
-		add_button(main_box, "Quit", get_tree().quit)
+		add_button(main_box, tr("Quit"), get_tree().quit)
 
 
 func add_button(parent: Container, text: String, on_pressed: Callable) -> Button:
@@ -155,7 +184,7 @@ func add_floors_panel() -> void:
 	rows.add_theme_constant_override("separation", 14)
 	floors_panel.add_child(margin(rows))
 	var heading := Label.new()
-	heading.text = "Select floor"
+	heading.text = tr("Select floor")
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 26)
 	rows.add_child(heading)
@@ -173,7 +202,7 @@ func add_floors_panel() -> void:
 	floor_grid.add_theme_constant_override("h_separation", 10)
 	floor_grid.add_theme_constant_override("v_separation", 10)
 	scroll.add_child(floor_grid)
-	var back := add_button(rows, "Back", show_mode.bind(story_mode))
+	var back := add_button(rows, tr("Back"), show_mode.bind(story_mode))
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.custom_minimum_size.x = 200
 	back.shortcut = action_shortcut("ui_cancel")
@@ -189,7 +218,7 @@ func add_footer() -> void:
 	progress_label.offset_right = 400
 	progress_label.offset_bottom = -12
 	add_child(progress_label)
-	var keys := outlined_label("" if App.is_mobile() else "F11: full screen", 16, 6)
+	var keys := outlined_label("" if App.is_mobile() else tr("F11: full screen"), 16, 6)
 	keys.add_theme_color_override("font_color", Color.WHITE)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	keys.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -217,10 +246,10 @@ func show_main() -> void:
 	var next := SaveData.next_floor(stages)
 	continue_button.visible = SaveData.cleared_count(stages) > 0 and next != -1
 	if continue_button.visible:
-		continue_button.text = "Continue: floor %d, %s" % [next + 1, StageList.stage_title(stages[next])]
-	progress_label.text = "Story: %d of %d floors cleared" % [SaveData.cleared_count(stages), stages.size()]
+		continue_button.text = tr("Continue: floor %d, %s") % [next + 1, StageList.stage_title(stages[next])]
+	progress_label.text = tr("Story: %d of %d floors cleared") % [SaveData.cleared_count(stages), stages.size()]
 	if SaveData.cleared_count(stages) == stages.size() and not stages.is_empty():
-		progress_label.text += ". You got the job!"
+		progress_label.text = tr("Story: every floor cleared. Kela is dismantled!")
 	focus_first(main_box)
 
 
@@ -229,19 +258,20 @@ func show_mode(mode: GameMode) -> void:
 	main_screen.hide()
 	floors_screen.hide()
 	mode_screen.show()
-	mode_title.text = mode.title
-	mode_text.text = mode.description
+	mode_title.text = tr(mode.title)
+	mode_title.set_meta("mode", mode.id)
+	mode_text.text = tr(mode.description)
 	mode_record.text = record_text(mode)
 	mode_record.visible = mode_record.text != ""
 	for old in mode_buttons.get_children():
 		mode_buttons.remove_child(old)
 		old.queue_free()
 	if mode.floor_select:
-		add_button(mode_buttons, "New game", App.play.bind(mode, 0))
-		add_button(mode_buttons, "Select floor", show_floors)
+		add_button(mode_buttons, tr("New game"), App.play.bind(mode, 0))
+		add_button(mode_buttons, tr("Select floor"), show_floors)
 	else:
-		add_button(mode_buttons, "Start", App.play.bind(mode, 0))
-	var back := add_button(mode_buttons, "Back", show_main)
+		add_button(mode_buttons, tr("Start"), App.play.bind(mode, 0))
+	var back := add_button(mode_buttons, tr("Back"), show_main)
 	back.shortcut = action_shortcut("ui_cancel")
 	focus_first(mode_buttons)
 
@@ -249,13 +279,13 @@ func show_mode(mode: GameMode) -> void:
 func record_text(mode: GameMode) -> String:
 	var count := mode.stages().size()
 	if mode.timed:
-		return "Best run: %s" % SaveData.clock(SaveData.speedrun_best) if SaveData.speedrun_best > 0 else "No finished run yet."
+		return tr("Best run: %s") % SaveData.clock(SaveData.speedrun_best) if SaveData.speedrun_best > 0 else tr("No finished run yet.")
 	if mode.loss_ends_run:
-		var text := "Record: %d of %d floors in one run." % [SaveData.hardcore_best, count]
+		var text := tr("Record: %d of %d floors in one run.") % [SaveData.hardcore_best, count]
 		if SaveData.hardcore_wins > 0:
-			text += " Cleared %d %s." % [SaveData.hardcore_wins, "time" if SaveData.hardcore_wins == 1 else "times"]
+			text += " " + tr_n("Cleared %d time.", "Cleared %d times.", SaveData.hardcore_wins) % SaveData.hardcore_wins
 		return text
-	return "%d of %d floors cleared." % [SaveData.cleared_count(stages), count]
+	return tr("%d of %d floors cleared.") % [SaveData.cleared_count(stages), count]
 
 
 func show_floors() -> void:
@@ -264,7 +294,7 @@ func show_floors() -> void:
 	floors_screen.show()
 	fill_floor_grid()
 	var next := SaveData.next_floor(stages)
-	floor_grid.get_child(maxi(next, 0)).grab_focus.call_deferred()
+	focus_later.call_deferred(floor_grid.get_child(maxi(next, 0)))
 
 
 # One button per floor: its number and name, and the fewest turns it was cleared in.
@@ -276,11 +306,11 @@ func fill_floor_grid() -> void:
 		var stage := stages[index]
 		var button := Button.new()
 		button.custom_minimum_size = FLOOR_BUTTON
-		var state := "Locked"
+		var state := tr("Locked")
 		if SaveData.is_cleared(stage):
-			state = "Cleared in %d turns" % SaveData.best(stage)
+			state = tr_n("Cleared in %d turn", "Cleared in %d turns", SaveData.best(stage)) % SaveData.best(stage)
 		elif SaveData.is_unlocked(stages, index):
-			state = "Not cleared yet"
+			state = tr("Not cleared yet")
 		button.text = "%d. %s\n%s" % [index + 1, StageList.stage_title(stage), state]
 		button.disabled = not SaveData.is_unlocked(stages, index)
 		button.pressed.connect(App.play.bind(story_mode, index))
@@ -290,8 +320,15 @@ func fill_floor_grid() -> void:
 func focus_first(box: Container) -> void:
 	for button in box.get_children():
 		if button is Button and button.visible:
-			button.grab_focus.call_deferred()
+			focus_later.call_deferred(button)
 			return
+
+
+# Focuses the button, called deferred: unless the menu was put together again (in another
+# language) by then and the button taken out.
+func focus_later(button: Control) -> void:
+	if is_instance_valid(button) and button.is_inside_tree():
+		button.grab_focus()
 
 
 func continue_game() -> void:

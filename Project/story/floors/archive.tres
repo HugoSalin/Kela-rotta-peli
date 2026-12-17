@@ -4,9 +4,11 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 6: the archive."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "The archive. Every decision Kela has ever made is filed here, in triplicate.
+Joona: If Kela has a weak spot, it's written down somewhere in here."
+coworker = "Ritva: The archive! Every file since the takeover. They say the Owner's own file is in that cabinet.
+Ritva: The cabinet is locked. The key card is somewhere on this floor. Pick it up first, then the cabinet opens.
+Ritva: And don't tell anyone I helped you. I have nine years left until my pension. Paid in benefits, of course."
+after = "In the cabinet, Joona finds a thin, dusty folder. Kela Ltd. Privatized in 2041. Sole owner, classified.
+A note is clipped inside. Kelarotta virus, patient zero. Name, classified. Position, Owner.
+Joona: The Owner was the first rat. The virus didn't just spread through Kela. It started at the top."

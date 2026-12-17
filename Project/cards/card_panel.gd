@@ -39,12 +39,12 @@ func introduce() -> void:
 			card.piece = entity
 			cards.append(card)
 	if not cards.is_empty():
-		show_cards("New on this floor", cards, "Start")
+		show_cards(tr("New on this floor"), cards, tr("Start"))
 
 
-func show_cards(title: String, cards: Array[Card], button_text := "Close") -> void:
+func show_cards(title: String, cards: Array[Card], button_text := "") -> void:
 	title_label.text = title
-	close_button.text = button_text
+	close_button.text = button_text if button_text != "" else tr("Close")
 	for old in grid.get_children():
 		grid.remove_child(old)
 		old.queue_free()
