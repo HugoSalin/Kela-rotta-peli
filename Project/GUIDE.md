@@ -30,24 +30,31 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
   mouse button, and zooms with the wheel; **C** puts it back on the middle of the room.
 - **Throw desk** takes two picks, the desk and where it lands; picking the desk again
   instead calls the throw off and goes back to Move.
-- Keys in the game: **R** starts the floor again (not in Hardcore), **Escape** pauses,
+- Keys in the game: **R** restarts the floor (not in Hardcore), **Escape** pauses,
   **F11** switches full screen.
-- **Touch screens**: tap a cell to aim at it, tap it again to pick it. Drag with one finger
+- **Touch screens**: tap a cell to aim at it, then tap it again to confirm. Drag with one finger
   to pan, pinch to zoom. The phone's back button works as Escape.
 
 ## Menus, sounds and saved progress
 
 - **Main menu** (`menu/main_menu.tscn`): Continue (the story, from the first floor not
-  cleared yet), a page for each game mode, How to play, Settings, Quit. On the Story page,
+  cleared yet), a page for each game mode, High scores, How to play, Settings, Quit. On the Story page,
   **Select floor** opens a floor once the one before it is cleared, and each cleared floor
   shows its fewest turns.
 - **In a floor**: the Restart and Menu buttons at the top right.
 - **Settings**: the language (English or Finnish, see Languages), full screen, and the
   music and sound volumes.
-- **Saved progress**: cleared floors, best turn counts, the mode records and the settings are kept in
+- **High scores**: the ten best speedruns (fastest first) and hardcore runs (most floors,
+  then fewest turns), each with the player's name, its turns and its date, plus the
+  story's fewest turns on each floor and their total. A run that makes a table says its
+  place when it ends and asks for a name (up to 16 characters); the name typed is saved
+  at once and offered for the next run. A hardcore run that cleared no floor has no score.
+- **Saved progress**: cleared floors, best turn counts, the mode records, the high scores,
+  the last name typed and the settings are kept in
   `save.cfg` in the game's user folder (on Windows,
   `%APPDATA%\Godot\app_userdata\Kela-rotta`; on Linux,
-  `~/.local/share/godot/app_userdata/Kela-rotta`). Settings > Reset progress clears the floors.
+  `~/.local/share/godot/app_userdata/Kela-rotta`). Settings > Reset progress clears the
+  floors, the records and the high scores, and keeps the settings and the name.
   Floors are remembered by file name, so reordering the stage list keeps them; renaming
   a stage file forgets that floor's progress.
 - **Sounds**: the files in `audio/`. Replace a `.wav` with your own under the same name.
@@ -61,8 +68,8 @@ title and text on the main menu, its floors, and its rules (each has a tooltip).
 | Mode | Rules |
 |---|---|
 | **Story** (`story.tres`) | Every floor, with the story told before and after each one and Ritva to talk to. Being caught offers **Undo last turn**: the turn that lost is taken back. |
-| **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: start the floor again; the clock keeps running. The fastest run is saved. |
-| **Hardcore** (`hardcore.tres`) | Every floor in one go. No restart and no undo: being caught ends the run, and the next one starts on floor 1. The most floors cleared in a run is saved. |
+| **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: restart the floor; the clock keeps running. The fastest run is saved, and the ten fastest make the high scores. |
+| **Hardcore** (`hardcore.tres`) | Every floor in one go. No restart and no undo: being caught ends the run, and the next one starts on floor 1. The most floors cleared in a run is saved, and the ten best runs make the high scores. |
 
 **Floors** lists stage file names (`lobby` for `stages/lobby.tscn`) in the order they are
 played. Left empty, the mode plays every floor of the stage list.
@@ -128,6 +135,8 @@ it when the game starts (Project Settings > Localization lists it).
 - **A new or changed text** (a card, a menu button, a line of the story, a floor's name)
   needs its entry in `fi.po`, with the English exactly as it is in the game. Until then
   the English is shown. The tests list every text without Finnish.
+- **Card texts** (pieces and abilities) put each rule on a line of its own (`\n` in the
+  code); the Finnish keeps the same lines.
 - **Goals** (a stage's **Goal Name**, like `elevator`) have entries with
   `msgctxt "goal"`: the Finnish is the form for "go to", as in "Mene **hissille**."
 - **Numbers**: a text with `%d`, `%s` and the like keeps them in its Finnish, in the

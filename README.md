@@ -24,16 +24,20 @@ Progress is saved on the device.
 Three modes:
 
 - **Story**: every floor up to the Owner, with the story told on the way and Ritva, Joona's
-  ally inside Kela, to talk to. Caught? Take the losing turn back, or start the floor again.
+  ally inside Kela, to talk to. Caught? Undo the losing turn, or restart the floor.
 - **Speedrun**: 5 floors against the clock.
 - **Hardcore**: every floor in one go. Caught once, and you start over from floor 1.
 
+Speedrun and Hardcore keep a table of the ten best runs, under the name you type when a run
+makes it, and the story keeps your fewest turns on each floor: see **High scores** on the
+main menu.
+
 Click a cell, or move the cursor with **W A S D** and press **Enter** or **Space**. Keys
-**1–4** choose the rat's abilities. **R** starts the floor again, **Escape** pauses,
+**1–4** choose the rat's abilities. **R** restarts the floor, **Escape** pauses,
 **F11** switches full screen. The arrow keys pan the camera, the mouse wheel zooms.
 **Settings > Language** switches between English and Finnish (suomi).
 
-On a touch screen, tap a cell to aim and tap it again to pick it. Drag to pan, pinch to
+On a touch screen, tap a cell to aim, then tap it again to confirm. Drag to pan, pinch to
 zoom.
 
 ## Build

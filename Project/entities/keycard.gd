@@ -11,4 +11,4 @@ func _init(start_cell: Vector2i) -> void:
 
 
 func card() -> Card:
-	return Card.new(tr("Key card"), tr("Step on it to pick it up. The goal is locked until you do."), color())
+	return Card.new(tr("Key card"), tr("Step on it to pick it up.\nThe goal stays locked until you have it."), color())

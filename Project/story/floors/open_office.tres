@@ -6,9 +6,9 @@
 script = ExtResource("1_story")
 before = "The open office. Row after row of desks, where benefit decisions are made around the clock.
 Rival: Hand over that application! There's only one job!
-Joona: Then you'll have to catch me first."
-coworker = "Ritva: Every desk on this floor approves benefits. Every approval keeps somebody a rat a little longer.
+Joona: You'll have to catch me first."
+coworker = "Ritva: Every desk on this floor approves benefits, and every approval keeps someone a rat a little longer.
 Joona: Even the staff look like rats.
-Ritva: Kela pays its staff in benefits too. Forty years of them. Look at my tail!
-Ritva: Nobody can climb over a desk, not you and not the rivals. Use them as walls. The stairs are on the far side."
+Ritva: Kela pays its staff in benefits too. Forty years of them. Just look at my tail!
+Ritva: No one can climb over a desk, not you and not the rivals. Use them as walls. The stairs are on the far side."
 after = "Joona: The other applicants aren't bad people. They're just as desperate as I am."

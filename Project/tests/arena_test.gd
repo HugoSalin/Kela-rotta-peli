@@ -149,6 +149,7 @@ func run() -> void:
 	test_finnish()
 	test_stages_can_be_won()
 	test_save_data()
+	test_high_scores()
 	await test_game()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
@@ -486,7 +487,7 @@ func test_turns() -> void:
 	setup(Vector2i(4, 3), [Vector2i(6, 3)])
 	press("DSE")
 	check("ending a turn next to a rival loses", [arena.player.cell, arena.finished, results], [Vector2i(5, 3), true, [false]])
-	check("loss text", arena.view.status_label.text, "A rival took your form.")
+	check("loss text", arena.view.status_label.text, "A rival snatched your application.")
 	press("AWE")
 	check("no input after the end", [arena.player.cell, arena.selection.point, results], [Vector2i(5, 3), arena.selection.cell_to_point(Vector2i(5, 3)), [false]])
 
@@ -524,9 +525,9 @@ func test_queue_number() -> void:
 	setup(Vector2i(4, 3), [])
 	arena.turns_left = 2
 	arena.view.finish()
-	check("objective text for the queue", arena.view.status_label.text, "Your number is called in 2 turns.")
+	check("objective text for the queue", arena.view.status_label.text, "Hold out for 2 more turns until your number is called.")
 	press("WWE")
-	check("one turn waited", [arena.turns_left, arena.finished, arena.view.status_label.text], [1, false, "Your number is called in 1 turn."])
+	check("one turn waited", [arena.turns_left, arena.finished, arena.view.status_label.text], [1, false, "Hold out for 1 more turn until your number is called."])
 	press("SSE")
 	check("the queue number wins", [arena.finished, results, arena.view.status_label.text], [true, [true], "Your number was called."])
 
@@ -681,7 +682,7 @@ func test_throw_paper() -> void:
 	arena.player.abilities[1].cooldown = 3
 	press("2")
 	check("key 2 chooses the throw: range 2 to 3, only rivals in range", [arena.selection.ability.title, arena.selection.min_reach(), arena.selection.reach(), arena.selection.action_cells()], ["Throw paperwork", 2, 3, [Vector2i(4, 2)]])
-	check("the ability line marks it", ability_line(), "[1] Move / Shove   > [2] Throw paperwork   [3] Throw desk   [4] Dash\nPick a rival.")
+	check("the ability line marks it", ability_line(), "[1] Move / Shove   > [2] Throw paperwork   [3] Throw desk   [4] Dash\nSelect a rival.")
 	press("1")
 	check("key 1 goes back", [arena.selection.ability.title, arena.selection.reach()], ["Move / Shove", 1])
 	press("2WWWWWWE")
@@ -991,10 +992,10 @@ func test_keycard() -> void:
 	arena.add(Goal.new(Vector2i(4, 2)))
 	arena.goal_name = "server"
 	arena.add(Keycard.new(Vector2i(4, 4)))
-	check("a key card locks the goal", arena.objective_text(), "Get the key card, then reach the server.")
+	check("a key card locks the goal", arena.objective_text(), "Collect the key card, then reach the server.")
 	for kind in ["application", "cv", "tax_card"]:
 		arena.add(Kinds.create(kind, Vector2i(arena.entities.size(), 0)))
-	check("documents lock it too, each by its name", arena.objective_text(), "Get the key card, the application, the CV and the tax card, then reach the server.")
+	check("documents lock it too, each by its name", arena.objective_text(), "Collect the key card, the application, the CV and the tax card, then reach the server.")
 	replace(Document, [])
 	press("WWE")
 	check("reaching a locked goal does not win", [arena.player.cell, arena.finished], [Vector2i(4, 2), false])
@@ -1173,7 +1174,7 @@ func test_boss() -> void:
 	boss.health = 1
 	arena.take_turn(arena.player.abilities[0], shove)
 	arena.view.finish()
-	check("at 0 every rival gives up and the floor is won", [arena.enemies().size(), arena.finished, arena.won, arena.end_text, results], [0, true, true, "The Owner gave up. So did every rival in the building.", [true]])
+	check("at 0 every rival gives up and the floor is won", [arena.enemies().size(), arena.finished, arena.won, arena.end_text, results], [0, true, true, "The Owner gave up, and so did every rival in the building.", [true]])
 
 
 func test_dialogue() -> void:
@@ -1336,7 +1337,7 @@ func test_finnish() -> void:
 	arena.view.refresh()
 	check("the objective with its goal and key in Finnish", arena.view.status_label.text, "Hae avainkortti ja mene sitten palvelimelle.")
 	check("the abilities and prompt", ability_line().split("\n")[0].begins_with("> [1] Liiku / Tönäise   [2] Heitä paperit"), true)
-	check("a card", [arena.player.card().title, arena.player.abilities[3].card().text.ends_with("Jäähtyy 3 vuoroa.")], ["Joona", true])
+	check("a card", [arena.player.card().title, arena.player.abilities[3].card().text.ends_with("Jäähtymisaika: 3 vuoroa.")], ["Joona", true])
 	check("the floor names", [StageList.stage_title(stages[0]), StageList.stage_title(stages[-1])], ["Aula", "Ylin kerros"])
 	var box := DialogueBox.new("Rival: Hand over that application! There's only one job!")
 	root.add_child(box)
@@ -1344,7 +1345,7 @@ func test_finnish() -> void:
 	box.free()
 	var menu = load("res://menu/main_menu.tscn").instantiate()
 	root.add_child(menu)
-	check("the menu", menu.main_box.get_children().map(func(button): return button.text).slice(1, 4), ["Tarina", "Speedrun", "Hardcore"])
+	check("the menu", menu.main_box.get_children().slice(1, 4).map(func(button): return button.text), ["Tarina", "Speedrun", "Hardcore"])
 	menu.show_mode(app.MODES.story)
 	app.set_language("en")
 	check("a change of language builds the menu again, on the same page", [menu.mode_title.text, menu.mode_screen.visible, menu.main_box.get_children()[1].text], ["Story", true, "Story"])
@@ -1526,6 +1527,61 @@ func test_save_data() -> void:
 	check("volume 0 is silent, 1 is full", [app.volume_db(0.0), app.volume_db(1.0)], [-80.0, 0.0])
 
 
+func times(table: String) -> Array:
+	return SaveData.scores(table).map(func(score): return score.seconds)
+
+
+func floors_and_turns(table: String) -> Array:
+	return SaveData.scores(table).map(func(score): return [score.floors, score.turns])
+
+
+# The high score tables: best first, ten at most, a tie below the score it ties with; the
+# name is cleaned up, remembered for the next score, and saved with the tables.
+func test_high_scores() -> void:
+	SaveData.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.read_again()
+	var speedrun := SaveData.SPEEDRUN
+	var hardcore := SaveData.HARDCORE
+	check("no high scores at first", [SaveData.scores(speedrun), SaveData.scores(hardcore), SaveData.player_name], [[], [], "Joona"])
+	var places := [90.0, 60.0, 120.0, 60.0].map(func(seconds): return SaveData.add_speedrun_score(seconds, 5, 40))
+	check("speedruns rank by time; a tie goes below the earlier one", [places, times(speedrun)], [[0, 0, 2, 1], [60.0, 60.0, 90.0, 120.0]])
+	check("a score: who, what and when", SaveData.scores(speedrun)[0], {"name": "Joona", "floors": 5, "turns": 40, "seconds": 60.0, "date": Time.get_date_string_from_system()})
+	for index in 6:
+		SaveData.add_speedrun_score(100.0, 5, 40)
+	check("ten scores at most: a slower run doesn't make it", [SaveData.scores(speedrun).size(), SaveData.add_speedrun_score(200.0, 5, 40), SaveData.scores(speedrun).size()], [10, -1, 10])
+	check("a faster one does, and the slowest drops out", [SaveData.add_speedrun_score(30.0, 5, 40), SaveData.scores(speedrun).size(), times(speedrun)[0], times(speedrun)[-1]], [0, 10, 30.0, 100.0])
+
+	check("a hardcore run that cleared nothing has no score", [SaveData.add_hardcore_score(0, 5), SaveData.scores(hardcore)], [-1, []])
+	places = [[3, 50], [3, 40], [5, 100], [3, 40]].map(func(run): return SaveData.add_hardcore_score(run[0], run[1]))
+	check("hardcore runs rank by floors, then by fewer turns", [places, floors_and_turns(hardcore)], [[0, 0, 0, 2], [[5, 100], [3, 40], [3, 40], [3, 50]]])
+
+	SaveData.rename_score(hardcore, 1, "  Ritva\nfrom Mail ")
+	check("a name, cleaned up and remembered", [SaveData.scores(hardcore)[1].name, SaveData.player_name], ["Ritva from Mail", "Ritva from Mail"])
+	check("names: no longer than 16 characters, and never empty", [SaveData.clean_name("A very long name indeed"), SaveData.clean_name("   ")], ["A very long name", "Joona"])
+	SaveData.rename_score(hardcore, 10, "Nobody")
+	check("a place not in the table changes nothing", SaveData.player_name, "Ritva from Mail")
+	SaveData.add_hardcore_score(1, 9)
+	check("the next score is under the last name", SaveData.scores(hardcore)[-1].name, "Ritva from Mail")
+	var saved := [SaveData.scores(speedrun).duplicate(true), SaveData.scores(hardcore).duplicate(true)]
+	SaveData.read_again()
+	check("the file keeps the tables and the name", [SaveData.scores(speedrun), SaveData.scores(hardcore), SaveData.player_name], saved + ["Ritva from Mail"])
+	SaveData.reset_progress()
+	SaveData.read_again()
+	check("reset forgets the scores, keeps the name", [SaveData.scores(speedrun), SaveData.scores(hardcore), SaveData.player_name], [[], [], "Ritva from Mail"])
+
+	# A save from before the high scores: its records become the first scores.
+	var old := ConfigFile.new()
+	old.set_value("records", "speedrun_best", 75.5)
+	old.set_value("records", "hardcore_best", 4)
+	old.save(SaveData.path)
+	SaveData.read_again()
+	check("old records carry over", [SaveData.scores(speedrun), SaveData.scores(hardcore)], [[SaveData.score_of("Joona", 0, -1, 75.5, "")], [SaveData.score_of("Joona", 4, -1, 0.0, "")]])
+	check("a run with known turns ranks above an old record with as many floors", SaveData.add_hardcore_score(4, 30), 0)
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.read_again()
+
+
 func game_text(game) -> Array:
 	var dialog_text := ""
 	if game.dialog:
@@ -1604,7 +1660,7 @@ func test_story_mode() -> void:
 
 	wait_turn(game)
 	await end_combat(game, false)
-	check("caught: the losing turn can be taken back", [game_text(game), dialog_buttons(game)], [[0, floor_name(0), "Caught!"], ["Undo last turn", "Start again (R)", "Main menu"]])
+	check("caught: the losing turn can be taken back", [game_text(game), dialog_buttons(game)], [[0, floor_name(0), "Caught!"], ["Undo last turn", "Restart (R)", "Main menu"]])
 	game.take_back()
 	check("taken back: the turn before it, and the floor goes on", [game.dialog, game.turn_label.text, game.arena.finished], [null, "Turn 1", false])
 	await end_combat(game, false)
@@ -1622,7 +1678,7 @@ func test_story_mode() -> void:
 	game.arena.turns_taken = 4
 	await end_combat(game, true)
 	game.dialogue.close()
-	check("a better clear", [game.dialog.text_label.text, SaveData.best(stages[0])], ["Test ending. Cleared in 4 turns. A new best!", 4])
+	check("a better clear", [game.dialog.text_label.text, SaveData.best(stages[0])], ["Test ending. Cleared in 4 turns. New personal best!", 4])
 	game.next_floor()
 	await process_frame
 	check("next floor, with its story", [game_text(game), game.arena.objective_text(), game.arena.enemies().size(), game.turn_label.text, telling(game) != ""], [[1, floor_name(1), ""], "Reach the stairs.", 2, "Turn 1", true])
@@ -1655,7 +1711,7 @@ func test_speedrun_mode() -> void:
 	await end_combat(game, true)
 	check("a cleared floor goes straight on", [game.stage, game.dialog, game.floor_label.text], [1, null, "Floor 2 of 5: Break room"])
 	await end_combat(game, false)
-	check("caught: start again, no taking back", [game_text(game)[2], dialog_buttons(game)], ["Caught!", ["Start again (R)", "Main menu"]])
+	check("caught: start again, no taking back", [game_text(game)[2], dialog_buttons(game)], ["Caught!", ["Restart (R)", "Main menu"]])
 	var time_before: float = game.run_time
 	game.restart()
 	check("starting again keeps the clock", [game.stage, game.run_time >= time_before, game.clock_running], [1, true, true])
@@ -1666,7 +1722,13 @@ func test_speedrun_mode() -> void:
 	game.stage = 4
 	game.start_stage()
 	await end_combat(game, true)
-	check("the last floor ends the run with its time", [game_text(game)[2], game.clock_running, SaveData.speedrun_best == game.run_time, game.dialog.text_label.text.begins_with("5 floors in 1:0")], ["Speedrun finished!", false, true, true])
+	check("the last floor ends the run with its time", [game_text(game)[2], game.clock_running, SaveData.speedrun_best == game.run_time, game.dialog.text_label.text.begins_with("5 floors in 1:0")], ["Speedrun complete!", false, true, true])
+	var field: LineEdit = game.dialog.find_child("NameField", true, false)
+	var score: Dictionary = SaveData.scores(SaveData.SPEEDRUN)[0]
+	check("the run makes the high scores: its place, and a field for the name", [game.dialog.text_label.text.ends_with("\n\nNew high score: #1!"), field.text if field else null, score.seconds == game.run_time, score.turns, score.floors], [true, "Joona", true, game.run_turns, 5])
+	field.text = "Speedy"
+	field.text_changed.emit(field.text)
+	check("the name is saved as it is typed", [SaveData.scores(SaveData.SPEEDRUN)[0].name, SaveData.player_name], ["Speedy", "Speedy"])
 	game.start_over()
 	check("run again: from floor 1 with the clock at 0", [game.stage, game.dialog, game.run_time < 1.0], [0, null, true])
 	game.free()
@@ -1682,10 +1744,13 @@ func test_hardcore_mode() -> void:
 	check("cleared: on to the next floor, no playing it again", [game_text(game)[2], dialog_buttons(game)], ["Floor cleared!", ["Next floor", "Main menu"]])
 	game.next_floor()
 	await end_combat(game, false)
-	check("caught: the run is over", [game_text(game)[2], dialog_buttons(game), game.dialog.text_label.text], ["Caught!", ["Start over from floor 1", "Main menu"], "Test ending. The run is over: 1 of %d floors cleared. A new record!" % stages.size()])
-	check("the record is saved", SaveData.hardcore_best, 1)
+	check("caught: the run is over", [game_text(game)[2], dialog_buttons(game), game.dialog.text_label.text], ["Caught!", ["Start over from floor 1", "Main menu"], "Test ending. The run is over. You cleared 1 of %d floors. New record!\n\nNew high score: #1!" % stages.size()])
+	var field: LineEdit = game.dialog.find_child("NameField", true, false)
+	check("the record is saved, and the run makes the high scores under the last name", [SaveData.hardcore_best, floors_and_turns(SaveData.HARDCORE), field.text if field else null], [1, [[1, 1]], "Speedy"])
 	game.start_over()
-	check("start over from floor 1", [game.stage, game.dialog], [0, null])
+	check("start over from floor 1", [game.stage, game.dialog, game.run_turns], [0, null, 0])
+	await end_combat(game, false)
+	check("caught on floor 1: no high score", [game.dialog.text_label.text.contains("high score"), game.dialog.find_child("NameField", true, false) == null, SaveData.scores(SaveData.HARDCORE).size()], [false, true, 1])
 	game.free()
 
 
@@ -1693,7 +1758,7 @@ func test_main_menu() -> void:
 	var menu = load("res://menu/main_menu.tscn").instantiate()
 	root.add_child(menu)
 	check("the menu continues the story from the first floor not cleared", [menu.continue_button.visible, menu.continue_button.text], [true, "Continue: floor 2, %s" % StageList.stage_title(stages[1])])
-	check("a button for each mode", menu.main_box.get_children().map(func(button): return button.text).slice(1, 4), ["Story", "Speedrun", "Hardcore"])
+	check("a button for each mode", menu.main_box.get_children().slice(1, 4).map(func(button): return button.text), ["Story", "Speedrun", "Hardcore"])
 	var app := root.get_node("App")
 	menu.show_mode(app.MODES.speedrun)
 	check("a mode's page: its record and how to start it", [menu.mode_title.text, menu.mode_record.text, menu.mode_buttons.get_children().map(func(button): return button.text)], ["Speedrun", "Best run: %s" % SaveData.clock(SaveData.speedrun_best), ["Start", "Back"]])
@@ -1705,4 +1770,33 @@ func test_main_menu() -> void:
 	var floor_buttons: Array = menu.floor_grid.get_children()
 	check("cleared and open floors can be picked, the rest are locked", floor_buttons.map(func(button): return button.disabled), range(stages.size()).map(func(index): return index > 1 and index != stages.size() - 1))
 	check("a floor button", floor_buttons[0].text, "1. %s\nCleared in 4 turns" % StageList.stage_title(stages[0]))
+	test_high_scores_page(menu)
 	menu.free()
+
+
+func cell_texts(row: Node) -> Array:
+	return row.get_children().map(func(cell): return cell.text)
+
+
+func test_high_scores_page(menu) -> void:
+	var buttons: Array = menu.main_box.get_children().slice(4).map(func(row): return cell_texts(row))
+	check("high scores, how to play, settings and quit in pairs", buttons, [["High scores", "How to play"], ["Settings", "Quit"]])
+	menu.show_scores()
+	var tabs: Array = menu.score_tab_buttons.values()
+	var score: Dictionary = SaveData.scores(SaveData.SPEEDRUN)[0]
+	check("the speedrun table first: place, name, time, turns and date", [menu.scores_screen.visible, menu.main_screen.visible, tabs.map(func(tab): return tab.button_pressed), cell_texts(menu.score_header.get_child(0)), menu.score_rows.get_children().map(func(row): return cell_texts(row))], [true, false, [true, false, false], ["#", "Name", "Time", "Turns", "Date"], [["1", "Speedy", SaveData.clock(score.seconds), str(score.turns), score.date]]])
+	menu.show_scores(SaveData.HARDCORE)
+	check("hardcore: floors in place of the time", [tabs.map(func(tab): return tab.button_pressed), cell_texts(menu.score_header.get_child(0))[2], cell_texts(menu.score_rows.get_child(0)).slice(0, 4)], [[false, true, false], "Floors", ["1", "Speedy", "1", "1"]])
+	menu.show_scores("story")
+	var rows: Array = menu.score_rows.get_children().map(func(row): return cell_texts(row))
+	check("story: the fewest turns on each floor", [cell_texts(menu.score_header.get_child(0)), rows.size(), rows[0], rows[2]], [["#", "Floor", "Turns"], stages.size(), ["1", StageList.stage_title(stages[0]), "4"], ["3", StageList.stage_title(stages[2]), "-"]])
+	for stage in stages:
+		if not SaveData.is_cleared(stage):
+			SaveData.record_clear(stage, 10)
+	menu.show_scores("story")
+	check("every floor cleared: their total", cell_texts(menu.score_rows.get_children()[-1]), ["", "Total", str(stages.reduce(func(total, stage): return total + SaveData.best(stage), 0))])
+	SaveData.reset_progress()
+	menu.show_scores(SaveData.SPEEDRUN)
+	check("an empty table says so", [menu.score_rows.get_child_count(), menu.score_rows.get_child(0).text], [1, "No scores yet."])
+	menu.show_main()
+	check("back to the main page", [menu.scores_screen.visible, menu.main_screen.visible], [false, true])

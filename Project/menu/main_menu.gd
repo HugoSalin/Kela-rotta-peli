@@ -4,7 +4,8 @@ extends Control
 # and shows each mode's records. Continue goes on with the story from the first floor that
 # isn't cleared yet. The Story page starts a new game or selects a floor: Select floor lists
 # every floor, locked until the one before it is cleared, with the fewest turns of each
-# cleared one.
+# cleared one. High scores shows the best speedruns and hardcore runs, and the story's
+# fewest turns on each floor.
 #
 # A text the menu puts together (like "Continue: floor 2, Open office") is translated when
 # it is made, so a change of language builds the menu again (see rebuild).
@@ -15,6 +16,12 @@ const TEXT_COLOR := Color(1.0, 0.93, 0.62)
 const OUTLINE_COLOR := Color(0.07, 0.07, 0.1)
 const FLOOR_COLUMNS := 5
 const FLOOR_BUTTON := Vector2(196, 66)
+const SCORE_ROW_HEIGHT := 22
+const SCORE_FONT_SIZE := 15
+# The high score tables: each one's columns, and the width of each column.
+const SCORE_TABS: Array[String] = [SaveData.SPEEDRUN, SaveData.HARDCORE, "story"]
+const SCORE_WIDTHS: Array[int] = [44, 220, 110, 90, 130]
+const STORY_WIDTHS: Array[int] = [44, 330, 220]
 
 var story_mode: GameMode = App.MODES.story
 var stages := story_mode.stages()
@@ -31,6 +38,10 @@ var continue_button: Button
 var floors_panel: PanelContainer
 var floor_grid: GridContainer
 var progress_label: Label
+var scores_screen: Control
+var score_tab_buttons: Dictionary[String, Button] = {}
+var score_header: HBoxContainer
+var score_rows: VBoxContainer
 
 
 func _ready() -> void:
@@ -47,6 +58,7 @@ func build() -> void:
 	add_main_buttons()
 	add_mode_panel()
 	add_floors_panel()
+	add_scores_panel()
 	add_footer()
 
 
@@ -58,6 +70,9 @@ func rebuild() -> void:
 		page = mode_title.get_meta("mode")
 	elif floors_screen.visible:
 		page = "floors"
+	elif scores_screen.visible:
+		page = "scores"
+	var tab: String = scores_screen.get_meta("tab", SaveData.SPEEDRUN)
 	for child in get_children():
 		if child is Control:
 			remove_child(child)
@@ -65,6 +80,8 @@ func rebuild() -> void:
 	build()
 	if page == "floors":
 		show_floors()
+	elif page == "scores":
+		show_scores(tab)
 	elif page != "main":
 		show_mode(App.MODES[page])
 	else:
@@ -130,17 +147,28 @@ func margin(around: Control, size := 20) -> Control:
 func add_main_buttons() -> void:
 	main_box = VBoxContainer.new()
 	main_box.add_theme_constant_override("separation", 10)
-	main_box.custom_minimum_size.x = 300
+	main_box.custom_minimum_size.x = 340
 	var panel := centered_panel()
 	panel.add_child(margin(main_box))
 	main_screen = panel.get_parent()
 	continue_button = add_button(main_box, tr("Continue"), continue_game)
 	for mode in App.MODES.values():
 		add_button(main_box, tr(mode.title), show_mode.bind(mode))
-	add_button(main_box, tr("How to play"), open_intro)
-	add_button(main_box, tr("Settings"), open_settings)
+	# The rest two to a row.
+	var pair := button_pair()
+	add_button(pair, tr("High scores"), show_scores)
+	add_button(pair, tr("How to play"), open_intro)
+	pair = button_pair()
+	add_button(pair, tr("Settings"), open_settings)
 	if not App.is_mobile():
-		add_button(main_box, tr("Quit"), get_tree().quit)
+		add_button(pair, tr("Quit"), get_tree().quit)
+
+
+func button_pair() -> HBoxContainer:
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 10)
+	main_box.add_child(pair)
+	return pair
 
 
 func add_button(parent: Container, text: String, on_pressed: Callable) -> Button:
@@ -149,6 +177,8 @@ func add_button(parent: Container, text: String, on_pressed: Callable) -> Button
 	button.custom_minimum_size.y = 42
 	button.add_theme_font_size_override("font_size", 18)
 	button.pressed.connect(on_pressed)
+	if parent is HBoxContainer:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(button)
 	return button
 
@@ -208,6 +238,54 @@ func add_floors_panel() -> void:
 	back.shortcut = action_shortcut("ui_cancel")
 
 
+# The high scores: a tab for each table, the table, and Back. The table keeps its height
+# whichever tab is shown, and scrolls if it is longer.
+func add_scores_panel() -> void:
+	var panel := centered_panel()
+	scores_screen = panel.get_parent()
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 6)
+	panel.add_child(margin(rows, 14))
+	var heading := Label.new()
+	heading.text = tr("High scores")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 24)
+	rows.add_child(heading)
+	var tabs := HBoxContainer.new()
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs.add_theme_constant_override("separation", 10)
+	rows.add_child(tabs)
+	for tab in SCORE_TABS:
+		var title: String = App.MODES[tab].title
+		var button := add_button(tabs, tr(title), show_scores.bind(tab))
+		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(150, 36)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		score_tab_buttons[tab] = button
+	score_header = HBoxContainer.new()
+	rows.add_child(score_header)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# A row fewer on a touch screen, where the buttons are taller.
+	var shown_rows := SaveData.HIGH_SCORES - (1 if App.has_touch() else 0)
+	scroll.custom_minimum_size = Vector2(score_width() + 14, shown_rows * SCORE_ROW_HEIGHT)
+	rows.add_child(scroll)
+	score_rows = VBoxContainer.new()
+	score_rows.add_theme_constant_override("separation", 0)
+	scroll.add_child(score_rows)
+	var back := add_button(rows, tr("Back"), show_main)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.custom_minimum_size.x = 200
+	back.shortcut = action_shortcut("ui_cancel")
+
+
+static func score_width() -> int:
+	var width := 0
+	for column in SCORE_WIDTHS:
+		width += column
+	return width
+
+
 func add_footer() -> void:
 	progress_label = outlined_label("", 16, 6)
 	progress_label.add_theme_color_override("font_color", Color.WHITE)
@@ -242,6 +320,7 @@ static func action_shortcut(action: String) -> Shortcut:
 func show_main() -> void:
 	floors_screen.hide()
 	mode_screen.hide()
+	scores_screen.hide()
 	main_screen.show()
 	var next := SaveData.next_floor(stages)
 	continue_button.visible = SaveData.cleared_count(stages) > 0 and next != -1
@@ -249,7 +328,7 @@ func show_main() -> void:
 		continue_button.text = tr("Continue: floor %d, %s") % [next + 1, StageList.stage_title(stages[next])]
 	progress_label.text = tr("Story: %d of %d floors cleared") % [SaveData.cleared_count(stages), stages.size()]
 	if SaveData.cleared_count(stages) == stages.size() and not stages.is_empty():
-		progress_label.text = tr("Story: every floor cleared. Kela is dismantled!")
+		progress_label.text = tr("Story: all floors cleared. Kela is dismantled!")
 	focus_first(main_box)
 
 
@@ -257,6 +336,7 @@ func show_main() -> void:
 func show_mode(mode: GameMode) -> void:
 	main_screen.hide()
 	floors_screen.hide()
+	scores_screen.hide()
 	mode_screen.show()
 	mode_title.text = tr(mode.title)
 	mode_title.set_meta("mode", mode.id)
@@ -279,11 +359,11 @@ func show_mode(mode: GameMode) -> void:
 func record_text(mode: GameMode) -> String:
 	var count := mode.stages().size()
 	if mode.timed:
-		return tr("Best run: %s") % SaveData.clock(SaveData.speedrun_best) if SaveData.speedrun_best > 0 else tr("No finished run yet.")
+		return tr("Best run: %s") % SaveData.clock(SaveData.speedrun_best) if SaveData.speedrun_best > 0 else tr("No completed runs yet.")
 	if mode.loss_ends_run:
 		var text := tr("Record: %d of %d floors in one run.") % [SaveData.hardcore_best, count]
 		if SaveData.hardcore_wins > 0:
-			text += " " + tr_n("Cleared %d time.", "Cleared %d times.", SaveData.hardcore_wins) % SaveData.hardcore_wins
+			text += " " + tr_n("Completed %d time.", "Completed %d times.", SaveData.hardcore_wins) % SaveData.hardcore_wins
 		return text
 	return tr("%d of %d floors cleared.") % [SaveData.cleared_count(stages), count]
 
@@ -291,6 +371,7 @@ func record_text(mode: GameMode) -> String:
 func show_floors() -> void:
 	main_screen.hide()
 	mode_screen.hide()
+	scores_screen.hide()
 	floors_screen.show()
 	fill_floor_grid()
 	var next := SaveData.next_floor(stages)
@@ -315,6 +396,84 @@ func fill_floor_grid() -> void:
 		button.disabled = not SaveData.is_unlocked(stages, index)
 		button.pressed.connect(App.play.bind(story_mode, index))
 		floor_grid.add_child(button)
+
+
+# ---- High scores ----
+
+func show_scores(tab: String = SaveData.SPEEDRUN) -> void:
+	main_screen.hide()
+	mode_screen.hide()
+	floors_screen.hide()
+	scores_screen.show()
+	scores_screen.set_meta("tab", tab)
+	for each in score_tab_buttons:
+		score_tab_buttons[each].set_pressed_no_signal(each == tab)
+	for row in score_header.get_children() + score_rows.get_children():
+		row.get_parent().remove_child(row)
+		row.queue_free()
+	if tab == "story":
+		fill_story_scores()
+	else:
+		fill_run_scores(tab)
+	focus_later.call_deferred(score_tab_buttons[tab])
+
+
+# The best runs of a mode: place, name, what was done, and when.
+func fill_run_scores(tab: String) -> void:
+	var speedrun := tab == SaveData.SPEEDRUN
+	if speedrun:
+		add_score_row(score_header, ["#", tr("Name"), tr("Time"), tr("Turns"), tr("Date")], true)
+	else:
+		add_score_row(score_header, ["#", tr("Name"), tr("Floors"), tr("Turns"), tr("Date")], true)
+	var list := SaveData.scores(tab)
+	for place in list.size():
+		var score: Dictionary = list[place]
+		var done := SaveData.clock(score.seconds) if speedrun else str(score.floors)
+		var turns := str(score.turns) if score.turns >= 0 else "-"
+		add_score_row(score_rows, [str(place + 1), score.name, done, turns, score.date])
+	if list.is_empty():
+		add_note_row(tr("No scores yet."))
+
+
+# The story's fewest turns on each floor, and their sum once every floor is cleared.
+func fill_story_scores() -> void:
+	add_score_row(score_header, ["#", tr("Floor"), tr("Turns")], true, STORY_WIDTHS)
+	var total := 0
+	for index in stages.size():
+		var best := SaveData.best(stages[index])
+		total += best
+		add_score_row(score_rows, [str(index + 1), StageList.stage_title(stages[index]), str(best) if best > 0 else "-"], false, STORY_WIDTHS)
+	if SaveData.cleared_count(stages) == stages.size():
+		add_score_row(score_rows, ["", tr("Total"), str(total)], true, STORY_WIDTHS)
+
+
+# One row of a table: a cell for each column. A heading's cells are dimmer.
+func add_score_row(parent: Container, cells: Array, heading := false, widths := SCORE_WIDTHS) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	for column in cells.size():
+		var cell := Label.new()
+		# The texts come translated already; a name typed in is not to be.
+		cell.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		cell.text = cells[column]
+		cell.custom_minimum_size = Vector2(widths[column], SCORE_ROW_HEIGHT)
+		cell.clip_text = true
+		cell.add_theme_font_size_override("font_size", SCORE_FONT_SIZE)
+		cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if column == 1 else HORIZONTAL_ALIGNMENT_CENTER
+		if heading:
+			cell.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+		row.add_child(cell)
+	parent.add_child(row)
+
+
+func add_note_row(text: String) -> void:
+	var note := Label.new()
+	note.text = text
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.custom_minimum_size = Vector2(score_width(), SCORE_ROW_HEIGHT * 2)
+	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	score_rows.add_child(note)
 
 
 func focus_first(box: Container) -> void:
@@ -364,7 +523,7 @@ func open_settings() -> void:
 
 
 func confirm_reset() -> void:
-	var question := Dialog.new("Reset progress?", "Every cleared floor, best turn count and record is forgotten. The settings stay.")
+	var question := Dialog.new("Reset progress?", "All cleared floors, best turn counts, records and high scores will be erased. Your settings will be kept.")
 	question.layer = 6
 	question.add_button("Keep my progress", question.close, "ui_cancel")
 	question.add_button("Reset", func():

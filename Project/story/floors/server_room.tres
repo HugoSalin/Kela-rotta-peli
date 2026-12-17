@@ -7,9 +7,9 @@ script = ExtResource("1_story")
 before = "The server room. Every benefit in the world is paid out from these machines.
 Ritva: Joona! Over here. Take this memory stick.
 Ritva: It holds the minutes of every meeting since the takeover. Every promise Kela ever broke, in writing.
-Ritva: Plug it into the server, and tomorrow morning every inbox in Finland gets a copy."
-coworker = "Ritva: Forty years I kept those minutes. Nobody ever asked to read them.
-Ritva: The server is locked down. Get the key card first, then reach the server.
-Ritva: People can't vote on what they don't know. Now they'll know."
-after = "The upload bar crawls to the end. Somewhere far below, a million inboxes ping at once.
-Joona: The first step of a democracy. Everyone gets to read the minutes."
+Ritva: Plug it into the server, and by tomorrow morning, every inbox in Finland will have a copy."
+coworker = "Ritva: I kept those minutes for forty years. No one ever asked to read them.
+Ritva: The server is locked. Get the key card first, then reach the server.
+Ritva: People can't vote on what they don't know about. Now they will know."
+after = "The upload bar crawls to the end. Far below, a million inboxes chime at once.
+Joona: The first step toward democracy. Everyone gets to read the minutes."

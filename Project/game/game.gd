@@ -9,6 +9,8 @@ extends Node2D
 #   Speedrun  a clock runs; a cleared floor goes straight on to the next. Being caught
 #             starts the floor again, and the clock keeps running.
 #   Hardcore  being caught ends the run; the next one starts from floor 1. No restarts.
+# A finished speedrun, and a hardcore run once it ends, goes into the mode's high scores if
+# it is good enough; the end of the run then asks for the player's name (see SaveData).
 # R starts the floor again (where the mode allows it) and Escape pauses. The How to play
 # pages open before the first floor the first time the game is played.
 
@@ -38,6 +40,8 @@ var dialogue: DialogueBox
 # The speedrun's clock, in seconds, and whether it is running.
 var run_time := 0.0
 var clock_running := false
+# The turns taken on the floors cleared so far in this run.
+var run_turns := 0
 
 
 func _ready() -> void:
@@ -48,7 +52,7 @@ func _ready() -> void:
 	restart_button.visible = mode.can_restart
 	clock_label.visible = mode.timed
 	if stages.is_empty():
-		floor_label.text = tr("This mode has no floors to play: check the stage list.")
+		floor_label.text = tr("This mode has no floors to play. Check the stage list.")
 		return
 	stage = clampi(App.start_floor, 0, stages.size() - 1)
 	SaveData.ensure_loaded()
@@ -148,6 +152,7 @@ func is_last_floor() -> bool:
 
 
 func floor_cleared() -> void:
+	run_turns += arena.turns_taken
 	if mode.timed:
 		if is_last_floor():
 			speedrun_finished()
@@ -160,7 +165,7 @@ func floor_cleared() -> void:
 		var old_best := SaveData.best(stages[stage])
 		var new_best := SaveData.record_clear(stages[stage], turns)
 		if new_best and old_best > 0:
-			how += " " + tr("A new best!")
+			how += " " + tr("New personal best!")
 		elif not new_best:
 			how += " " + tr("Your best is %d.") % old_best
 	if story:
@@ -174,24 +179,27 @@ func floor_cleared() -> void:
 	var result := open_dialog(tr("Floor cleared!"), how)
 	result.add_button(tr("Next floor"), next_floor, "ui_accept")
 	if mode.can_restart:
-		result.add_button(tr("Play it again (R)"), restart, "restart")
+		result.add_button(tr("Replay floor (R)"), restart, "restart")
 	result.add_button(tr("Main menu"), App.open_menu)
 
 
 # The last floor is cleared.
 func game_won(how: String) -> void:
 	App.sound("victory")
+	var place := -1
 	if mode.loss_ends_run:
 		SaveData.record_hardcore(stages.size(), true)
-		how += "\n\n" + tr("Every floor in one run, without being caught once. Hardcore cleared!")
+		place = SaveData.add_hardcore_score(stages.size(), run_turns)
+		how += "\n\n" + tr("Every floor in a single run, without being caught once. Hardcore cleared!")
 	else:
 		how += "\n\n" + tr("Joona climbed every floor and took Kela apart from the inside. The world is back in the people's hands.")
 	var ending := open_dialog(tr("Kela is dismantled!"), how)
+	add_name_entry(ending, SaveData.HARDCORE, place)
 	ending.add_button(tr("Main menu"), App.open_menu, "ui_accept")
 	if mode.loss_ends_run:
 		ending.add_button(tr("New run"), start_over)
 	else:
-		ending.add_button(tr("Play this floor again"), restart, "restart")
+		ending.add_button(tr("Replay this floor"), restart, "restart")
 
 
 func speedrun_finished() -> void:
@@ -199,12 +207,14 @@ func speedrun_finished() -> void:
 	App.sound("victory")
 	var old_best := SaveData.speedrun_best
 	var new_best := SaveData.record_speedrun(run_time)
+	var place := SaveData.add_speedrun_score(run_time, stages.size(), run_turns)
 	var how := tr_n("%d floor in %s.", "%d floors in %s.", stages.size()) % [stages.size(), SaveData.clock(run_time)]
 	if new_best and old_best > 0:
-		how += " " + tr("A new best!")
+		how += " " + tr("New personal best!")
 	elif not new_best:
 		how += " " + tr("Your best is %s.") % SaveData.clock(old_best)
-	var result := open_dialog(tr("Speedrun finished!"), how)
+	var result := open_dialog(tr("Speedrun complete!"), how)
+	add_name_entry(result, SaveData.SPEEDRUN, place)
 	result.add_button(tr("Run again"), start_over, "ui_accept")
 	result.add_button(tr("Main menu"), App.open_menu)
 
@@ -212,17 +222,19 @@ func speedrun_finished() -> void:
 func caught() -> void:
 	if mode.loss_ends_run:
 		var record := SaveData.record_hardcore(stage, false)
-		var how := arena.end_text + " " + tr("The run is over: %d of %d floors cleared.") % [stage, stages.size()]
-		how += " " + (tr("A new record!") if record else tr("Your record is %d.") % SaveData.hardcore_best)
+		var place := SaveData.add_hardcore_score(stage, run_turns)
+		var how := arena.end_text + " " + tr("The run is over. You cleared %d of %d floors.") % [stage, stages.size()]
+		how += " " + (tr("New record!") if record else tr("Your record is %d.") % SaveData.hardcore_best)
 		var over := open_dialog(tr("Caught!"), how)
+		add_name_entry(over, SaveData.HARDCORE, place)
 		over.add_button(tr("Start over from floor 1"), start_over, "ui_accept")
 		over.add_button(tr("Main menu"), App.open_menu)
 		return
 	var can_take_back := mode.can_take_back and arena.can_take_back()
-	var result := open_dialog(tr("Caught!"), arena.end_text + " " + (tr("Take your last turn back, or start the floor again.") if can_take_back else tr("Start the floor again.")))
+	var result := open_dialog(tr("Caught!"), arena.end_text + " " + (tr("Undo your last turn, or restart the floor.") if can_take_back else tr("Restart the floor.")))
 	if can_take_back:
 		result.add_button(tr("Undo last turn"), take_back)
-	result.add_button(tr("Start again (R)"), restart, "restart")
+	result.add_button(tr("Restart (R)"), restart, "restart")
 	result.add_button(tr("Main menu"), App.open_menu)
 
 
@@ -235,7 +247,33 @@ func next_floor() -> void:
 func start_over() -> void:
 	stage = 0
 	run_time = 0.0
+	run_turns = 0
 	start_stage()
+
+
+# A run that made the high scores: says its place, and asks whose it is. The name typed is
+# saved as it is typed. Nothing if the run didn't make it (place -1).
+func add_name_entry(result: Dialog, table: String, place: int) -> void:
+	if place < 0:
+		return
+	result.text_label.text += "\n\n" + tr("New high score: #%d!") % (place + 1)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	var label := Label.new()
+	label.text = tr("Name")
+	row.add_child(label)
+	var field := LineEdit.new()
+	field.name = "NameField"
+	field.text = SaveData.scores(table)[place].name
+	field.max_length = SaveData.NAME_LENGTH
+	field.custom_minimum_size.x = 200
+	field.select_all_on_focus = true
+	field.text_changed.connect(func(text: String): SaveData.rename_score(table, place, text))
+	# Enter takes the keyboard back to the buttons.
+	field.text_submitted.connect(func(_text: String): result.focus_first())
+	row.add_child(field)
+	result.add_content(row)
 
 
 # ---- Take back, restart, pause ----
@@ -262,7 +300,7 @@ func open_pause_menu() -> void:
 		arena.hide()
 	menu.add_button(tr("Resume"), close_dialog, "ui_cancel")
 	if mode.can_restart:
-		menu.add_button(tr("Start the floor again"), restart)
+		menu.add_button(tr("Restart floor"), restart)
 	menu.add_button(tr("How to play"), func(): show_over(menu, open_intro().closed))
 	menu.add_button(tr("Settings"), func(): show_over(menu, open_settings().closed))
 	menu.add_button(tr("Main menu"), App.open_menu)

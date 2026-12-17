@@ -86,7 +86,7 @@ func _init(dialogue: String) -> void:
 	hint_label.add_theme_font_size_override("font_size", 14)
 	hint_label.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hint_label.text = tr("Tap: next") if DisplayServer.is_touchscreen_available() else tr("Enter or click: next     Esc: skip")
+	hint_label.text = tr("Tap to continue") if DisplayServer.is_touchscreen_available() else tr("Enter or click: continue     Esc: skip")
 	column.add_child(hint_label)
 
 

@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "The mailroom. Every letter Kela sends goes through here, and Kela sends a lot of letters.
+before = "The mailroom. Every letter Kela sends passes through here, and Kela sends a great many letters.
 Intern: Hey! Applicants aren't allowed in the mailroom!"
 coworker = "Ritva: Welcome to my mailroom! Sixty million letters a year, and most of them say no.
-Ritva: The mail chute goes straight up. Climb in, that's how my trolley gets between floors.
-Ritva: Mind the office chairs. Shove one and it rolls until it hits something. A rival in its way gets a nasty surprise.
-Ritva: And don't stand in that intern's way. Interns never walk, they dash along their yellow line every turn."
-after = "Ritva: Next stop, the break room! There's a service hatch behind the coffee machine!
-Joona climbs into the mail chute and rides up with a sack of rejection letters."
+Ritva: The mail chute goes straight up. Climb in. That's how my trolley gets between floors.
+Ritva: Watch out for the office chairs. Shove one, and it rolls until it hits something. Any rival in its way is in for a nasty surprise.
+Ritva: And stay out of that intern's way. Interns never walk. They dash along their yellow line every turn."
+after = "Ritva: Next stop, the break room! There's a service hatch behind the coffee machine.
+Joona climbs into the mail chute and rides up alongside a sack of rejection letters."

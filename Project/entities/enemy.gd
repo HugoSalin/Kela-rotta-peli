@@ -207,4 +207,4 @@ func warning_cells() -> Array[Vector2i]:
 
 
 func card() -> Card:
-	return Card.new(tr("Rival"), tr("Walks 1 cell a turn toward you. Next to you at the start of its turn: takes your form. Every 3rd turn dashes 2 cells in a line, warned a turn ahead (red cells). Dots = motivation; at 0 it gives up."), body_color)
+	return Card.new(tr("Rival"), tr("Walks one cell toward you each turn.\nIf it starts its turn next to you, it snatches your application.\nEvery third turn, it dashes two cells in a straight line instead. Red cells warn you one turn ahead.\nThe dots above it show its motivation. When they run out, it gives up."), body_color)

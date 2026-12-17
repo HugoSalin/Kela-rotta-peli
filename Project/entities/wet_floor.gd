@@ -13,7 +13,7 @@ func _init(start_cell: Vector2i) -> void:
 
 
 func card() -> Card:
-	return Card.new(tr("Wet floor"), tr("Stepping straight onto it slides you on in that direction until dry floor or a block. Rivals slide too."), color())
+	return Card.new(tr("Wet floor"), tr("Step onto it, and you keep sliding in the same direction.\nThe slide ends on dry floor or in front of an obstacle.\nRivals slide too."), color())
 
 
 func color() -> Color:

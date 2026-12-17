@@ -311,7 +311,7 @@ func threaten(cells: Array[Vector2i]) -> void:
 
 # An enemy caught the player and took the form.
 func take_form() -> void:
-	end(false, tr("A rival took your form."))
+	end(false, tr("A rival snatched your application."))
 
 
 # The cells enemies will attack before the player acts again, found by rehearsing the rest
@@ -413,11 +413,11 @@ func objective_text() -> String:
 	var locks := entities.filter(func(entity): return entity.locks_goal).map(func(entity): return entity.title())
 	var goal := tr(goal_name, "goal")
 	if not goals().is_empty():
-		parts.append(tr("Reach the %s.") % goal if locks.is_empty() else tr("Get %s, then reach the %s.") % [listed(locks), goal])
+		parts.append(tr("Reach the %s.") % goal if locks.is_empty() else tr("Collect %s, then reach the %s.") % [listed(locks), goal])
 	if turns_left > 0:
-		parts.append(tr_n("Your number is called in %d turn.", "Your number is called in %d turns.", turns_left) % turns_left)
+		parts.append(tr_n("Hold out for %d more turn until your number is called.", "Hold out for %d more turns until your number is called.", turns_left) % turns_left)
 	if defeat_enemies:
-		parts.append(tr("Make every rival give up.") if parts.is_empty() else tr("Or make every rival give up."))
+		parts.append(tr("Make every rival give up.") if parts.is_empty() else tr("Making every rival give up also clears the floor."))
 	if entities.any(func(entity): return entity is Boss):
 		parts.append(tr("Make the Owner give up."))
 	return " ".join(parts)

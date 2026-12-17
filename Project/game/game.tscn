@@ -54,7 +54,7 @@ alignment = 2
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-tooltip_text = "Start the floor again (R)"
+tooltip_text = "Restart the floor (R)"
 text = "Restart"
 
 [node name="MenuButton" type="Button" parent="Hud/TopButtons"]

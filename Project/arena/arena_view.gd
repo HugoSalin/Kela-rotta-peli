@@ -303,7 +303,7 @@ func refresh() -> void:
 		ability_buttons[index].disabled = abilities[index].turns_until_ready > 0
 	prompt_label.text = selection.ability.prompt(selection.picks.size())
 	if DisplayServer.is_touchscreen_available():
-		prompt_label.text += ("   " if prompt_label.text else "") + tr("Tap a cell, then tap it again to pick it.")
+		prompt_label.text += ("   " if prompt_label.text else "") + tr("Tap a cell to aim, then tap it again to confirm.")
 	queue_redraw()
 
 

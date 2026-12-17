@@ -5,19 +5,19 @@
 [resource]
 script = ExtResource("1_story")
 before = "# The opening of the story.
-The year is 2060. Kela has taken over the world, and unemployment is higher than ever before. Getting a job in Finland is as rare as winning the lottery.
-In the wake of Kela's takeover, a new virus called Kelarotta has spread across the world. It splices rat genes into human genes.
-The only way to get rid of the virus is to stop drawing Kela's benefits. But the only way anyone can get off their benefits is to go to the top floor of the Kela office and fight its owner.
-No one has ever dared to try, because the task takes some kind of livelihood. And those who have enough money have never seen any sense in it.
+The year is 2060. Kela has taken over the world, and unemployment is higher than ever. Landing a job in Finland is as rare as winning the lottery.
+In the wake of Kela's takeover, a new virus called Kelarotta has spread across the world. It splices rat genes into human DNA.
+The only cure is to stop drawing Kela's benefits. Yet the only way off benefits is to climb to the top floor of Kela's head office and take on its Owner.
+No one has ever dared to try, because the climb takes a livelihood of some kind. And those with enough money have never seen the point.
 Until now.
-Joona has decided to take the world back into their own hands. In Joona's view, no company should run the world. Only democracy should get to decide the world's affairs.
-Joona has decided to start with Kela.
-Joona is going to take Kela apart from the inside.
-Joona: Kela is hiring for exactly one job this year. That job is my way in.
+Joona has decided to take the world back. No company should rule the world, Joona believes. Its affairs belong to democracy alone.
+And Joona has decided to start with Kela.
+Joona will take Kela apart from the inside.
+Joona: Kela is hiring exactly one person this year. That job is my way in.
 Joona: Get hired. Get upstairs. Get to the Owner."
-coworker = "Ritva: Psst! You with the application. You're not here for the benefits queue, are you?
+coworker = "Ritva: Psst! You, with the application. You're not here for the benefits queue, are you?
 Joona: I'm here for the job. And after that, the top floor.
-Ritva: The top floor! Forty years I've pushed the mail trolley in this building, and nobody has ever said that out loud.
+Ritva: The top floor! I've pushed the mail trolley around this building for forty years, and I've never heard anyone say that out loud.
 Ritva: I'm Ritva, from Internal Mail. My trolley goes to every floor, so I'll see you up there.
-Ritva: Take the elevator. And keep the other applicants away from your form. If one gets next to you, your form is gone."
-after = "Joona: One floor done. Eleven to go."
+Ritva: Take the elevator, and keep the other applicants away from you. If one of them gets next to you, they'll snatch your application."
+after = "Joona: One floor cleared, eleven to go."

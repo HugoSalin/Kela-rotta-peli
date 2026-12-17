@@ -25,7 +25,7 @@ func _init() -> void:
 	var sounds := slider(SaveData.sound_volume, App.set_sound_volume)
 	# Letting go of the slider plays a sound at the new volume.
 	sounds.drag_ended.connect(func(_changed): App.sound("pickup"))
-	add_row("Sounds", sounds)
+	add_row("Sound effects", sounds)
 
 
 # F11 changes full screen while the settings are open, too.

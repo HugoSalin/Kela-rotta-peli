@@ -23,7 +23,7 @@ func take_turn() -> void:
 
 
 func card() -> Card:
-	return Card.new(tr("Elevator"), tr("A new rival steps out every 4 turns (the number counts down). Blocked while someone stands on it."), color())
+	return Card.new(tr("Elevator"), tr("A new rival steps out every 4 turns.\nThe number on it counts down to the next arrival.\nNo one can step out while someone is standing on it."), color())
 
 
 func color() -> Color:

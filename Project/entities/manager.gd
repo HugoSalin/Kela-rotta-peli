@@ -31,4 +31,4 @@ func pips() -> int:
 
 
 func card() -> Card:
-	return Card.new(tr("Manager"), tr("Never gives up. Can't be shoved or hit by desks. Paperwork stuns it 2 turns. A rolling chair pushes it and stuns it 4."), body_color)
+	return Card.new(tr("Manager"), tr("Never gives up.\nCannot be shoved or hit with a thrown desk.\nPaperwork stuns it for 2 turns.\nA rolling office chair can push it into something, stunning it for 4 turns."), body_color)

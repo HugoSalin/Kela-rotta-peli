@@ -4,20 +4,20 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "The top floor. Nobody has set foot up here since the takeover.
-Owner: An employee. On my floor. On the first day.
+before = "The top floor. No one has set foot up here since the takeover.
+Owner: An employee. On my floor. On your first day.
 Joona: I'm not here as an employee. I'm here as a citizen.
 Owner: Citizens? There are no citizens. Only customers.
 Joona: Then let's put it to a vote.
-Owner: I don't do votes. I do benefits. Interns!"
+Owner: I don't hold votes. I hand out benefits. Interns!"
 coworker = "Ritva: The last delivery of my career. One letter, for the Owner. My resignation.
-Ritva: The Owner has five motivation, and calls in an intern every time one is lost.
-Ritva: Wear the Owner down to zero, and every rival in the building gives up too.
-Ritva: Go on. I'll be right behind you. Well, a safe distance behind you."
+Ritva: The Owner has five motivation, and an intern arrives every time the Owner loses one.
+Ritva: Wear the Owner down to zero, and every rival in the building will give up too.
+Ritva: Go on. I'll be right behind you. Well, at a safe distance behind you."
 after = "# The ending of the story.
 Owner: Enough. Enough! Take it. Take all of it.
-The Owner has given up. Without an owner, Kela belongs to nobody, which means it belongs to everybody.
-Kela's payments stop, and the virus goes with them. Across Finland, whiskers fall out and tails shrink away.
-Ritva: Forty years. I'll have to get used to having no tail.
-Joona: Tomorrow everyone reads the minutes. The day after, we vote.
+The Owner has given up. Without an owner, Kela belongs to no one, which means it belongs to everyone.
+Kela's payments stop, and the virus goes with them. All across Finland, whiskers fall out and tails shrink away.
+Ritva: Forty years. I'll have to get used to life without a tail.
+Joona: Tomorrow, everyone reads the minutes. The day after, we vote.
 Kela has been taken apart from the inside. For the first time in decades, the people decide."

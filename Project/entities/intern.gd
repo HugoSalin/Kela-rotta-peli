@@ -12,4 +12,4 @@ func _init(start_cell: Vector2i) -> void:
 
 
 func card() -> Card:
-	return Card.new(tr("Intern"), tr("Never walks: dashes along its yellow line every turn. 2 motivation. Paperwork cancels its next dash."), body_color)
+	return Card.new(tr("Intern"), tr("Never walks. Instead, it dashes along its yellow line every turn.\nIt has 2 motivation.\nPaperwork cancels its next dash."), body_color)
