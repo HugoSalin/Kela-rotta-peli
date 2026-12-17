@@ -7,9 +7,9 @@ extends Key
 
 func _init(start_cell: Vector2i) -> void:
 	super(start_cell)
-	called = "document"
+	called = "the document"
 	body_color = Color(0.93, 0.93, 0.88)
 
 
 func card() -> Card:
-	return Card.new("Documents", "Step on each to pick it up. The goal is locked until all are collected.", color())
+	return Card.new(tr("Documents"), tr("Step on each one to pick it up.\nThe goal stays locked until you have collected them all."), color())

@@ -2,7 +2,9 @@
 
 This guide is also in the editor: **Project > Tools > Project Guide**.
 
-A combat floor (a *stage*) is a small hex-grid room where the rat dodges rival job-seekers.
+The year is 2060 and Kela owns the world. Joona, a rat on benefits like everyone else,
+climbs Kela's office floor by floor to take it apart from the inside (see Story mode).
+Each floor (a *stage*) is a small hex-grid room where Joona dodges rival job-seekers.
 You make stages by painting them, like in a paint program, and you change how pieces look
 by swapping their images. No code needed for either.
 
@@ -28,21 +30,37 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
   mouse button, and zooms with the wheel; **C** puts it back on the middle of the room.
 - **Throw desk** takes two picks, the desk and where it lands; picking the desk again
   instead calls the throw off and goes back to Move.
-- Keys in the game: **R** starts the floor again (not in Hardcore), **Escape** pauses,
+- Keys in the game: **R** restarts the floor (not in Hardcore), **Escape** pauses,
   **F11** switches full screen.
-- **Touch screens**: tap a cell to aim at it, tap it again to pick it. Drag with one finger
+- **Touch screens**: tap a cell to aim at it, then tap it again to confirm. Drag with one finger
   to pan, pinch to zoom. The phone's back button works as Escape.
 
 ## Menus, sounds and saved progress
 
 - **Main menu** (`menu/main_menu.tscn`): Continue (the story, from the first floor not
-  cleared yet), a page for each game mode, How to play, Settings, Quit. On the Story page,
+  cleared yet), a page for each game mode, High scores, How to play, Settings, and Quit
+  (not on a phone or in a browser). On the Story page,
   **Select floor** opens a floor once the one before it is cleared, and each cleared floor
   shows its fewest turns.
-- **In a floor**: the Restart and Menu buttons at the top right.
-- **Saved progress**: cleared floors, best turn counts, the mode records and the settings are kept in
+- **In a floor**: the Restart and Menu buttons at the top right. In Speedrun the menu also
+  offers **Restart speedrun**: back to the first floor, with the clock and turns at zero.
+- **Settings**: the language (English or Finnish, see Languages), full screen, the
+  music and sound volumes, and **Share runs online** (see Online high scores).
+- **High scores**: the ten best speedruns (fastest first) and hardcore runs (most floors,
+  then fewest turns), each with the player's name, its turns and its date, plus the
+  story's fewest turns on each floor and their total. A run that makes a table says its
+  place when it ends and asks for a name (up to 16 characters); the name typed is saved
+  at once and offered for the next run. A hardcore run that cleared no floor has no score.
+  **This device / Online** switches the speedrun and hardcore tables to every player's 50
+  best runs (see Online high scores); this device's runs are highlighted there.
+- **Saved progress**: cleared floors, best turn counts, the mode records, the high scores,
+  the last name typed, the runs not sent online yet and the settings are kept in
   `save.cfg` in the game's user folder (on Windows,
-  `%APPDATA%\Godot\app_userdata\Kela-rotta`). Settings > Reset progress clears the floors.
+  `%APPDATA%\Godot\app_userdata\Kela-rotta`; on Linux,
+  `~/.local/share/godot/app_userdata/Kela-rotta`; in the HTML version, the browser's own
+  storage for that web address, which clearing the site's data clears). Settings > Reset
+  progress clears the floors, the records and the high scores, and keeps the settings and
+  the name.
   Floors are remembered by file name, so reordering the stage list keeps them; renaming
   a stage file forgets that floor's progress.
 - **Sounds**: the files in `audio/`. Replace a `.wav` with your own under the same name.
@@ -55,51 +73,136 @@ title and text on the main menu, its floors, and its rules (each has a tooltip).
 
 | Mode | Rules |
 |---|---|
-| **Story** (`story.tres`) | Every floor, with the story told before and after each one and a coworker to talk to. Being caught offers **Undo last turn**: the turn that lost is taken back. |
-| **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: start the floor again; the clock keeps running. The fastest run is saved. |
-| **Hardcore** (`hardcore.tres`) | Every floor in one go. No restart and no undo: being caught ends the run, and the next one starts on floor 1. The most floors cleared in a run is saved. |
+| **Story** (`story.tres`) | Every floor, with the story told before and after each one and Ritva to talk to. Being caught offers **Undo last turn**: the turn that lost is taken back. |
+| **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: **Restart floor** (the clock keeps running) or **Restart speedrun** (from the first floor, the clock back at zero). The fastest run is saved, and the ten fastest make the high scores. |
+| **Hardcore** (`hardcore.tres`) | Every floor in one go. No restart and no undo: being caught ends the run, and the next one starts on floor 1. The most floors cleared in a run is saved, and the ten best runs make the high scores. |
 
 **Floors** lists stage file names (`lobby` for `stages/lobby.tscn`) in the order they are
 played. Left empty, the mode plays every floor of the stage list.
 
 ## Story mode
 
+**The story.** 2060. Kela was sold to a private Owner in 2041 and has since taken over the
+world. Nearly everyone lives on Kela's money, and the money carries the Kelarotta virus,
+which slowly turns people into rats. Only the Owner's master key can switch the virus off,
+and only Kela staff may go to the Owner's top floor; Kela hires one person a year.
+Joona, already part rat, applies for that job to get a staff pass and reach the Owner.
+
+The thread, floor by floor: the public elevator stops at floor 2, so Joona takes the stairs
+to the **Mailroom** (3), where Ritva lets Joona into the mail elevator and points to the
+archive. In the **Archive** (6) Joona finds the Owner's plan: the virus was put in Kela's
+money on purpose, because rats don't vote. The job interview is in the **Manager's office**
+(8); Joona passes and copies the papers in the **Copy room** (9). From the **Server room**
+(10) Ritva sends the plan to every inbox in the world. In the **Hiring office** (11) Joona
+signs and gets the staff pass, and on the **Top floor** (12) the Owner gives up and hands over
+the master key. Joona switches the virus off, and the people vote on how to run Kela.
+
+Everything the story needs is told in the **Before** and **After** lines: what Ritva says
+when talked to is optional, so it holds only tips and color.
+
+**The cast**: **Joona** (the player); **Ritva**, the mail carrier, 40 years at Kela and
+almost 20 with a tail, Joona's ally, who knows the building and gives the useful hints; the
+rivals (other job seekers), interns and managers; and **the Owner**, who put the virus in
+Kela's money, on the Top floor.
+
 The story is written in plain text, one file per floor: `story/floors/<stage>.tres`, named
 like the stage (`lobby.tres` for `lobby.tscn`). Double-click it and edit in the Inspector:
 
 - **Before**: told when the floor starts. The first floor's is the opening of the story.
-- **Coworker**: what the floor's coworker says when the player talks to them.
+- **Coworker**: what Ritva says when the player talks to Ritva on that floor.
 - **After**: told when the floor is cleared. The last floor's is the ending.
 
-Write one speech per line as `Name: what they say`. A line without a name is narration.
-A line starting with `#` is a note for the writers and is never shown. For example:
+Write one speech per line as `Name: what they say`. A line without a name is narration,
+and must have no colon in it (the part before the colon would be read as a name). A line
+starting with `#` is a note for the writers and is never shown. For example:
 
 ```
-# The player arrives at the office.
-The Kela office. Somewhere upstairs is the job you applied for.
-You: My application is in my paws.
-Coworker: Good luck. You'll need it.
+# Joona arrives at the office.
+Kela's head office. Twelve floors of forms, and one job opening.
+Joona: My application is in my paws.
+Ritva: Good luck, dear. You'll need it.
 ```
 
-The texts there now are placeholders. The portrait beside each name comes from
-`story/cast.tres`: add a name there with a picture to give a new character a face.
+The story is written in English; the Finnish of each line is in the Finnish translation
+(see Languages), so a changed or new line needs its Finnish there too. The names are the
+cast's English names, and the portrait beside each name comes from `story/cast.tres`: add a
+name there with a picture to give a new character a face.
 
-**Coworkers**: paint the **Coworker** piece on a stage to put someone there to talk to.
-It blocks the way like a desk. The player talks to it by picking it with Move from the
-next cell, which takes no turn. Coworkers are only on the board in Story mode. Put the
-coworker on or right beside the route the player takes from the start, so talking to it
-costs no detour (a coworker in a far corner is rarely reached alive).
+**Ritva**: paint the **Ritva, the ally** piece on a stage to put Ritva there to talk to.
+It blocks the way like a desk. The player talks to Ritva by picking Ritva with Move from
+the next cell, which takes no turn. Ritva is only on the board in Story mode. Put Ritva on
+or right beside the route the player takes from the start, so talking costs no detour
+(someone in a far corner is rarely reached alive).
 
-**The boss**: the last floor, `stages/boardroom.tscn`, has the **Boss** piece: a rival
-with 5 motivation that calls in an intern each time it loses one. When it gives up, every
-rival does and the floor is won. It can be painted on any stage.
+**The Owner**: the last floor, `stages/boardroom.tscn` (the Top floor), has **The Owner**
+piece: a rival with 5 motivation that calls in an intern each time it loses one. When it
+gives up, every rival does and the floor is won. It can be painted on any stage.
 
-## Build for Windows and Android
+## Languages
+
+The game is written in English and can also be played in Finnish: **Settings > Language**.
+It starts in English whatever the computer's language is, and remembers the choice.
+
+The Finnish is in `localization/fi.po`, a translation file: each entry has the English
+text as the game has it (`msgid`) and the Finnish shown in its place (`msgstr`). Edit it
+with a PO editor such as Poedit (poedit.net) or with any text editor. Godot reads
+it when the game starts (Project Settings > Localization lists it).
+
+- **A new or changed text** (a card, a menu button, a line of the story, a floor's name)
+  needs its entry in `fi.po`, with the English exactly as it is in the game. Until then
+  the English is shown. The tests list every text without Finnish.
+- **Card texts** (pieces and abilities) put each rule on a line of its own (`\n` in the
+  code); the Finnish keeps the same lines.
+- **Goals** (a stage's **Goal Name**, like `elevator`) have entries with
+  `msgctxt "goal"`: the Finnish is the form for "go to", as in "Mene **hissille**."
+- **Numbers**: a text with `%d`, `%s` and the like keeps them in its Finnish, in the
+  same order (they can't be swapped). Texts that change with a count ("1 turn", "2 turns") have one Finnish
+  form for one (`msgstr[0]`) and one for more (`msgstr[1]`).
+- **Another language**: copy `fi.po` to, say, `sv.po`, change its `Language:` line and
+  the `msgstr`s, add it in Project Settings > Localization, and add the language to
+  `LANGUAGES` in `game/app.gd`.
+
+For programmers: texts are shown with `tr("English")`, or `tr_n()` when they depend on a
+count, and the English stays in the code. A text in quotes that must not be translated
+(a file name, a key's name) gets the comment `# Not translated.` on its line, or the
+tests ask for its Finnish.
+
+## Online high scores
+
+Every finished speedrun, and every hardcore run that cleared a floor, is sent to an online
+table when its result window closes, under the name typed there (or the last name used).
+Without the internet it waits in the save file and is sent the next time the main menu
+opens. **Settings > Share runs online** turns sending off. The tables are kept in a free
+**Firestore** database of Google Firebase, read and written by `game/online.gd` (the *Online*
+autoload). Anyone can add a run, and nothing checks that it is real.
+
+To set it up (once, about five minutes, free, no credit card):
+
+1. On [console.firebase.google.com](https://console.firebase.google.com), sign in with a
+   Google account and **Create a project** (any name, like *kela-rotta*). Google Analytics
+   and Gemini are not needed.
+2. In the project: **Build > Firestore Database > Create database**. Standard edition, the
+   database ID `(default)`, a location near the players (like `europe-north1`, Finland),
+   and **production mode**.
+3. On the database's **Rules** tab, replace the rules with those in `firestore.rules` at
+   the top of the repository, and **Publish**.
+4. In **Project settings** (the gear), copy the **Project ID**, like `kela-rotta-1a2b3`,
+   into `PROJECT_ID` at the top of `game/online.gd`. Export the game again.
+
+With `PROJECT_ID` empty the game has no online high scores: nothing is sent, and the high
+scores page and settings don't mention them. The free plan allows 50,000 reads and 20,000
+new runs a day (a look at the online table reads 50); past that the online table stops
+until the next day, and nothing is ever charged. To remove a run, delete its document in
+the Firebase console (Firestore Database > Data).
+
+## Build for Windows, Linux, Android and the web
 
 Install the Godot 4.7.1 export templates (Editor > Manage Export Templates), then
 **Project > Export**:
 
 - **Windows Desktop** makes `build/Kela-rotta.exe`, one file with everything in it.
+- **Linux** makes `build/Kela-rotta.x86_64`, likewise one file, for 64-bit PCs. Pack it in
+  a `.tar.gz` to share it, so it keeps its permission to run.
 - **Android** makes `build/Kela-rotta.apk` for phones and tablets (64-bit ARM, Android 7
   or later), shown in landscape. It needs the Android SDK and Java 17 or later: set their
   folders in Editor Settings > Export > Android. Godot signs a debug build with its own
@@ -108,6 +211,16 @@ Install the Godot 4.7.1 export templates (Editor > Manage Export Templates), the
   the environment variables `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `..._USER` and
   `..._PASSWORD`. Keep the keystore safe: updates to an installed game must be signed
   with the same key.
+- **Web** makes the HTML version: `build/web/index.html` and the files beside it (the
+  engine, `index.wasm`, is about 40 MB, or 10 MB if the host compresses it). Make the
+  folder `build/web` first: Godot doesn't make it. Put all of them
+  on a web host: zip the files (with `index.html` at the top of the zip) and upload it to
+  itch.io as an HTML game, or use GitHub Pages or any host for plain files. The game
+  must come from a web server: opening `index.html` from the disk doesn't work. To try it
+  on your own computer, run `python3 -m http.server` in `build/web` and open
+  `localhost:8000`. It is built without threads, so the host needs no special headers.
+  In a browser there is no Quit button, F11 is the browser's own full screen, and
+  Settings > Full screen fills the screen with the game until Escape.
 
 ## The Combat stages dock
 
@@ -183,9 +296,9 @@ FileSystem > **Duplicate**; the copy shows up at the end of the dock.
 | Wet floor | Whoever steps straight onto it slides on. |
 | Elevator (brings rivals) | A new rival steps out every 4 turns. |
 | Goal | Ending a turn on it wins, unless something locks it. |
-| Document: application / CV / tax card | Like the key card; named in the objective. |
-| Coworker (story mode only) | Someone to talk to (see Story mode). Blocks the way. |
-| Boss | A rival with 5 motivation that calls in interns. When it gives up the floor is won. |
+| Document: application / CV / ID card | Like the key card; named in the objective. |
+| Ritva, the ally (story mode only) | Joona's ally, to talk to (see Story mode). Blocks the way. |
+| The Owner (boss) | A rival with 5 motivation that calls in interns. When it gives up the floor is won. |
 
 Players see a card explaining each piece the first time they meet it.
 
@@ -239,9 +352,10 @@ Shown before the first floor and from the **How to play** button.
 | `tiles/` | The tile sets for floor, decoration and pieces. |
 | `intro/` | The How to play pages and their boards. |
 | `menu/` | The main menu (the game's first scene), the dialogs and the menus' look (`theme.tres`). |
-| `game/` | The game: plays the floors of a mode, with restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress and records; `game_mode.gd` is what a mode file holds. |
+| `game/` | The game: plays the floors of a mode, with restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress and records; `online.gd` (the *Online* autoload) sends and reads the online high scores; `game_mode.gd` is what a mode file holds. |
 | `modes/` | The game modes: Story, Speedrun, Hardcore. |
 | `story/` | The story: one file of dialogue per floor in `floors/`, the cast's portraits, and the dialogue box. |
+| `localization/` | The Finnish translation, `fi.po` (see Languages). |
 | `audio/` | The music and sound effects. |
 | `arena/` | The rules and the scene every stage is built on (`arena.tscn`). |
 | `entities/` | The code of every piece and the rat's abilities. |

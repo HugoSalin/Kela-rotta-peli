@@ -39,7 +39,7 @@ func shove(side: int) -> void:
 
 
 func card() -> Card:
-	return Card.new("Office chair", "Shove it: rolls up to 10 cells in a line. Pushes the first rival it meets; stuns it 4 turns if it hits something. Then used up.", color())
+	return Card.new(tr("Office chair"), tr("Shove it to send it rolling up to 10 cells in a straight line.\nIt pushes the first rival in its path.\nA rival pushed into something is stunned for 4 turns.\nA chair that hits a rival is used up."), color())
 
 
 func color() -> Color:

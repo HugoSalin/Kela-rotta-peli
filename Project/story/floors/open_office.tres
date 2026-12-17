@@ -4,9 +4,11 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 2: the open office."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "The open office. Rows and rows of desks, where Kela decides who gets money and who doesn't.
+Rival: Hand over that application! There's only one job!
+Joona: You'll have to catch me first."
+coworker = "Ritva: Every desk on this floor hands out Kela's money, and every payment keeps someone a rat a little longer.
+Joona: Even the staff look like rats.
+Ritva: We all are. Kela pays us in its own money, and the virus comes with it. Just look at my tail!
+Ritva: No one can climb over a desk, not you and not the rivals. Use them as walls. The stairs are on the far side."
+after = "Joona: The other applicants aren't bad people. They need this job as much as I do."

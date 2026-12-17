@@ -38,6 +38,8 @@ signal talked(npc: Npc)
 # (see StageList.stage_title).
 @export var title := ""
 # "Reach the <goal_name>": the player wins by ending a turn on the stage's goal piece.
+# Translated with the context "goal", in which the Finnish is the form that says where to
+# go (see localization/fi.po).
 @export var goal_name := ""
 # "Your number is called": the player wins after surviving this many turns. -1 for none.
 @export var queue_turns := -1
@@ -269,16 +271,16 @@ func take_turn(used: Ability, picked: Array[Vector2i]) -> void:
 	danger_is_stale = true
 	report(entity_acted, [player])
 	if is_goal(player.cell) and not is_goal_locked():
-		end(true, "You reached the %s." % goal_name)
+		end(true, tr("You reached the %s.") % tr(goal_name, "goal"))
 	elif defeat_enemies and enemies().is_empty():
-		end(true, "Every rival gave up.")
+		end(true, tr("Every rival gave up."))
 	else:
 		play_round()
 	waiting.clear()
 	if not finished and turns_left > 0:
 		turns_left -= 1
 		if turns_left == 0:
-			end(true, "Your number was called.")
+			end(true, tr("Your number was called."))
 	player.cool_down(used)
 	danger_is_stale = true
 	turn_ended.emit()
@@ -309,7 +311,7 @@ func threaten(cells: Array[Vector2i]) -> void:
 
 # An enemy caught the player and took the form.
 func take_form() -> void:
-	end(false, "A rival took your form.")
+	end(false, tr("A rival grabbed your application."))
 
 
 # The cells enemies will attack before the player acts again, found by rehearsing the rest
@@ -408,15 +410,16 @@ func announce() -> void:
 # The objective shown above the room, e.g. "Get the key card, then reach the server."
 func objective_text() -> String:
 	var parts: Array[String] = []
-	var locks := entities.filter(func(entity): return entity.locks_goal).map(func(entity): return "the " + entity.title())
+	var locks := entities.filter(func(entity): return entity.locks_goal).map(func(entity): return entity.title())
+	var goal := tr(goal_name, "goal")
 	if not goals().is_empty():
-		parts.append("Reach the %s." % goal_name if locks.is_empty() else "Get %s, then reach the %s." % [listed(locks), goal_name])
+		parts.append(tr("Reach the %s.") % goal if locks.is_empty() else tr("Collect %s, then reach the %s.") % [listed(locks), goal])
 	if turns_left > 0:
-		parts.append("Your number is called in %d %s." % [turns_left, "turn" if turns_left == 1 else "turns"])
+		parts.append(tr_n("Hold out for %d more turn until your number is called.", "Hold out for %d more turns until your number is called.", turns_left) % turns_left)
 	if defeat_enemies:
-		parts.append("Make every rival give up." if parts.is_empty() else "Or make every rival give up.")
+		parts.append(tr("Make every rival give up.") if parts.is_empty() else tr("Making every rival give up also clears the floor."))
 	if entities.any(func(entity): return entity is Boss):
-		parts.append("Make the boss give up.")
+		parts.append(tr("Make the Owner give up."))
 	return " ".join(parts)
 
 
@@ -424,7 +427,7 @@ func objective_text() -> String:
 static func listed(items: Array) -> String:
 	if items.size() == 1:
 		return items[0]
-	return ", ".join(items.slice(0, -1)) + " and " + items[-1]
+	return TranslationServer.translate("%s and %s") % [", ".join(items.slice(0, -1)), items[-1]]
 
 
 # ---- Paths ----

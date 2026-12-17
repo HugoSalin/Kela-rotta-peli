@@ -6,6 +6,6 @@
 script = ExtResource("1_mode")
 id = "hardcore"
 title = "Hardcore"
-description = "Every floor in one go. No restarts and no second chances: caught once, and you start over from floor 1."
+description = "Every floor in a single run, with no restarts and no second chances. Get caught once, and you start over from floor 1."
 can_restart = false
 loss_ends_run = true

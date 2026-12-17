@@ -22,7 +22,7 @@ func hurt() -> void:
 		return
 	for enemy in arena.enemies():
 		arena.remove(enemy)
-	arena.end(true, "The boss gave up, and every rival with it. The job is yours!")
+	arena.end(true, tr("The Owner gave up, and so did every rival in the building."))
 
 
 # An intern comes in on the free cell next to it that is farthest from the player. It aims
@@ -38,4 +38,4 @@ func call_intern() -> void:
 
 
 func card() -> Card:
-	return Card.new("Boss", "Walks and dashes like a rival. %d motivation. Each time it loses one, an intern comes in next to it. At 0 every rival gives up: floor cleared." % BOSS_HEALTH, body_color)
+	return Card.new(tr("The Owner"), tr("Walks and dashes like a rival.\nIt has %d motivation.\nEach time it loses one, an intern arrives next to it.\nWhen it gives up, every rival gives up with it and the floor is cleared.") % BOSS_HEALTH, body_color)

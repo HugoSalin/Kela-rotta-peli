@@ -4,9 +4,13 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 10: the server room."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "The way to the hiring office runs through the server room. Every Kela payment in the world goes out from these machines, and the virus goes with it.
+Ritva: Joona! It's me, Ritva. Did you find anything in the archive?
+Joona: The Owner's plan. The virus was put in Kela's money on purpose.
+Joona: Can we switch the virus off from here?
+Ritva: No. Only the Owner's master key can do that. But people can't fight what they don't know about. Get the plan to the server, and I'll send it to every inbox on Earth."
+coworker = "Ritva: I've carried Kela's mail for forty years. This will be the most important letter I've ever sent.
+Ritva: The server is locked. Get the key card first, then reach the server.
+Ritva: Once everyone has read that plan, the Owner can't hide anymore."
+after = "The Owner's plan goes out to every inbox in the world. All through the building, phones start ringing.
+Ritva: Now everyone knows. The hiring office is one floor up. Go and get that job!"

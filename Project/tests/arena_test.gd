@@ -17,6 +17,24 @@ var arena: Arena
 var results: Array[bool] = []
 var checks := 0
 var fails := 0
+var net := FakeNet.new()
+
+
+# The internet as the online high scores see it: answers each request a frame later with
+# the next of `replies` (the last one again once they run out), and keeps what was asked.
+class FakeNet:
+	var tree: SceneTree
+	var requests: Array = []
+	var replies: Array = [{"code": 0, "body": ""}]
+
+	func answer(url: String, method: int, body: String) -> Dictionary:
+		requests.append({"url": url, "method": method, "body": JSON.parse_string(body)})
+		var reply: Dictionary = replies[0] if replies.size() == 1 else replies.pop_front()
+		await tree.process_frame
+		return reply
+
+	func reply(code: int, body := "") -> void:
+		replies = [{"code": code, "body": body}]
 
 
 func check(what: String, actual, expected) -> void:
@@ -116,6 +134,10 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	# No test reaches the internet: the online high scores answer from `net`.
+	online().project = ""
+	net.tree = self
+	online().transport = net.answer
 	test_grid()
 	test_layout()
 	test_camera()
@@ -145,8 +167,13 @@ func run() -> void:
 	await test_cards()
 	test_intro()
 	test_stage_list()
+	test_translations()
+	test_finnish()
 	test_stages_can_be_won()
 	test_save_data()
+	test_high_scores()
+	await test_online_scores()
+	test_export_presets()
 	await test_game()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
@@ -283,7 +310,7 @@ func test_kinds() -> void:
 		if not arena.entities.any(func(entity): return entity.cell == cell and entity.get_script() == kind.type):
 			wrong += 1
 	check("a painted tile of each kind puts that piece on its cell", [arena.entities.size(), wrong], [kinds.size(), 0])
-	check("a kind's properties are set on its piece", arena.entities.filter(func(entity): return entity is Document).map(func(entity): return entity.title()), ["application", "CV", "tax card"])
+	check("a kind's properties are set on its piece", arena.entities.filter(func(entity): return entity is Document).map(func(entity): return entity.title()), ["the application", "the CV", "the ID card"])
 
 
 # A room with a hole in the middle and a cell added outside the 9 by 7 of arena.tscn.
@@ -373,7 +400,7 @@ func test_cards() -> void:
 	var confirm := InputEventAction.new()
 	confirm.action = "ui_accept"
 	confirm.pressed = true
-	check("the kinds met for the first time show together, one card each", [cards.visible, cards.title_label.text, card_titles(cards), cards.close_button.text], [true, "New on this floor", ["Rival", "Desk", "You"], "Start"])
+	check("the kinds met for the first time show together, one card each", [cards.visible, cards.title_label.text, card_titles(cards), cards.close_button.text], [true, "New on this floor", ["Rival", "Desk", "Joona"], "Start"])
 	check("a piece's card shows its picture", cards.grid.get_child(0).get_child(0).get_child(0) is PieceIcon, true)
 	cards._input(confirm)
 	check("confirming closes it", cards.visible, false)
@@ -484,7 +511,7 @@ func test_turns() -> void:
 	setup(Vector2i(4, 3), [Vector2i(6, 3)])
 	press("DSE")
 	check("ending a turn next to a rival loses", [arena.player.cell, arena.finished, results], [Vector2i(5, 3), true, [false]])
-	check("loss text", arena.view.status_label.text, "A rival took your form.")
+	check("loss text", arena.view.status_label.text, "A rival grabbed your application.")
 	press("AWE")
 	check("no input after the end", [arena.player.cell, arena.selection.point, results], [Vector2i(5, 3), arena.selection.cell_to_point(Vector2i(5, 3)), [false]])
 
@@ -522,9 +549,9 @@ func test_queue_number() -> void:
 	setup(Vector2i(4, 3), [])
 	arena.turns_left = 2
 	arena.view.finish()
-	check("objective text for the queue", arena.view.status_label.text, "Your number is called in 2 turns.")
+	check("objective text for the queue", arena.view.status_label.text, "Hold out for 2 more turns until your number is called.")
 	press("WWE")
-	check("one turn waited", [arena.turns_left, arena.finished, arena.view.status_label.text], [1, false, "Your number is called in 1 turn."])
+	check("one turn waited", [arena.turns_left, arena.finished, arena.view.status_label.text], [1, false, "Hold out for 1 more turn until your number is called."])
 	press("SSE")
 	check("the queue number wins", [arena.finished, results, arena.view.status_label.text], [true, [true], "Your number was called."])
 
@@ -679,7 +706,7 @@ func test_throw_paper() -> void:
 	arena.player.abilities[1].cooldown = 3
 	press("2")
 	check("key 2 chooses the throw: range 2 to 3, only rivals in range", [arena.selection.ability.title, arena.selection.min_reach(), arena.selection.reach(), arena.selection.action_cells()], ["Throw paperwork", 2, 3, [Vector2i(4, 2)]])
-	check("the ability line marks it", ability_line(), "[1] Move / Shove   > [2] Throw paperwork   [3] Throw desk   [4] Dash\nPick a rival.")
+	check("the ability line marks it", ability_line(), "[1] Move / Shove   > [2] Throw paperwork   [3] Throw desk   [4] Dash\nSelect a rival.")
 	press("1")
 	check("key 1 goes back", [arena.selection.ability.title, arena.selection.reach()], ["Move / Shove", 1])
 	press("2WWWWWWE")
@@ -989,10 +1016,10 @@ func test_keycard() -> void:
 	arena.add(Goal.new(Vector2i(4, 2)))
 	arena.goal_name = "server"
 	arena.add(Keycard.new(Vector2i(4, 4)))
-	check("a key card locks the goal", arena.objective_text(), "Get the key card, then reach the server.")
+	check("a key card locks the goal", arena.objective_text(), "Collect the key card, then reach the server.")
 	for kind in ["application", "cv", "tax_card"]:
 		arena.add(Kinds.create(kind, Vector2i(arena.entities.size(), 0)))
-	check("documents lock it too, each by its name", arena.objective_text(), "Get the key card, the application, the CV and the tax card, then reach the server.")
+	check("documents lock it too, each by its name", arena.objective_text(), "Collect the key card, the application, the CV and the ID card, then reach the server.")
 	replace(Document, [])
 	press("WWE")
 	check("reaching a locked goal does not win", [arena.player.cell, arena.finished], [Vector2i(4, 2), false])
@@ -1138,7 +1165,8 @@ func test_take_back() -> void:
 	check("not when the arena doesn't keep the last turn", arena.can_take_back(), false)
 
 
-# A coworker blocks the way; picking it with Move from next to it talks, taking no turn.
+# The coworker (Ritva, the ally) blocks the way; picking it with Move from next to it talks,
+# taking no turn.
 func test_talk() -> void:
 	setup(Vector2i(1, 3), [FAR], pieces({Vector2i(0, 0): "player", Vector2i(2, 3): "coworker"}))
 	var npc := arena.npc_at(Vector2i(2, 3))
@@ -1156,12 +1184,12 @@ func test_talk() -> void:
 	check("without the story there are no coworkers", arena.npc_at(Vector2i(2, 3)), null)
 
 
-# The boss calls in an intern each time it loses motivation; when it gives up, every rival
-# goes with it and the floor is won.
+# The boss (the Owner) calls in an intern each time it loses motivation; when it gives up,
+# every rival goes with it and the floor is won.
 func test_boss() -> void:
 	setup(Vector2i(4, 2), [], pieces({Vector2i(4, 2): "player", Vector2i(4, 3): "boss", Vector2i(4, 4): "pillar"}))
 	var boss: Boss = arena.enemy_at(Vector2i(4, 3))
-	check("the boss", [boss.health, arena.objective_text(), boss.card().title], [Boss.BOSS_HEALTH, "Make the boss give up.", "Boss"])
+	check("the boss", [boss.health, arena.objective_text(), boss.card().title], [Boss.BOSS_HEALTH, "Make the Owner give up.", "The Owner"])
 	var shove: Array[Vector2i] = [Vector2i(4, 3)]
 	arena.take_turn(arena.player.abilities[0], shove)
 	arena.view.finish()
@@ -1170,19 +1198,19 @@ func test_boss() -> void:
 	boss.health = 1
 	arena.take_turn(arena.player.abilities[0], shove)
 	arena.view.finish()
-	check("at 0 every rival gives up and the floor is won", [arena.enemies().size(), arena.finished, arena.won, arena.end_text, results], [0, true, true, "The boss gave up, and every rival with it. The job is yours!", [true]])
+	check("at 0 every rival gives up and the floor is won", [arena.enemies().size(), arena.finished, arena.won, arena.end_text, results], [0, true, true, "The Owner gave up, and so did every rival in the building.", [true]])
 
 
 func test_dialogue() -> void:
-	var speeches := FloorStory.parse("# A note for the writers\nYou: Hello: there\n\n  The room is quiet.  \nBoss:   Fine.")
-	check("a dialogue: names, narration, notes left out", speeches, [{speaker = "You", text = "Hello: there"}, {speaker = "", text = "The room is quiet."}, {speaker = "Boss", text = "Fine."}])
-	var box := DialogueBox.new("You: Hi.\nThe end.")
+	var speeches := FloorStory.parse("# A note for the writers\nJoona: Hello: there\n\n  The room is quiet.  \nOwner:   Fine.")
+	check("a dialogue: names, narration, notes left out", speeches, [{speaker = "Joona", text = "Hello: there"}, {speaker = "", text = "The room is quiet."}, {speaker = "Owner", text = "Fine."}])
+	var box := DialogueBox.new("Joona: Hi.\nThe end.")
 	var ended := [false]
 	box.finished.connect(func(): ended[0] = true)
 	root.add_child(box)
-	check("the first speech, letter by letter, with a portrait", [box.name_label.text, box.text_label.text, box.is_revealing(), box.portrait.visible], ["You", "Hi.", true, true])
+	check("the first speech, letter by letter, with a portrait", [box.name_label.text, box.text_label.text, box.is_revealing(), box.portrait.visible], ["Joona", "Hi.", true, true])
 	box.advance()
-	check("the first press shows all of it", [box.is_revealing(), box.name_label.text], [false, "You"])
+	check("the first press shows all of it", [box.is_revealing(), box.name_label.text], [false, "Joona"])
 	box.advance()
 	check("the next goes on; narration has no portrait", [box.name_label.text, box.text_label.text, box.portrait.visible], ["", "The end.", false])
 	box.advance()
@@ -1198,6 +1226,156 @@ func test_dialogue() -> void:
 					if speech.speaker != "" and not cast.portraits.has(speech.speaker):
 						unknown.append(speech.speaker)
 	check("everyone who speaks in the stories has a portrait", unknown, [])
+
+
+# ---- Languages ----
+
+const FINNISH := "res://localization/fi.po"
+# The folders whose scripts and scenes the player never sees: their texts aren't translated.
+const UNTRANSLATED_FOLDERS := ["res://tests/", "res://addons/", "res://tools/", "res://.godot/"]
+# Calls whose string arguments are names or messages for developers, not texts for players.
+const NOT_TEXT := ["get_node(", "get_node_or_null(", "has_node(", "push_error(", "push_warning(", "print(", "preload(", "load(", "name = ", "is_action", "has_meta(", "set_meta(", "get_meta("]
+
+
+# Every text a player can see has a Finnish translation, with the same %d and %s in it.
+# The texts are found in the game's scripts (every string that reads like words), its
+# scenes (labels, buttons, stage titles and goals), the modes and the story.
+func test_translations() -> void:
+	var finnish: Translation = load(FINNISH)
+	check("the Finnish translation is loaded with the project", [finnish != null, finnish.locale, ProjectSettings.get_setting("internationalization/locale/translations")], [true, "fi", PackedStringArray([FINNISH])])
+	var missing: Array[String] = []
+	var wrong_format: Array[String] = []
+	var texts := game_texts()
+	for entry in texts:
+		var translated: String = finnish.get_plural_message(entry.text, entry.plural, 2, entry.context) if entry.plural else finnish.get_message(entry.text, entry.context)
+		if translated == "":
+			missing.append("%s%s  (%s)" % ["[%s] " % entry.context if entry.context else "", entry.text, entry.where])
+		elif placeholders(translated) != placeholders(entry.text):
+			wrong_format.append("%s -> %s" % [entry.text, translated])
+	check("texts found to translate", texts.size() > 300, true)
+	check("every text has a Finnish translation", "\n".join(missing), "")
+	check("each translation keeps the %d and %s of its text", "\n".join(wrong_format), "")
+
+
+# The %d and %s in a text, in order.
+func placeholders(text: String) -> Array:
+	var found := []
+	for match in RegEx.create_from_string("%[ds]").search_all(text):
+		found.append(match.get_string())
+	return found
+
+
+# The texts to translate: each {text, plural, context, where}.
+func game_texts() -> Array[Dictionary]:
+	var texts: Array[Dictionary] = []
+	for path in files_in("res://", ".gd"):
+		texts.append_array(script_texts(path))
+	for path in files_in("res://", ".tscn"):
+		var state: SceneState = load(path).get_state()
+		for node in state.get_node_count():
+			for index in state.get_node_property_count(node):
+				var property := state.get_node_property_name(node, index)
+				var value = state.get_node_property_value(node, index)
+				if property in ["text", "tooltip_text", "title", "goal_name"] and value is String and (reads_like_words(value) or property == "goal_name" and value != ""):
+					texts.append({text = value, plural = "", context = "goal" if property == "goal_name" else "", where = path})
+	for stage in stages:
+		texts.append({text = StageList.english_title(stage), plural = "", context = "", where = stage.resource_path})
+	for mode in root.get_node("App").MODES.values():
+		texts.append({text = mode.title, plural = "", context = "", where = mode.resource_path})
+		texts.append({text = mode.description, plural = "", context = "", where = mode.resource_path})
+	for stage in stages:
+		var story := FloorStory.of(stage)
+		for dialogue in [story.before, story.coworker, story.after]:
+			for speech in FloorStory.parse(dialogue):
+				texts.append({text = speech.text, plural = "", context = "", where = story.resource_path})
+				if speech.speaker != "":
+					texts.append({text = speech.speaker, plural = "", context = "", where = story.resource_path})
+	return texts
+
+
+# The texts in a script: every string that reads like words, except names and messages for
+# developers (see NOT_TEXT) and those on a line marked "not translated". The two texts of
+# tr_n() are one plural entry.
+func script_texts(path: String) -> Array[Dictionary]:
+	var texts: Array[Dictionary] = []
+	var strings := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var plurals := RegEx.create_from_string("tr_n\\(\"([^\"]*)\",\\s*\"([^\"]*)\"")
+	var number := 0
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		number += 1
+		var code := line.strip_edges()
+		if code.begins_with("#") or code.to_lower().contains("not translated"):
+			continue
+		var plural_texts := []
+		for match in plurals.search_all(line):
+			texts.append({text = match.get_string(1), plural = match.get_string(2), context = "", where = "%s:%d" % [path, number]})
+			plural_texts.append_array([match.get_string(1), match.get_string(2)])
+		for match in strings.search_all(line):
+			var text := match.get_string(1).c_unescape()
+			var before := line.substr(0, match.get_start())
+			if before.count("\"") % 2 == 1 or "#" in before.replace("\"#\"", ""):
+				continue
+			if text in plural_texts or not reads_like_words(text) or NOT_TEXT.any(func(call): return before.ends_with(call) or before.strip_edges().ends_with(call.strip_edges())):
+				continue
+			texts.append({text = text, plural = "", context = "", where = "%s:%d" % [path, number]})
+	return texts
+
+
+# Words, not a name in the code: a letter and a space, or a capitalized word.
+func reads_like_words(text: String) -> bool:
+	if "://" in text or text.begins_with("res:") or text.begins_with("user:"):
+		return false
+	if " " in text.strip_edges():
+		return RegEx.create_from_string("[A-Za-z]{2}").search(text) != null
+	return RegEx.create_from_string("^[A-Z][a-z]+[^/_.]*$").search(text) != null
+
+
+func files_in(folder: String, extension: String) -> Array[String]:
+	var found: Array[String] = []
+	if folder in UNTRANSLATED_FOLDERS:
+		return found
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(extension):
+			found.append(folder + file)
+	for sub in DirAccess.get_directories_at(folder):
+		found.append_array(files_in(folder + sub + "/", extension))
+	return found
+
+
+# The game in Finnish: the objective and its goal in their Finnish forms, cards, the story,
+# and the menu and settings switching the language.
+func test_finnish() -> void:
+	var app := root.get_node("App")
+	SaveData.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.read_again()
+	check("the game starts in English", [SaveData.language, TranslationServer.get_locale()], ["en", "en"])
+	app.set_language("fi")
+	check("Finnish is chosen and saved", [TranslationServer.get_locale(), SaveData.language], ["fi", "fi"])
+	SaveData.read_again()
+	check("the saved language is remembered", SaveData.language, "fi")
+	setup(Vector2i(1, 1), [])
+	arena.goal_name = "server"
+	arena.add(Goal.new(Vector2i(4, 4)))
+	arena.add(Keycard.new(Vector2i(2, 2)))
+	arena.view.refresh()
+	check("the objective with its goal and key in Finnish", arena.view.status_label.text, "Hae avainkortti ja mene sitten palvelimelle.")
+	check("the abilities and prompt", ability_line().split("\n")[0].begins_with("> [1] Liiku / Tönäise   [2] Heitä paperit"), true)
+	check("a card", [arena.player.card().title, arena.player.abilities[3].card().text.ends_with("Jäähtymisaika: 3 vuoroa.")], ["Joona", true])
+	check("the floor names", [StageList.stage_title(stages[0]), StageList.stage_title(stages[-1])], ["Aula", "Ylin kerros"])
+	var box := DialogueBox.new("Rival: Hand over that application! There's only one job!")
+	root.add_child(box)
+	check("the story", [box.name_label.text, box.text_label.text], ["Kilpailija", "Anna se hakemus tänne! Työpaikkoja on vain yksi!"])
+	box.free()
+	var menu = load("res://menu/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	check("the menu", menu.main_box.get_children().slice(1, 4).map(func(button): return button.text), ["Tarina", "Speedrun", "Hardcore"])
+	menu.show_mode(app.MODES.story)
+	app.set_language("en")
+	check("a change of language builds the menu again, on the same page", [menu.mode_title.text, menu.mode_screen.visible, menu.main_box.get_children()[1].text], ["Story", true, "Story"])
+	menu.free()
+	check("back in English", [TranslationServer.get_locale(), arena.player.card().title], ["en", "Joona"])
+	DirAccess.remove_absolute(SaveData.path)
 
 
 func test_stage_list() -> void:
@@ -1352,7 +1530,7 @@ func restore(saved: Dictionary) -> void:
 func test_save_data() -> void:
 	SaveData.path = "user://test_save.cfg"
 	DirAccess.remove_absolute(SaveData.path)
-	SaveData.reload()
+	SaveData.read_again()
 	check("a fresh save", [SaveData.cleared_count(stages), SaveData.next_floor(stages), SaveData.is_unlocked(stages, 0), SaveData.is_unlocked(stages, 1), SaveData.intro_seen], [0, 0, true, false, false])
 	check("a first clear is a best", SaveData.record_clear(stages[0], 9), true)
 	check("more turns is not", [SaveData.record_clear(stages[0], 12), SaveData.best(stages[0])], [false, 9])
@@ -1361,16 +1539,71 @@ func test_save_data() -> void:
 	SaveData.intro_seen = true
 	SaveData.music_volume = 0.25
 	SaveData.save()
-	SaveData.reload()
+	SaveData.read_again()
 	check("the file keeps the floors and settings", [SaveData.best(stages[0]), SaveData.is_cleared(stages[1]), SaveData.intro_seen, SaveData.music_volume], [7, false, true, 0.25])
 	for stage in stages:
 		SaveData.record_clear(stage, 5)
 	check("every floor cleared", [SaveData.cleared_count(stages), SaveData.next_floor(stages)], [stages.size(), -1])
 	SaveData.reset_progress()
-	SaveData.reload()
+	SaveData.read_again()
 	check("reset forgets the floors, keeps the settings", [SaveData.cleared_count(stages), SaveData.intro_seen, SaveData.music_volume], [0, false, 0.25])
 	var app := root.get_node("App")
 	check("volume 0 is silent, 1 is full", [app.volume_db(0.0), app.volume_db(1.0)], [-80.0, 0.0])
+
+
+func times(table: String) -> Array:
+	return SaveData.scores(table).map(func(score): return score.seconds)
+
+
+func floors_and_turns(table: String) -> Array:
+	return SaveData.scores(table).map(func(score): return [score.floors, score.turns])
+
+
+# The high score tables: best first, ten at most, a tie below the score it ties with; the
+# name is cleaned up, remembered for the next score, and saved with the tables.
+func test_high_scores() -> void:
+	SaveData.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.read_again()
+	var speedrun := SaveData.SPEEDRUN
+	var hardcore := SaveData.HARDCORE
+	check("no high scores at first", [SaveData.scores(speedrun), SaveData.scores(hardcore), SaveData.player_name], [[], [], "Joona"])
+	var places := [90.0, 60.0, 120.0, 60.0].map(func(seconds): return SaveData.add_speedrun_score(seconds, 5, 40))
+	check("speedruns rank by time; a tie goes below the earlier one", [places, times(speedrun)], [[0, 0, 2, 1], [60.0, 60.0, 90.0, 120.0]])
+	check("a score: who, what and when", SaveData.scores(speedrun)[0], {"name": "Joona", "floors": 5, "turns": 40, "seconds": 60.0, "date": Time.get_date_string_from_system()})
+	for index in 6:
+		SaveData.add_speedrun_score(100.0, 5, 40)
+	check("ten scores at most: a slower run doesn't make it", [SaveData.scores(speedrun).size(), SaveData.add_speedrun_score(200.0, 5, 40), SaveData.scores(speedrun).size()], [10, -1, 10])
+	check("a faster one does, and the slowest drops out", [SaveData.add_speedrun_score(30.0, 5, 40), SaveData.scores(speedrun).size(), times(speedrun)[0], times(speedrun)[-1]], [0, 10, 30.0, 100.0])
+
+	check("a hardcore run that cleared nothing has no score", [SaveData.add_hardcore_score(0, 5), SaveData.scores(hardcore)], [-1, []])
+	places = [[3, 50], [3, 40], [5, 100], [3, 40]].map(func(run): return SaveData.add_hardcore_score(run[0], run[1]))
+	check("hardcore runs rank by floors, then by fewer turns", [places, floors_and_turns(hardcore)], [[0, 0, 0, 2], [[5, 100], [3, 40], [3, 40], [3, 50]]])
+
+	SaveData.rename_score(hardcore, 1, "  Ritva\nfrom Mail ")
+	check("a name, cleaned up and remembered", [SaveData.scores(hardcore)[1].name, SaveData.player_name], ["Ritva from Mail", "Ritva from Mail"])
+	check("names: no longer than 16 characters, and never empty", [SaveData.clean_name("A very long name indeed"), SaveData.clean_name("   ")], ["A very long name", "Joona"])
+	SaveData.rename_score(hardcore, 10, "Nobody")
+	check("a place not in the table changes nothing", SaveData.player_name, "Ritva from Mail")
+	SaveData.add_hardcore_score(1, 9)
+	check("the next score is under the last name", SaveData.scores(hardcore)[-1].name, "Ritva from Mail")
+	var saved := [SaveData.scores(speedrun).duplicate(true), SaveData.scores(hardcore).duplicate(true)]
+	SaveData.read_again()
+	check("the file keeps the tables and the name", [SaveData.scores(speedrun), SaveData.scores(hardcore), SaveData.player_name], saved + ["Ritva from Mail"])
+	SaveData.reset_progress()
+	SaveData.read_again()
+	check("reset forgets the scores, keeps the name", [SaveData.scores(speedrun), SaveData.scores(hardcore), SaveData.player_name], [[], [], "Ritva from Mail"])
+
+	# A save from before the high scores: its records become the first scores.
+	var old := ConfigFile.new()
+	old.set_value("records", "speedrun_best", 75.5)
+	old.set_value("records", "hardcore_best", 4)
+	old.save(SaveData.path)
+	SaveData.read_again()
+	check("old records carry over", [SaveData.scores(speedrun), SaveData.scores(hardcore)], [[SaveData.score_of("Joona", 0, -1, 75.5, "")], [SaveData.score_of("Joona", 4, -1, 0.0, "")]])
+	check("a run with known turns ranks above an old record with as many floors", SaveData.add_hardcore_score(4, 30), 0)
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.read_again()
 
 
 func game_text(game) -> Array:
@@ -1382,6 +1615,10 @@ func game_text(game) -> Array:
 
 func dialog_buttons(game) -> Array:
 	return game.dialog.buttons.get_children().map(func(button): return button.text)
+
+
+func dialog_button(game, text: String) -> Button:
+	return game.dialog.buttons.get_children().filter(func(button): return button.text == text)[0]
 
 
 func floor_name(index: int, count := stages.size()) -> String:
@@ -1426,7 +1663,7 @@ func test_game() -> void:
 	arena = null
 	SaveData.path = "user://test_save.cfg"
 	DirAccess.remove_absolute(SaveData.path)
-	SaveData.reload()
+	SaveData.read_again()
 	await test_story_mode()
 	await test_speedrun_mode()
 	await test_hardcore_mode()
@@ -1451,7 +1688,7 @@ func test_story_mode() -> void:
 
 	wait_turn(game)
 	await end_combat(game, false)
-	check("caught: the losing turn can be taken back", [game_text(game), dialog_buttons(game)], [[0, floor_name(0), "Caught!"], ["Undo last turn", "Start again (R)", "Main menu"]])
+	check("caught: the losing turn can be taken back", [game_text(game), dialog_buttons(game)], [[0, floor_name(0), "Caught!"], ["Undo last turn", "Restart floor (R)", "Main menu"]])
 	game.take_back()
 	check("taken back: the turn before it, and the floor goes on", [game.dialog, game.turn_label.text, game.arena.finished], [null, "Turn 1", false])
 	await end_combat(game, false)
@@ -1469,7 +1706,7 @@ func test_story_mode() -> void:
 	game.arena.turns_taken = 4
 	await end_combat(game, true)
 	game.dialogue.close()
-	check("a better clear", [game.dialog.text_label.text, SaveData.best(stages[0])], ["Test ending. Cleared in 4 turns. A new best!", 4])
+	check("a better clear", [game.dialog.text_label.text, SaveData.best(stages[0])], ["Test ending. Cleared in 4 turns. New personal best!", 4])
 	game.next_floor()
 	await process_frame
 	check("next floor, with its story", [game_text(game), game.arena.objective_text(), game.arena.enemies().size(), game.turn_label.text, telling(game) != ""], [[1, floor_name(1), ""], "Reach the stairs.", 2, "Turn 1", true])
@@ -1483,10 +1720,10 @@ func test_story_mode() -> void:
 
 	game = start_game("story", stages.size() - 1)
 	game.dialogue.close()
-	check("starts on the floor asked for: the boss's", [game_text(game), game.turn_label.text, game.arena.objective_text()], [[stages.size() - 1, floor_name(stages.size() - 1), ""], "Turn 1", "Make the boss give up."])
+	check("starts on the floor asked for: the boss's", [game_text(game), game.turn_label.text, game.arena.objective_text()], [[stages.size() - 1, floor_name(stages.size() - 1), ""], "Turn 1", "Make the Owner give up."])
 	await end_combat(game, true)
 	game.dialogue.close()
-	check("clearing the last floor ends the game", game_text(game)[2], "You got the job!")
+	check("clearing the last floor ends the game", game_text(game)[2], "Kela is taken apart!")
 	game.free()
 
 
@@ -1502,18 +1739,31 @@ func test_speedrun_mode() -> void:
 	await end_combat(game, true)
 	check("a cleared floor goes straight on", [game.stage, game.dialog, game.floor_label.text], [1, null, "Floor 2 of 5: Break room"])
 	await end_combat(game, false)
-	check("caught: start again, no taking back", [game_text(game)[2], dialog_buttons(game)], ["Caught!", ["Start again (R)", "Main menu"]])
+	check("caught: restart the floor or the whole run, no taking back", [game_text(game)[2], dialog_buttons(game)], ["Caught!", ["Restart floor (R)", "Restart speedrun", "Main menu"]])
+	check("and it says so", game.dialog.text_label.text.ends_with(" Restart the floor, or restart the whole speedrun."), true)
 	var time_before: float = game.run_time
 	game.restart()
 	check("starting again keeps the clock", [game.stage, game.run_time >= time_before, game.clock_running], [1, true, true])
 	game.open_pause_menu()
 	check("pausing hides the board", [game.arena.visible, paused], [false, true])
+	check("the pause menu can restart the floor or the whole run", ["Restart floor", "Restart speedrun"].all(func(text): return dialog_buttons(game).has(text)), true)
 	game.close_dialog()
 	check("resuming shows it", game.arena.visible, true)
+	game.run_turns = 3
+	await end_combat(game, false)
+	dialog_button(game, "Restart speedrun").pressed.emit()
+	check("caught, restart speedrun: floor 1, clock and turns back at 0", [game.stage, game.dialog, paused, game.run_time < 1.0, game.run_turns, game.clock_running], [0, null, false, true, 0, true])
+	game.run_time = 61.5
 	game.stage = 4
 	game.start_stage()
 	await end_combat(game, true)
-	check("the last floor ends the run with its time", [game_text(game)[2], game.clock_running, SaveData.speedrun_best == game.run_time, game.dialog.text_label.text.begins_with("5 floors in 1:0")], ["Speedrun finished!", false, true, true])
+	check("the last floor ends the run with its time", [game_text(game)[2], game.clock_running, SaveData.speedrun_best == game.run_time, game.dialog.text_label.text.begins_with("5 floors in 1:0")], ["Speedrun complete!", false, true, true])
+	var field: LineEdit = game.dialog.find_child("NameField", true, false)
+	var score: Dictionary = SaveData.scores(SaveData.SPEEDRUN)[0]
+	check("the run makes the high scores: its place, and a field for the name", [game.dialog.text_label.text.ends_with("\n\nNew high score: #1!"), field.text if field else null, score.seconds == game.run_time, score.turns, score.floors], [true, "Joona", true, game.run_turns, 5])
+	field.text = "Speedy"
+	field.text_changed.emit(field.text)
+	check("the name is saved as it is typed", [SaveData.scores(SaveData.SPEEDRUN)[0].name, SaveData.player_name], ["Speedy", "Speedy"])
 	game.start_over()
 	check("run again: from floor 1 with the clock at 0", [game.stage, game.dialog, game.run_time < 1.0], [0, null, true])
 	game.free()
@@ -1529,10 +1779,13 @@ func test_hardcore_mode() -> void:
 	check("cleared: on to the next floor, no playing it again", [game_text(game)[2], dialog_buttons(game)], ["Floor cleared!", ["Next floor", "Main menu"]])
 	game.next_floor()
 	await end_combat(game, false)
-	check("caught: the run is over", [game_text(game)[2], dialog_buttons(game), game.dialog.text_label.text], ["Caught!", ["Start over from floor 1", "Main menu"], "Test ending. The run is over: 1 of %d floors cleared. A new record!" % stages.size()])
-	check("the record is saved", SaveData.hardcore_best, 1)
+	check("caught: the run is over", [game_text(game)[2], dialog_buttons(game), game.dialog.text_label.text], ["Caught!", ["Start over from floor 1", "Main menu"], "Test ending. The run is over. You cleared 1 of %d floors. New record!\n\nNew high score: #1!" % stages.size()])
+	var field: LineEdit = game.dialog.find_child("NameField", true, false)
+	check("the record is saved, and the run makes the high scores under the last name", [SaveData.hardcore_best, floors_and_turns(SaveData.HARDCORE), field.text if field else null], [1, [[1, 1]], "Speedy"])
 	game.start_over()
-	check("start over from floor 1", [game.stage, game.dialog], [0, null])
+	check("start over from floor 1", [game.stage, game.dialog, game.run_turns], [0, null, 0])
+	await end_combat(game, false)
+	check("caught on floor 1: no high score", [game.dialog.text_label.text.contains("high score"), game.dialog.find_child("NameField", true, false) == null, SaveData.scores(SaveData.HARDCORE).size()], [false, true, 1])
 	game.free()
 
 
@@ -1540,7 +1793,7 @@ func test_main_menu() -> void:
 	var menu = load("res://menu/main_menu.tscn").instantiate()
 	root.add_child(menu)
 	check("the menu continues the story from the first floor not cleared", [menu.continue_button.visible, menu.continue_button.text], [true, "Continue: floor 2, %s" % StageList.stage_title(stages[1])])
-	check("a button for each mode", menu.main_box.get_children().map(func(button): return button.text).slice(1, 4), ["Story", "Speedrun", "Hardcore"])
+	check("a button for each mode", menu.main_box.get_children().slice(1, 4).map(func(button): return button.text), ["Story", "Speedrun", "Hardcore"])
 	var app := root.get_node("App")
 	menu.show_mode(app.MODES.speedrun)
 	check("a mode's page: its record and how to start it", [menu.mode_title.text, menu.mode_record.text, menu.mode_buttons.get_children().map(func(button): return button.text)], ["Speedrun", "Best run: %s" % SaveData.clock(SaveData.speedrun_best), ["Start", "Back"]])
@@ -1552,4 +1805,221 @@ func test_main_menu() -> void:
 	var floor_buttons: Array = menu.floor_grid.get_children()
 	check("cleared and open floors can be picked, the rest are locked", floor_buttons.map(func(button): return button.disabled), range(stages.size()).map(func(index): return index > 1 and index != stages.size() - 1))
 	check("a floor button", floor_buttons[0].text, "1. %s\nCleared in 4 turns" % StageList.stage_title(stages[0]))
+	test_high_scores_page(menu)
 	menu.free()
+
+
+# The builds: none carries the tests, the phone app may reach the online high scores, and the
+# HTML version runs on any web host (without threads, which need special headers).
+func test_export_presets() -> void:
+	var presets := ConfigFile.new()
+	check("the export presets read", presets.load("res://export_presets.cfg"), OK)
+	var found := {}
+	for section in presets.get_sections():
+		if section.ends_with(".options"):
+			continue
+		var options := section + ".options"
+		found[presets.get_value(section, "name")] = [presets.get_value(section, "exclude_filter"), presets.get_value(section, "export_path")]
+		match presets.get_value(section, "platform"):
+			"Android":
+				check("the phone app may use the internet", presets.get_value(options, "permissions/internet"), true)
+			"Web":
+				check("the HTML version has no threads", presets.get_value(options, "variant/thread_support"), false)
+				check("the HTML version has textures for phones too", [presets.get_value(options, "vram_texture_compression/for_desktop"), presets.get_value(options, "vram_texture_compression/for_mobile")], [true, true])
+	check("every build, without the tests", found, {
+		"Windows Desktop": ["tests/*", "../build/Kela-rotta.exe"],
+		"Android": ["tests/*", "../build/Kela-rotta.apk"],
+		"Linux": ["tests/*", "../build/Kela-rotta.x86_64"],
+		"Web": ["tests/*", "../build/web/index.html"],
+	})
+	var app = root.get_node("App")
+	check("not in a browser here, so the game has a Quit button", [app.is_web(), app.can_quit()], [false, true])
+
+
+func cell_texts(row: Node) -> Array:
+	return row.get_children().map(func(cell): return cell.text)
+
+
+func test_high_scores_page(menu) -> void:
+	var buttons: Array = menu.main_box.get_children().slice(4).map(func(row): return cell_texts(row))
+	check("high scores, how to play, settings and quit in pairs", buttons, [["High scores", "How to play"], ["Settings", "Quit"]])
+	menu.show_scores()
+	var tabs: Array = menu.score_tab_buttons.values()
+	var score: Dictionary = SaveData.scores(SaveData.SPEEDRUN)[0]
+	check("the speedrun table first: place, name, time, turns and date", [menu.scores_screen.visible, menu.main_screen.visible, tabs.map(func(tab): return tab.button_pressed), cell_texts(menu.score_header.get_child(0)), menu.score_rows.get_children().map(func(row): return cell_texts(row))], [true, false, [true, false, false], ["#", "Name", "Time", "Turns", "Date"], [["1", "Speedy", SaveData.clock(score.seconds), str(score.turns), score.date]]])
+	menu.show_scores(SaveData.HARDCORE)
+	check("hardcore: floors in place of the time", [tabs.map(func(tab): return tab.button_pressed), cell_texts(menu.score_header.get_child(0))[2], cell_texts(menu.score_rows.get_child(0)).slice(0, 4)], [[false, true, false], "Floors", ["1", "Speedy", "1", "1"]])
+	menu.show_scores("story")
+	var rows: Array = menu.score_rows.get_children().map(func(row): return cell_texts(row))
+	check("story: the fewest turns on each floor", [cell_texts(menu.score_header.get_child(0)), rows.size(), rows[0], rows[2]], [["#", "Floor", "Turns"], stages.size(), ["1", StageList.stage_title(stages[0]), "4"], ["3", StageList.stage_title(stages[2]), "-"]])
+	for stage in stages:
+		if not SaveData.is_cleared(stage):
+			SaveData.record_clear(stage, 10)
+	menu.show_scores("story")
+	check("every floor cleared: their total", cell_texts(menu.score_rows.get_children()[-1]), ["", "Total", str(stages.reduce(func(total, stage): return total + SaveData.best(stage), 0))])
+	SaveData.reset_progress()
+	menu.show_scores(SaveData.SPEEDRUN)
+	check("an empty table says so", [menu.score_rows.get_child_count(), menu.score_rows.get_child(0).text], [1, "No scores yet."])
+	menu.show_main()
+	check("back to the main page", [menu.scores_screen.visible, menu.main_screen.visible], [false, true])
+
+
+func online() -> Node:
+	# The autoload's name isn't known yet when this script is compiled.
+	return root.get_node("Online")
+
+
+func frames(count := 3) -> void:
+	for i in count:
+		await process_frame
+
+
+func test_online_scores() -> void:
+	SaveData.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(SaveData.path)
+	SaveData.read_again()
+	var site = online()
+	var run := SaveData.score_of("Oona", 5, 42, 61.5, "2026-12-17")
+	check("no project: no online high scores, and nothing is sent", [site.available(), await site.best(SaveData.SPEEDRUN)], [false, null])
+	site.send(SaveData.SPEEDRUN, run)
+	check("nor kept to send", SaveData.online_unsent, [])
+
+	# What is stored, and how it is sorted.
+	var hardcore := func(floors: int, turns: int): return site.rank_of(SaveData.HARDCORE, SaveData.score_of("", floors, turns, 0.0, ""))
+	check("speedruns sort by time; hardcore runs by more floors, then fewer turns", [site.rank_of(SaveData.SPEEDRUN, run), hardcore.call(12, 400) < hardcore.call(11, 10), hardcore.call(5, 30) < hardcore.call(5, 31)], [61.5, true, true])
+	var document: Dictionary = site.document_of(SaveData.SPEEDRUN, run)
+	check("a run as a document", document.fields, {"name": {"stringValue": "Oona"}, "floors": {"integerValue": "5"}, "turns": {"integerValue": "42"}, "seconds": {"doubleValue": 61.5}, "date": {"stringValue": "2026-12-17"}, "rank": {"doubleValue": 61.5}})
+	document.name = "projects/p/databases/(default)/documents/speedrun/abc123"
+	var back: Dictionary = site.score_of(JSON.parse_string(JSON.stringify(document)))
+	check("and back, with its id", back, SaveData.score_of("Oona", 5, 42, 61.5, "2026-12-17").merged({"id": "abc123"}))
+	check("a document with a field missing is skipped", site.score_of({"fields": {"name": {"stringValue": "X"}}}), {})
+	var id: String = site.new_id()
+	check("ids: 20 letters and digits, a new one each time", [id.length(), id.is_valid_identifier() or id.is_valid_int() or id.length() == 20, id != site.new_id()], [20, true, true])
+
+	# Sending.
+	site.project = "test-project"
+	net.requests.clear()
+	net.reply(200, "{}")
+	site.send(SaveData.SPEEDRUN, run)
+	await frames()
+	var sent: Dictionary = net.requests[0]
+	var sent_id: String = sent.url.get_slice("documentId=", 1)
+	check("a run is sent to its table, under an id of its own", [sent.url.get_slice("?", 0), sent.method, sent_id.length(), sent.body.fields.name], ["https://firestore.googleapis.com/v1/projects/test-project/databases/(default)/documents/speedrun", HTTPClient.METHOD_POST, 20, {"stringValue": "Oona"}])
+	check("and remembered as this device's", [SaveData.online_unsent, SaveData.online_mine, site.is_mine({"id": sent_id}), site.is_mine({"id": "someone"})], [[], [sent_id], true, false])
+	net.reply(0)
+	site.send(SaveData.HARDCORE, SaveData.score_of("Oona", 3, 50, 0.0, "2026-12-17"))
+	await frames()
+	SaveData.read_again()
+	check("no internet: the run waits in the save file", [SaveData.online_unsent.size(), SaveData.online_unsent[0].table, SaveData.online_unsent[0].score.floors], [1, SaveData.HARDCORE, 3])
+	net.requests.clear()
+	net.reply(503)
+	await site.send_unsent()
+	check("the server busy: it still waits", SaveData.online_unsent.size(), 1)
+	net.reply(200, "{}")
+	await site.send_unsent()
+	check("then it is sent, with the same id", [SaveData.online_unsent, net.requests[-1].url == net.requests[0].url, SaveData.online_mine.size()], [[], true, 2])
+	net.reply(409)
+	site.send(SaveData.SPEEDRUN, run)
+	await frames()
+	net.reply(400)
+	site.send(SaveData.SPEEDRUN, run)
+	await frames()
+	check("stored already counts as sent; a refused run is dropped", [SaveData.online_unsent, SaveData.online_mine.size()], [[], 3])
+	SaveData.share_online = false
+	net.requests.clear()
+	site.send(SaveData.SPEEDRUN, run)
+	await frames()
+	check("sending turned off: nothing is sent or kept", [net.requests, SaveData.online_unsent], [[], []])
+	SaveData.share_online = true
+
+	# Reading the best runs.
+	var stored := []
+	for index in 3:
+		var doc: Dictionary = site.document_of(SaveData.SPEEDRUN, SaveData.score_of("P%d" % index, 5, 40 + index, 60.0 + index, "2026-12-1%d" % index))
+		doc.name = "projects/test-project/databases/(default)/documents/speedrun/" + (sent_id if index == 1 else "id%d" % index)
+		stored.append({"document": doc, "readTime": "2026-12-17T10:00:00Z"})
+	net.requests.clear()
+	net.reply(200, JSON.stringify(stored))
+	var list = await site.best(SaveData.SPEEDRUN)
+	var query: Dictionary = net.requests[0].body.structuredQuery
+	check("the best runs: sorted by rank, at most SHOWN", [net.requests[0].url.ends_with("/documents:runQuery"), query.from, query.orderBy, query.limit], [true, [{"collectionId": "speedrun"}], [{"direction": "ASCENDING", "field": {"fieldPath": "rank"}}], float(site.SHOWN)])
+	check("each with its name, time and id", list.map(func(score): return [score.name, score.seconds, score.id]), [["P0", 60.0, "id0"], ["P1", 61.0, sent_id], ["P2", 62.0, "id2"]])
+	net.reply(200, '[{"readTime": "2026-12-17T10:00:00Z"}]')
+	check("an empty table", await site.best(SaveData.HARDCORE), [])
+	net.reply(0)
+	check("no internet", await site.best(SaveData.HARDCORE), null)
+	net.reply(403, "{}")
+	check("an error", await site.best(SaveData.HARDCORE), null)
+
+	# A finished run is sent once its window closes, under the name typed in it.
+	net.requests.clear()
+	net.reply(200, "{}")
+	var game = start_game("speedrun", 4)
+	game.run_time = 75.25
+	game.run_turns = 33
+	game.speedrun_finished()
+	var field: LineEdit = game.dialog.find_child("NameField", true, false)
+	field.text = "Aino"
+	field.text_changed.emit("Aino")
+	check("nothing sent while the window is open", net.requests, [])
+	game.close_dialog()
+	await frames()
+	var body: Dictionary = net.requests[0].body.fields if net.requests.size() == 1 else {}
+	check("closed: sent under the typed name", [body.get("name"), body.get("seconds"), body.get("turns"), body.get("floors")], [{"stringValue": "Aino"}, {"doubleValue": 75.25}, {"integerValue": "33"}, {"integerValue": "5"}])
+	game.free()
+	net.requests.clear()
+	game = start_game("hardcore")
+	await end_combat(game, false)
+	game.close_dialog()
+	await frames()
+	check("a hardcore run that cleared no floor isn't sent", net.requests, [])
+	game.free()
+
+	# The high scores page.
+	var stored_hardcore := []
+	for index in 2:
+		var doc: Dictionary = site.document_of(SaveData.HARDCORE, SaveData.score_of("H%d" % index, 12 - index, 300, 0.0, "2026-12-17"))
+		doc.name = "x/hardcore/h%d" % index
+		stored_hardcore.append({"document": doc})
+	net.reply(200, JSON.stringify(stored))
+	var menu = load("res://menu/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	menu.show_scores(SaveData.SPEEDRUN)
+	var places: Array = menu.score_place_buttons.values()
+	check("the page: this device first, or online", [menu.score_places.visible, places.map(func(button): return [button.text, button.visible, button.button_pressed])], [true, [["This device", true, true], ["Online", true, false]]])
+	places[1].pressed.emit()
+	check("online: loading first", [menu.score_rows.get_child(0).text, places[1].button_pressed], ["Loading...", true])
+	await frames()
+	var rows: Array = menu.score_rows.get_children()
+	check("then everyone's runs", rows.map(func(row): return cell_texts(row)), [["1", "P0", "1:00.00", "40", "2026-12-10"], ["2", "P1", "1:01.00", "41", "2026-12-11"], ["3", "P2", "1:02.00", "42", "2026-12-12"]])
+	check("this device's highlighted", rows.map(func(row): return row.get_child(1).has_theme_color_override("font_color")), [false, true, false])
+	net.reply(200, JSON.stringify(stored_hardcore))
+	menu.show_scores(SaveData.HARDCORE)
+	await frames()
+	check("the hardcore tab stays online", menu.score_rows.get_children().map(func(row): return cell_texts(row).slice(0, 4)), [["1", "H0", "12", "300"], ["2", "H1", "11", "300"]])
+	net.reply(0)
+	menu.show_scores(SaveData.SPEEDRUN)
+	await frames()
+	check("no internet: it says so", menu.score_rows.get_child(0).text, "The online high scores can't be reached right now.")
+	net.reply(200, JSON.stringify(stored))
+	menu.show_scores(SaveData.HARDCORE)
+	menu.show_scores("story")
+	await frames()
+	check("story: no online table, and a late answer for another tab is dropped", [places.map(func(button): return button.visible), menu.score_rows.get_child_count(), cell_texts(menu.score_header.get_child(0))], [[false, false], stages.size(), ["#", "Floor", "Turns"]])
+	places[0].pressed.emit()
+	menu.show_scores(SaveData.SPEEDRUN)
+	check("back on this device: the speedrun finished above", [cell_texts(menu.score_rows.get_child(0)).slice(0, 3), places[0].button_pressed], [["1", "Aino", "1:15.25"], true])
+	var settings = load("res://menu/settings_panel.gd").new()
+	var share: CheckButton = settings.get_children().filter(func(child): return child is CheckButton and not child == settings.fullscreen)[0]
+	share.button_pressed = false
+	check("the settings turn sending off", SaveData.share_online, false)
+	share.button_pressed = true
+	settings.free()
+	menu.free()
+	site.project = ""
+	menu = load("res://menu/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	check("a game without a project: no switch", menu.score_places.visible, false)
+	menu.free()
+	net.reply(0)
+	DirAccess.remove_absolute(SaveData.path)

@@ -6,7 +6,7 @@
 script = ExtResource("1_mode")
 id = "speedrun"
 title = "Speedrun"
-description = "5 floors against the clock. The clock stops only when you pause. Caught? Start the floor again, the clock keeps running."
+description = "Five floors against the clock. The clock stops only while the game is paused. If you are caught, restart the floor while the clock keeps running, or restart the whole speedrun."
 floors = Array[String](["lobby", "break_room", "elevator_hall", "managers_office", "employment"])
 timed = true
 introduces_pieces = false

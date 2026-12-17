@@ -2,8 +2,9 @@ class_name SaveData
 extends RefCounted
 
 # What the game remembers between runs: which floors the player has cleared in story mode
-# and in how few turns, the speedrun and hardcore records, whether the How to play pages
-# were seen, and the settings. It is kept in one file
+# and in how few turns, the speedrun and hardcore records and high scores, the runs still to
+# be sent online, whether the How to play pages were seen, and the settings (the language
+# among them). It is kept in one file
 # in the player's user folder (see `path`), read on first use and written on every change.
 #
 # Floors are remembered by their scene's path, so reordering the stage list keeps them.
@@ -25,6 +26,32 @@ static var fullscreen := false
 # 0 is silent, 1 is full.
 static var music_volume := 0.6
 static var sound_volume := 0.8
+# The language of the game's texts, as a locale code: "en" or "fi" (see App.LANGUAGES).
+static var language := "en"
+
+# ---- High scores ----
+# The best finished speedruns and hardcore runs, best first, at most HIGH_SCORES of each.
+# Each score is a dictionary: "name" (who played), "seconds" (the run's time; speedruns
+# only), "floors" (floors cleared), "turns" (turns taken on them, -1 if not known) and
+# "date" ("2026-12-17").
+const HIGH_SCORES := 10
+const SPEEDRUN := "speedrun"
+const HARDCORE := "hardcore"
+const NAME_LENGTH := 16
+const DEFAULT_NAME := "Joona" # The hero's name: not translated.
+static var high_scores: Dictionary[String, Array] = {SPEEDRUN: [], HARDCORE: []}
+# The name the last high score was saved under, offered for the next one.
+static var player_name := DEFAULT_NAME
+
+# ---- Online high scores (see the Online autoload) ----
+# Whether finished runs are sent to the online high scores.
+static var share_online := true
+# Finished runs not sent yet, oldest first: each is {"table": SPEEDRUN or HARDCORE, "score":
+# a score with an "id" added}. They are sent when the game can reach the internet.
+static var online_unsent: Array = []
+# The ids of the runs sent from this device, newest last, so the online table can show them.
+const ONLINE_MINE := 100
+static var online_mine: Array = []
 
 
 static func ensure_loaded() -> void:
@@ -45,6 +72,23 @@ static func ensure_loaded() -> void:
 	fullscreen = file.get_value("settings", "fullscreen", false)
 	music_volume = file.get_value("settings", "music_volume", music_volume)
 	sound_volume = file.get_value("settings", "sound_volume", sound_volume)
+	language = file.get_value("settings", "language", language)
+	player_name = file.get_value("settings", "player_name", player_name)
+	for table in high_scores:
+		high_scores[table] = file.get_value("high_scores", table, [])
+	share_online = file.get_value("online", "share", share_online)
+	online_unsent = file.get_value("online", "unsent", [])
+	online_mine = file.get_value("online", "mine", [])
+	carry_over_records()
+
+
+# Saves from before the high scores have records but no tables: each record becomes the
+# first score of its table, under the default name, with its turns not known.
+static func carry_over_records() -> void:
+	if high_scores[SPEEDRUN].is_empty() and speedrun_best > 0.0:
+		high_scores[SPEEDRUN].append(score_of(DEFAULT_NAME, 0, -1, speedrun_best, ""))
+	if high_scores[HARDCORE].is_empty() and hardcore_best > 0:
+		high_scores[HARDCORE].append(score_of(DEFAULT_NAME, hardcore_best, -1, 0.0, ""))
 
 
 static func save() -> void:
@@ -59,10 +103,18 @@ static func save() -> void:
 	file.set_value("settings", "fullscreen", fullscreen)
 	file.set_value("settings", "music_volume", music_volume)
 	file.set_value("settings", "sound_volume", sound_volume)
+	file.set_value("settings", "language", language)
+	file.set_value("settings", "player_name", player_name)
+	for table in high_scores:
+		file.set_value("high_scores", table, high_scores[table])
+	file.set_value("online", "share", share_online)
+	file.set_value("online", "unsent", online_unsent)
+	file.set_value("online", "mine", online_mine)
 	file.save(path)
 
 
-# Forgets the cleared floors, the records and the How to play pages; keeps the settings.
+# Forgets the cleared floors, the records, the high scores and the How to play pages; keeps
+# the settings, and the runs still to be sent online.
 static func reset_progress() -> void:
 	ensure_loaded()
 	best_turns.clear()
@@ -70,11 +122,14 @@ static func reset_progress() -> void:
 	speedrun_best = 0.0
 	hardcore_best = 0
 	hardcore_wins = 0
+	for table in high_scores:
+		high_scores[table] = []
 	save()
 
 
-# Reads the file again from `path`, as on a fresh start. For the tests.
-static func reload() -> void:
+# Reads the file again from `path`, as on a fresh start. For the tests. (Not named reload:
+# SaveData.reload() would reload the script itself, putting `path` back to the default.)
+static func read_again() -> void:
 	loaded = false
 	best_turns.clear()
 	intro_seen = false
@@ -84,6 +139,13 @@ static func reload() -> void:
 	fullscreen = false
 	music_volume = 0.6
 	sound_volume = 0.8
+	language = "en"
+	player_name = DEFAULT_NAME
+	for table in high_scores:
+		high_scores[table] = []
+	share_online = true
+	online_unsent = []
+	online_mine = []
 	ensure_loaded()
 
 
@@ -152,6 +214,80 @@ static func record_hardcore(cleared: int, won: bool) -> bool:
 		hardcore_wins += 1
 	save()
 	return better
+
+
+# ---- High scores ----
+
+static func score_of(player: String, floors: int, turns: int, seconds: float, date: String) -> Dictionary:
+	return {"name": player, "floors": floors, "turns": turns, "seconds": seconds, "date": date}
+
+
+static func scores(table: String) -> Array:
+	ensure_loaded()
+	return high_scores[table]
+
+
+# Adds a finished speedrun under the last name used. Its place in the table counting from
+# 0, or -1 if it isn't fast enough to be in it.
+static func add_speedrun_score(seconds: float, floors: int, turns: int) -> int:
+	return add_score(SPEEDRUN, score_of(player_name, floors, turns, seconds, today()))
+
+
+# Adds a hardcore run that cleared at least one floor. Its place, or -1 (see above).
+static func add_hardcore_score(floors: int, turns: int) -> int:
+	if floors <= 0:
+		return -1
+	return add_score(HARDCORE, score_of(player_name, floors, turns, 0.0, today()))
+
+
+# A new score goes below the scores it ties with: the first to reach it keeps the place.
+static func add_score(table: String, score: Dictionary) -> int:
+	var list := scores(table)
+	var place := list.size()
+	for index in list.size():
+		if beats(table, score, list[index]):
+			place = index
+			break
+	if place >= HIGH_SCORES:
+		return -1
+	list.insert(place, score)
+	list.resize(mini(list.size(), HIGH_SCORES))
+	save()
+	return place
+
+
+# Whether a score ranks above another: a faster speedrun; a hardcore run with more floors,
+# or as many in fewer turns (unknown turns count as the most).
+static func beats(table: String, score: Dictionary, other: Dictionary) -> bool:
+	if table == SPEEDRUN:
+		return score.seconds < other.seconds
+	if score.floors != other.floors:
+		return score.floors > other.floors
+	return known_turns(score) < known_turns(other)
+
+
+static func known_turns(score: Dictionary) -> int:
+	return score.turns if score.turns >= 0 else 1 << 30
+
+
+# Names a score, and remembers the name for the next one. An empty name is the default one.
+static func rename_score(table: String, place: int, player: String) -> void:
+	player = clean_name(player)
+	var list := scores(table)
+	if place < 0 or place >= list.size():
+		return
+	list[place].name = player
+	player_name = player
+	save()
+
+
+static func clean_name(player: String) -> String:
+	player = player.replace("\n", " ").strip_edges().left(NAME_LENGTH).strip_edges()
+	return player if player != "" else DEFAULT_NAME
+
+
+static func today() -> String:
+	return Time.get_date_string_from_system()
 
 
 # Seconds as a clock: "1:05.37".

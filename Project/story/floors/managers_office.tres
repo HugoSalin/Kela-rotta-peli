@@ -4,9 +4,13 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "# Placeholder text: the story is written later. See GUIDE.md, \"Story mode\".
-You: (Placeholder) Floor 8: the manager's office."
-coworker = "# Placeholder text.
-Coworker: (Placeholder) Hi! I work on this floor. I'll have something to say here later."
-after = "# Placeholder text.
-You: (Placeholder) On to the next floor."
+before = "Manager: Ah, the applicant. Your interview begins now.
+Manager: Tell me, why do you want to work for Kela?
+Joona: I want to make a difference.
+Manager: Wrong answer. Nobody makes a difference at Kela. Let's see how you do under stress. Get to the exit, if you can."
+coworker = "Ritva: That manager has never given up on anything. You can't make a manager give up. You can only keep one busy.
+Ritva: Shoving does nothing, and a thrown desk won't even scratch a manager. But paperwork! No manager can say no to paperwork. It keeps one busy for two turns.
+Ritva: A rolling chair works too. Just reach the exit, and the interview is over."
+after = "Manager: Hm. You don't give up. That's the only thing Kela looks for.
+Manager: You are in the final round now. Copy your papers in the copy room, then take them to the hiring office.
+Joona: The copy room, then the hiring office. And then the top floor."

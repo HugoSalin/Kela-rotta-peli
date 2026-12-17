@@ -6,7 +6,7 @@
 script = ExtResource("1_mode")
 id = "story"
 title = "Story"
-description = "Every floor, up to the boss. Talk to the coworkers on the way. Caught? Take the turn back, or start the floor again."
+description = "Follow Joona's climb through Kela, floor by floor, all the way to the Owner. Talk to Ritva along the way. If you are caught, you can undo the turn or restart the floor."
 story = true
 can_take_back = true
 floor_select = true

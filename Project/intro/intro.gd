@@ -31,7 +31,7 @@ func show_page(index: int) -> void:
 		pages.get_child(child).visible = child == page
 	page_label.text = "%d / %d" % [page + 1, pages.get_child_count()]
 	back_button.disabled = page == 0
-	next_button.text = "Start" if is_last_page() else "Next"
+	next_button.text = tr("Start") if is_last_page() else tr("Next")
 
 
 func is_last_page() -> bool:

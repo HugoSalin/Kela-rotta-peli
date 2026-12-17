@@ -4,8 +4,8 @@ extends Entity
 # An item that locks the goal until the player picks it up by ending a turn on its cell.
 # The key card and the documents are keys.
 
-# Its name in the objective text.
-var called := "key"
+# Its name in the objective text, with "the" ("the key card"), in English: title() translates it.
+var called := "the key"
 var body_color := Color.WHITE
 
 
@@ -22,7 +22,7 @@ func take_turn() -> void:
 
 
 func title() -> String:
-	return called
+	return tr(called)
 
 
 func color() -> Color:

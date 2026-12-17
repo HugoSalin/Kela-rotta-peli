@@ -53,21 +53,21 @@ texture_region_size = Vector2i(160, 140)
 0:0/0/custom_data_0 = "cv"
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ealf8"]
-resource_name = "Document: tax card"
+resource_name = "Document: ID card"
 texture = ExtResource("6_mcb1i")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "tax_card"
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bt26y"]
-resource_name = "Coworker (story mode only)"
+resource_name = "Ritva, the ally (story mode only)"
 texture = ExtResource("7_45w38")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0
 0:0/0/custom_data_0 = "coworker"
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vxnk8"]
-resource_name = "Boss"
+resource_name = "The Owner (boss)"
 texture = ExtResource("8_5tpsb")
 texture_region_size = Vector2i(160, 140)
 0:0/0 = 0

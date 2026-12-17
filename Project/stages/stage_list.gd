@@ -64,9 +64,13 @@ func match_folder() -> bool:
 	return changed
 
 
-# The stage's name for players: its Arena's `title`, or else its file name in words
-# ("copy_room.tscn" is "Copy room").
+# The stage's name for players, translated: its Arena's `title`, or else its file name in
+# words ("copy_room.tscn" is "Copy room").
 static func stage_title(stage: PackedScene) -> String:
+	return TranslationServer.translate(english_title(stage))
+
+
+static func english_title(stage: PackedScene) -> String:
 	var state := stage.get_state()
 	for index in state.get_node_property_count(0):
 		if state.get_node_property_name(0, index) == "title" and state.get_node_property_value(0, index) != "":

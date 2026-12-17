@@ -77,15 +77,15 @@ theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="Center/Panel/Margin/Rows/Pages/Findajob/Words"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-text = "Find a job"
+text = "The climb"
 
 [node name="Text" type="Label" parent="Center/Panel/Margin/Rows/Pages/Findajob/Words"]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "You are a rat on benefits, carrying a job application form. Kela says: find a job.
+text = "You are Joona, a rat on benefits with a job application, climbing Kela's head office to the top floor.
 
-Each floor of the office has an objective, shown at the top of the screen. Often it is to reach the goal, the blue outline. Win a floor and you go up to the next one."
+Each floor has an objective, shown at the top of the screen. Usually it is to reach the goal, marked by a yellow arrow and a blue ring. Clear a floor to move up to the next one."
 autowrap_mode = 3
 
 [node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Findajob"]
@@ -113,11 +113,11 @@ text = "Your turn"
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "On your turn, choose an ability with its button or number key (1 to 4), then pick a green cell: click it, or move the cursor with WASD and press Enter.
+text = "On your turn, choose an ability with its button or number key (1 to 4), then select a green cell: click it, or move the cursor with W, A, S and D and press Enter.
 
-Move / Shove (1) steps to a cell next to you. Pick your own cell to wait.
+Move / Shove (1) takes you to a neighboring cell. Select your own cell to wait a turn.
 
-Pan the view with the arrow keys or by dragging with the right mouse button. C brings it back to you."
+Pan the view with the arrow keys or by dragging with the right mouse button. Press C to recenter it."
 autowrap_mode = 3
 
 [node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Yourturn"]
@@ -145,9 +145,9 @@ text = "Rivals"
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Other job-seekers want your form. After each of your turns, every rival takes a step toward you.
+text = "The other job seekers want your application. After each of your turns, every rival takes a step toward you.
 
-If a rival starts its turn next to you, it takes your form and you start the floor again. Never end your turn right next to one."
+If a rival starts its turn next to you, it grabs your application and you must restart the floor. Never end your turn next to a rival."
 autowrap_mode = 3
 
 [node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Rivals"]
@@ -175,9 +175,9 @@ text = "Dashes"
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Every few turns a rival dashes two cells in a straight line. A yellow ring and line warn you a turn ahead.
+text = "Every few turns, a rival dashes two cells in a straight line. A yellow ring and line warn you one turn ahead.
 
-The red cells are where the dash will catch you: its line and the cells around where it lands. Be off them when your turn ends."
+The red cells show where the dash will catch you: along its line and around the cell where it lands. Make sure you are off them when your turn ends."
 autowrap_mode = 3
 
 [node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Dashes"]
@@ -205,9 +205,9 @@ text = "Fight back"
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Shove a rival next to you with Move / Shove: it is pushed back and stunned for a turn. Shoved into something, it is stunned longer and loses a dot.
+text = "Use Move / Shove on a rival next to you to push it back and stun it for a turn. If it is shoved into something, it is stunned for longer and loses a dot.
 
-The dots are its motivation; with none left it gives up. You can also throw paperwork at it from a distance (2), throw a desk on it (3) or dash through it (4)."
+The dots are its motivation. When they run out, it gives up. You can also throw paperwork from a distance (2), throw a desk onto it (3) or dash over it (4)."
 autowrap_mode = 3
 
 [node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Fightback"]
@@ -235,9 +235,9 @@ text = "The office"
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Floors hold more: desks, pillars, office chairs, wet floor, key cards, elevators that bring new rivals and more.
+text = "The floors hold more: desks, pillars, office chairs, wet floors, key cards, elevators that bring in new rivals, and more.
 
-Before a floor starts, a card explains each thing you haven't met yet. The ? next to an ability explains it."
+Before a floor starts, a card explains anything you have not met yet. The ? button next to an ability explains what it does."
 autowrap_mode = 3
 
 [node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Theoffice"]
