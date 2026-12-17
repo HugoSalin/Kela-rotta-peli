@@ -46,7 +46,8 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
   music and sound volumes.
 - **Saved progress**: cleared floors, best turn counts, the mode records and the settings are kept in
   `save.cfg` in the game's user folder (on Windows,
-  `%APPDATA%\Godot\app_userdata\Kela-rotta`). Settings > Reset progress clears the floors.
+  `%APPDATA%\Godot\app_userdata\Kela-rotta`; on Linux,
+  `~/.local/share/godot/app_userdata/Kela-rotta`). Settings > Reset progress clears the floors.
   Floors are remembered by file name, so reordering the stage list keeps them; renaming
   a stage file forgets that floor's progress.
 - **Sounds**: the files in `audio/`. Replace a `.wav` with your own under the same name.
@@ -141,12 +142,14 @@ count, and the English stays in the code. A text in quotes that must not be tran
 (a file name, a key's name) gets the comment `# Not translated.` on its line, or the
 tests ask for its Finnish.
 
-## Build for Windows and Android
+## Build for Windows, Linux and Android
 
 Install the Godot 4.7.1 export templates (Editor > Manage Export Templates), then
 **Project > Export**:
 
 - **Windows Desktop** makes `build/Kela-rotta.exe`, one file with everything in it.
+- **Linux** makes `build/Kela-rotta.x86_64`, likewise one file, for 64-bit PCs. Pack it in
+  a `.tar.gz` to share it, so it keeps its permission to run.
 - **Android** makes `build/Kela-rotta.apk` for phones and tablets (64-bit ARM, Android 7
   or later), shown in landscape. It needs the Android SDK and Java 17 or later: set their
   folders in Editor Settings > Export > Android. Godot signs a debug build with its own

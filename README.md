@@ -14,8 +14,10 @@ is going to take Kela apart from the inside.
 3. Open Godot, click **Import**, and pick `Project/project.godot`.
 4. Press **F5** to play.
 
-To play without Godot, run the Windows build (`Kela-rotta.exe`), or install the Android
-build (`Kela-rotta.apk`) on a phone or tablet. Progress is saved on the device.
+To play without Godot, run the Windows build (`Kela-rotta.exe`) or the Linux build
+(`Kela-rotta.x86_64`, 64-bit; unpack it and run it, or `chmod +x` it first if it lost its
+permission to run), or install the Android build (`Kela-rotta.apk`) on a phone or tablet.
+Progress is saved on the device.
 
 ## Playing
 
@@ -41,11 +43,12 @@ With the Godot 4.7.1 export templates installed (Editor > Manage Export Template
 
 ```
 godot --headless --path Project --export-release "Windows Desktop" ../build/Kela-rotta.exe
+godot --headless --path Project --export-release "Linux" ../build/Kela-rotta.x86_64
 godot --headless --path Project --export-release "Android" ../build/Kela-rotta.apk
 ```
 
 Android also needs the Android SDK and a Java JDK (set in Editor Settings > Export >
-Android) and a signing key; see "Build for Windows and Android" in the Project Guide.
+Android) and a signing key; see "Build for Windows, Linux and Android" in the Project Guide.
 
 ## Working on the game
 
