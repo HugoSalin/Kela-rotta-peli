@@ -327,7 +327,7 @@ func open_pause_menu() -> void:
 	menu.add_button(tr("How to play"), func(): show_over(menu, open_intro().closed))
 	menu.add_button(tr("Settings"), func(): show_over(menu, open_settings().closed))
 	menu.add_button(tr("Main menu"), App.open_menu)
-	if not App.is_mobile():
+	if App.can_quit():
 		menu.add_button(tr("Quit game"), get_tree().quit)
 
 

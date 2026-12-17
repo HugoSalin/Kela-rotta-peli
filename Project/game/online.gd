@@ -174,6 +174,8 @@ static func new_id() -> String:
 func http(url: String, method: HTTPClient.Method, body: String) -> Dictionary:
 	var request := HTTPRequest.new()
 	request.timeout = TIMEOUT
+	# A browser unzips the reply itself, and unzipping it again fails.
+	request.accept_gzip = not OS.has_feature("web")
 	add_child(request)
 	var failed := {"code": 0, "body": ""}
 	var headers := ["Content-Type: application/json"] # Not translated: an HTTP header.

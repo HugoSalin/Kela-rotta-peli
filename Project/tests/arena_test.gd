@@ -173,6 +173,7 @@ func run() -> void:
 	test_save_data()
 	test_high_scores()
 	await test_online_scores()
+	test_export_presets()
 	await test_game()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
@@ -1806,6 +1807,33 @@ func test_main_menu() -> void:
 	check("a floor button", floor_buttons[0].text, "1. %s\nCleared in 4 turns" % StageList.stage_title(stages[0]))
 	test_high_scores_page(menu)
 	menu.free()
+
+
+# The builds: none carries the tests, the phone app may reach the online high scores, and the
+# HTML version runs on any web host (without threads, which need special headers).
+func test_export_presets() -> void:
+	var presets := ConfigFile.new()
+	check("the export presets read", presets.load("res://export_presets.cfg"), OK)
+	var found := {}
+	for section in presets.get_sections():
+		if section.ends_with(".options"):
+			continue
+		var options := section + ".options"
+		found[presets.get_value(section, "name")] = [presets.get_value(section, "exclude_filter"), presets.get_value(section, "export_path")]
+		match presets.get_value(section, "platform"):
+			"Android":
+				check("the phone app may use the internet", presets.get_value(options, "permissions/internet"), true)
+			"Web":
+				check("the HTML version has no threads", presets.get_value(options, "variant/thread_support"), false)
+				check("the HTML version has textures for phones too", [presets.get_value(options, "vram_texture_compression/for_desktop"), presets.get_value(options, "vram_texture_compression/for_mobile")], [true, true])
+	check("every build, without the tests", found, {
+		"Windows Desktop": ["tests/*", "../build/Kela-rotta.exe"],
+		"Android": ["tests/*", "../build/Kela-rotta.apk"],
+		"Linux": ["tests/*", "../build/Kela-rotta.x86_64"],
+		"Web": ["tests/*", "../build/web/index.html"],
+	})
+	var app = root.get_node("App")
+	check("not in a browser here, so the game has a Quit button", [app.is_web(), app.can_quit()], [false, true])
 
 
 func cell_texts(row: Node) -> Array:

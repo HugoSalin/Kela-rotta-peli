@@ -38,7 +38,8 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
 ## Menus, sounds and saved progress
 
 - **Main menu** (`menu/main_menu.tscn`): Continue (the story, from the first floor not
-  cleared yet), a page for each game mode, High scores, How to play, Settings, Quit. On the Story page,
+  cleared yet), a page for each game mode, High scores, How to play, Settings, and Quit
+  (not on a phone or in a browser). On the Story page,
   **Select floor** opens a floor once the one before it is cleared, and each cleared floor
   shows its fewest turns.
 - **In a floor**: the Restart and Menu buttons at the top right. In Speedrun the menu also
@@ -56,8 +57,10 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
   the last name typed, the runs not sent online yet and the settings are kept in
   `save.cfg` in the game's user folder (on Windows,
   `%APPDATA%\Godot\app_userdata\Kela-rotta`; on Linux,
-  `~/.local/share/godot/app_userdata/Kela-rotta`). Settings > Reset progress clears the
-  floors, the records and the high scores, and keeps the settings and the name.
+  `~/.local/share/godot/app_userdata/Kela-rotta`; in the HTML version, the browser's own
+  storage for that web address, which clearing the site's data clears). Settings > Reset
+  progress clears the floors, the records and the high scores, and keeps the settings and
+  the name.
   Floors are remembered by file name, so reordering the stage list keeps them; renaming
   a stage file forgets that floor's progress.
 - **Sounds**: the files in `audio/`. Replace a `.wav` with your own under the same name.
@@ -192,7 +195,7 @@ new runs a day (a look at the online table reads 50); past that the online table
 until the next day, and nothing is ever charged. To remove a run, delete its document in
 the Firebase console (Firestore Database > Data).
 
-## Build for Windows, Linux and Android
+## Build for Windows, Linux, Android and the web
 
 Install the Godot 4.7.1 export templates (Editor > Manage Export Templates), then
 **Project > Export**:
@@ -208,6 +211,16 @@ Install the Godot 4.7.1 export templates (Editor > Manage Export Templates), the
   the environment variables `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `..._USER` and
   `..._PASSWORD`. Keep the keystore safe: updates to an installed game must be signed
   with the same key.
+- **Web** makes the HTML version: `build/web/index.html` and the files beside it (the
+  engine, `index.wasm`, is about 40 MB, or 10 MB if the host compresses it). Make the
+  folder `build/web` first: Godot doesn't make it. Put all of them
+  on a web host: zip the files (with `index.html` at the top of the zip) and upload it to
+  itch.io as an HTML game, or use GitHub Pages or any host for plain files. The game
+  must come from a web server: opening `index.html` from the disk doesn't work. To try it
+  on your own computer, run `python3 -m http.server` in `build/web` and open
+  `localhost:8000`. It is built without threads, so the host needs no special headers.
+  In a browser there is no Quit button, F11 is the browser's own full screen, and
+  Settings > Full screen fills the screen with the game until Escape.
 
 ## The Combat stages dock
 

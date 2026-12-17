@@ -169,7 +169,7 @@ func add_main_buttons() -> void:
 	add_button(pair, tr("How to play"), open_intro)
 	pair = button_pair()
 	add_button(pair, tr("Settings"), open_settings)
-	if not App.is_mobile():
+	if App.can_quit():
 		add_button(pair, tr("Quit"), get_tree().quit)
 
 
@@ -561,9 +561,9 @@ func continue_game() -> void:
 	App.play(story_mode, maxi(SaveData.next_floor(stages), 0))
 
 
-# On a phone the back button on the title screen closes the game.
+# In the phone app the back button on the title screen closes the game.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and main_screen.visible and App.is_mobile():
+	if event.is_action_pressed("ui_cancel") and main_screen.visible and App.is_mobile() and not App.is_web():
 		get_tree().quit()
 
 

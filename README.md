@@ -16,8 +16,9 @@ get that job, reach the top floor and take Kela apart from the inside.
 
 To play without Godot, run the Windows build (`Kela-rotta.exe`) or the Linux build
 (`Kela-rotta.x86_64`, 64-bit; unpack it and run it, or `chmod +x` it first if it lost its
-permission to run), or install the Android build (`Kela-rotta.apk`) on a phone or tablet.
-Progress is saved on the device.
+permission to run), install the Android build (`Kela-rotta.apk`) on a phone or tablet, or
+play the HTML version in a browser once its files (the `web` folder) are on a web host,
+such as itch.io. Progress is saved on the device, or in the browser.
 
 ## Playing
 
@@ -51,10 +52,13 @@ With the Godot 4.7.1 export templates installed (Editor > Manage Export Template
 godot --headless --path Project --export-release "Windows Desktop" ../build/Kela-rotta.exe
 godot --headless --path Project --export-release "Linux" ../build/Kela-rotta.x86_64
 godot --headless --path Project --export-release "Android" ../build/Kela-rotta.apk
+mkdir -p build/web
+godot --headless --path Project --export-release "Web" ../build/web/index.html
 ```
 
 Android also needs the Android SDK and a Java JDK (set in Editor Settings > Export >
-Android) and a signing key; see "Build for Windows, Linux and Android" in the Project Guide.
+Android) and a signing key. The web build has to be served by a web server. See "Build for
+Windows, Linux, Android and the web" in the Project Guide for both.
 
 ## Working on the game
 

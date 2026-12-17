@@ -72,6 +72,11 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		voices.append(voice)
+	# A browser lets a page go full screen only right after a click or a key, so a browser
+	# game starts in its window whatever was saved.
+	if is_web():
+		SaveData.fullscreen = false
+		get_tree().root.size_changed.connect(notice_fullscreen)
 	apply_language()
 	apply_settings()
 	if not is_silent():
@@ -83,11 +88,22 @@ func _ready() -> void:
 func apply_settings() -> void:
 	music.volume_db = volume_db(SaveData.music_volume)
 	music.stream_paused = SaveData.music_volume <= 0.0
-	if DisplayServer.get_name() != "headless" and not is_mobile():
+	if DisplayServer.get_name() != "headless" and not is_mobile() and SaveData.fullscreen != is_fullscreen():
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if SaveData.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
-		if DisplayServer.window_get_mode() != mode:
-			DisplayServer.window_set_mode(mode)
+		DisplayServer.window_set_mode(mode)
 	settings_changed.emit()
+
+
+static func is_fullscreen() -> bool:
+	return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+
+
+# In a browser, Escape leaves full screen without asking the game, and the browser may refuse
+# to go full screen. Once the page has changed size (or not), the setting shows what it is.
+func notice_fullscreen() -> void:
+	if SaveData.fullscreen != is_fullscreen():
+		SaveData.fullscreen = is_fullscreen()
+		settings_changed.emit()
 
 
 # The saved language, or English if the saved one isn't known.
@@ -111,6 +127,8 @@ func set_fullscreen(on: bool) -> void:
 	SaveData.fullscreen = on
 	SaveData.save()
 	apply_settings()
+	if is_web():
+		get_tree().create_timer(1.0).timeout.connect(notice_fullscreen)
 
 
 func set_music_volume(volume: float) -> void:
@@ -163,7 +181,8 @@ func _on_node_added(node: Node) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_fullscreen") and not is_mobile():
+	# In a browser F11 is the browser's own full screen, and the page fills it anyway.
+	if event.is_action_pressed("toggle_fullscreen") and not is_mobile() and not is_web():
 		set_fullscreen(not SaveData.fullscreen)
 		get_viewport().set_input_as_handled()
 
@@ -178,9 +197,21 @@ func _notification(what: int) -> void:
 			Input.parse_input_event(back)
 
 
-# On a phone or tablet: no window to make full screen and no keyboard to name keys of.
+# On a phone or tablet, as an app or in a browser: no window to make full screen and no
+# keyboard to name keys of.
 static func is_mobile() -> bool:
-	return OS.has_feature("mobile")
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+
+# In a browser, as the HTML version.
+static func is_web() -> bool:
+	return OS.has_feature("web")
+
+
+# A Quit button closes the game. A phone has its own buttons for that, and a browser page is
+# closed with its tab.
+static func can_quit() -> bool:
+	return not is_mobile() and not is_web()
 
 
 # A touch screen is there: buttons are made bigger to be easy to tap.
