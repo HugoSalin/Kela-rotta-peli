@@ -5,19 +5,21 @@
 [resource]
 script = ExtResource("1_story")
 before = "# The opening of the story.
-The year is 2060. Kela has taken over the world, and unemployment is higher than ever. Landing a job in Finland is as rare as winning the lottery.
-In the wake of Kela's takeover, a new virus called Kelarotta has spread across the world. It splices rat genes into human DNA.
-The only cure is to stop drawing Kela's benefits. Yet the only way off benefits is to climb to the top floor of Kela's head office and take on its Owner.
-No one has ever dared to try, because the climb takes a livelihood of some kind. And those with enough money have never seen the point.
+The year is 2060. Kela, the Finnish office that pays people money to live on, was sold to a private Owner in 2041. Since then, Kela has taken over the whole world.
+Jobs are almost gone. Nearly everyone lives on Kela's money, but that money has a hidden cost.
+Everyone who takes it catches the Kelarotta virus. Kelarotta means Kela rat, and that is what people slowly turn into.
+No one can stop taking Kela's money, because Kela runs everything and there is no other money. And only the Owner's master key can switch the virus off.
+To free the world, someone would have to reach the Owner on the top floor of Kela's head office. Only Kela staff can go up there, and Kela hires just one person a year.
+The few rich people who don't need Kela's money have never cared. And no one has ever gone up there to fight the Owner.
 Until now.
-Joona has decided to take the world back. No company should rule the world, Joona believes. Its affairs belong to democracy alone.
-And Joona has decided to start with Kela.
-Joona will take Kela apart from the inside.
-Joona: Kela is hiring exactly one person this year. That job is my way in.
-Joona: Get hired. Get upstairs. Get to the Owner."
-coworker = "Ritva: Psst! You, with the application. You're not here for the benefits queue, are you?
+Joona has lived on Kela's money for years and already has whiskers and a tail. Joona believes no company should rule the world. The people should decide, by voting.
+So Joona is going to take Kela apart from the inside.
+Joona: Kela is hiring one person this year. The job interview is on the eighth floor.
+Joona: Get the job. Get a staff pass. Get to the Owner, and make the Owner give up."
+coworker = "Ritva: Psst! You, with the application. You're not here to wait in line for Kela money, are you?
 Joona: I'm here for the job. And after that, the top floor.
-Ritva: The top floor! I've pushed the mail trolley around this building for forty years, and I've never heard anyone say that out loud.
-Ritva: I'm Ritva, from Internal Mail. My trolley goes to every floor, so I'll see you up there.
-Ritva: Take the elevator, and keep the other applicants away from you. If one of them gets next to you, they'll snatch your application."
-after = "Joona: One floor cleared, eleven to go."
+Ritva: The top floor! I've pushed the mail cart around this building for forty years, and I've never heard anyone say that out loud.
+Ritva: I'm Ritva, the mail carrier. My cart goes to every floor, so I'll see you up there.
+Ritva: Take the elevator, and keep the other applicants away from you. If one of them gets next to you, they'll grab your application."
+after = "The public elevator stops at the second floor. Only staff elevators go any higher.
+Joona: Then I'll take the stairs."

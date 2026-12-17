@@ -147,7 +147,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "The other job seekers want your application. After each of your turns, every rival takes a step toward you.
 
-If a rival starts its turn next to you, it snatches your application and you must restart the floor. Never end your turn next to a rival."
+If a rival starts its turn next to you, it grabs your application and you must restart the floor. Never end your turn next to a rival."
 autowrap_mode = 3
 
 [node name="Board" type="SubViewportContainer" parent="Center/Panel/Margin/Rows/Pages/Rivals"]

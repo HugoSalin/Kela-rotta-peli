@@ -22,7 +22,7 @@ msgstr "Mene %s."
 msgid "Collect %s, then reach the %s."
 msgstr "Hae %s ja mene sitten %s."
 
-#. The end of a list: "the key card, the CV and the tax card".
+#. The end of a list: "the key card, the CV and the ID card".
 msgid "%s and %s"
 msgstr "%s ja %s"
 
@@ -45,7 +45,7 @@ msgstr "Kaikki kilpailijat luovuttivat."
 msgid "Your number was called."
 msgstr "Vuoronumerosi kutsuttiin."
 
-msgid "A rival snatched your application."
+msgid "A rival grabbed your application."
 msgstr "Kilpailija nappasi hakemuksesi."
 
 msgid "The Owner gave up, and so did every rival in the building."
@@ -68,8 +68,8 @@ msgstr "hakemus"
 msgid "the CV"
 msgstr "CV"
 
-msgid "the tax card"
-msgstr "verokortti"
+msgid "the ID card"
+msgstr "henkilökortti"
 
 # ---- Cards ----
 
@@ -88,13 +88,13 @@ msgstr "Sulje"
 msgid "Joona"
 msgstr "Joona"
 
-msgid "You: a rat on benefits with a job application.\nIf a rival starts its turn next to you, it snatches your application and you lose the floor.\nComplete the objective shown at the top of the screen to clear the floor."
+msgid "You: a rat on benefits with a job application.\nIf a rival starts its turn next to you, it grabs your application and you lose the floor.\nComplete the objective shown at the top of the screen to clear the floor."
 msgstr "Sinä: tukia nostava rotta, jolla on työhakemus.\nJos kilpailija aloittaa vuoronsa vieressäsi, se nappaa hakemuksesi ja häviät kerroksen.\nSuorita ruudun yläreunassa näkyvä tavoite läpäistäksesi kerroksen."
 
 msgid "Rival"
 msgstr "Kilpailija"
 
-msgid "Walks one cell toward you each turn.\nIf it starts its turn next to you, it snatches your application.\nEvery third turn, it dashes two cells in a straight line instead. Red cells warn you one turn ahead.\nThe dots above it show its motivation. When they run out, it gives up."
+msgid "Walks one cell toward you each turn.\nIf it starts its turn next to you, it grabs your application.\nEvery third turn, it dashes two cells in a straight line instead. Red cells warn you one turn ahead.\nThe dots above it show its motivation. When they run out, it gives up."
 msgstr "Kävelee joka vuoro yhden ruudun sinua kohti.\nJos se aloittaa vuoronsa vieressäsi, se nappaa hakemuksesi.\nJoka kolmas vuoro se syöksyy sen sijaan kaksi ruutua suoraan. Punaiset ruudut varoittavat vuoroa etukäteen.\nSen yllä olevat pisteet ovat sen motivaatio. Kun ne loppuvat, se luovuttaa."
 
 msgid "Intern"
@@ -253,11 +253,11 @@ msgstr "Pelaa uudelleen (R)"
 msgid "Main menu"
 msgstr "Päävalikko"
 
-msgid "Kela is dismantled!"
+msgid "Kela is taken apart!"
 msgstr "Kela on purettu!"
 
-msgid "Joona climbed every floor and took Kela apart from the inside. The world is back in the people's hands."
-msgstr "Joona kiipesi jokaisen kerroksen läpi ja purki Kelan sisältä käsin. Maailma on taas kansan käsissä."
+msgid "Joona reached the Owner, switched off the virus and gave Kela back to the people."
+msgstr "Joona pääsi Omistajan luo, sammutti viruksen ja antoi Kelan takaisin kansalle."
 
 msgid "Every floor in a single run, without being caught once. Hardcore cleared!"
 msgstr "Kaikki kerrokset yhdellä yrityksellä jäämättä kertaakaan kiinni. Hardcore läpäisty!"
@@ -295,11 +295,17 @@ msgstr "Peru viimeinen vuorosi tai aloita kerros alusta."
 msgid "Restart the floor."
 msgstr "Aloita kerros alusta."
 
+msgid "Restart the floor, or restart the whole speedrun."
+msgstr "Aloita kerros alusta tai aloita koko speedrun alusta."
+
 msgid "Undo last turn"
 msgstr "Peru viimeinen vuoro"
 
-msgid "Restart (R)"
-msgstr "Aloita alusta (R)"
+msgid "Restart floor (R)"
+msgstr "Aloita kerros alusta (R)"
+
+msgid "Restart speedrun"
+msgstr "Aloita speedrun alusta"
 
 # ---- The pause menu and settings ----
 
@@ -356,7 +362,7 @@ msgstr "F11: koko näyttö"
 msgid "Story: %d of %d floors cleared"
 msgstr "Tarina: %d/%d kerrosta läpäisty"
 
-msgid "Story: all floors cleared. Kela is dismantled!"
+msgid "Story: all floors cleared. Kela is taken apart!"
 msgstr "Tarina: kaikki kerrokset läpäisty. Kela on purettu!"
 
 msgid "New game"
@@ -409,8 +415,8 @@ msgstr "Seuraa Joonan nousua Kelan läpi kerros kerrokselta aina Omistajan luo. 
 msgid "Speedrun"
 msgstr "Speedrun"
 
-msgid "Five floors against the clock. The clock stops only while the game is paused. If you are caught, you restart the floor, but the clock keeps running."
-msgstr "Viisi kerrosta kelloa vastaan. Kello pysähtyy vain, kun peli on tauolla. Jos jäät kiinni, aloitat kerroksen alusta, mutta kello käy edelleen."
+msgid "Five floors against the clock. The clock stops only while the game is paused. If you are caught, restart the floor while the clock keeps running, or restart the whole speedrun."
+msgstr "Viisi kerrosta kelloa vastaan. Kello pysähtyy vain, kun peli on tauolla. Jos jäät kiinni, aloita kerros alusta kellon käydessä tai aloita koko speedrun alusta."
 
 msgid "Hardcore"
 msgstr "Hardcore"
@@ -450,7 +456,7 @@ msgstr "Kopiohuone"
 msgid "Server room"
 msgstr "Palvelinhuone"
 
-msgid "Employment"
+msgid "Hiring office"
 msgstr "Rekrytointi"
 
 msgid "Top floor"
@@ -490,7 +496,7 @@ msgstr "Valitse vuorollasi kyky sen painikkeella tai numeronäppäimellä (1–4
 msgid "Rivals"
 msgstr "Kilpailijat"
 
-msgid "The other job seekers want your application. After each of your turns, every rival takes a step toward you.\n\nIf a rival starts its turn next to you, it snatches your application and you must restart the floor. Never end your turn next to a rival."
+msgid "The other job seekers want your application. After each of your turns, every rival takes a step toward you.\n\nIf a rival starts its turn next to you, it grabs your application and you must restart the floor. Never end your turn next to a rival."
 msgstr "Muut työnhakijat haluavat hakemuksesi. Jokaisen vuorosi jälkeen jokainen kilpailija ottaa askeleen sinua kohti.\n\nJos kilpailija aloittaa vuoronsa vieressäsi, se nappaa hakemuksesi ja joudut aloittamaan kerroksen alusta. Älä koskaan lopeta vuoroasi kilpailijan viereen."
 
 msgid "Dashes"
@@ -592,8 +598,8 @@ msgid "stairs"
 msgstr "portaille"
 
 msgctxt "goal"
-msgid "mail chute"
-msgstr "postikuilulle"
+msgid "mail elevator"
+msgstr "postihissille"
 
 msgctxt "goal"
 msgid "coffee machine"
@@ -626,62 +632,68 @@ msgstr "Omistaja"
 
 # ---- Story: lobby, before ----
 
-msgid "The year is 2060. Kela has taken over the world, and unemployment is higher than ever. Landing a job in Finland is as rare as winning the lottery."
-msgstr "Vuosi on 2060. Kela on vallannut maailman, ja työttömyys on korkeammalla kuin koskaan aiemmin. Työpaikan saaminen Suomessa on yhtä harvinaista kuin lottovoitto."
+msgid "The year is 2060. Kela, the Finnish office that pays people money to live on, was sold to a private Owner in 2041. Since then, Kela has taken over the whole world."
+msgstr "Vuosi on 2060. Kela, Suomen sosiaaliturvalaitos, myytiin yksityiselle Omistajalle vuonna 2041. Siitä lähtien Kela on vallannut koko maailman."
 
-msgid "In the wake of Kela's takeover, a new virus called Kelarotta has spread across the world. It splices rat genes into human DNA."
-msgstr "Kelan valloituksen seurauksena maailmaan on levinnyt uusi virus nimeltä Kelarotta. Se yhdistää rotan geenit ihmisen perimään."
+msgid "Jobs are almost gone. Nearly everyone lives on Kela's money, but that money has a hidden cost."
+msgstr "Työpaikat ovat melkein kadonneet. Lähes kaikki elävät Kelan rahoilla, mutta niillä rahoilla on kätketty hinta."
 
-msgid "The only cure is to stop drawing Kela's benefits. Yet the only way off benefits is to climb to the top floor of Kela's head office and take on its Owner."
-msgstr "Ainoa parannuskeino on lopettaa Kelan tukien nostaminen. Tuista pääsee kuitenkin eroon vain nousemalla Kelan pääkonttorin ylimpään kerrokseen ja taistelemalla sen omistajaa vastaan."
+msgid "Everyone who takes it catches the Kelarotta virus. Kelarotta means Kela rat, and that is what people slowly turn into."
+msgstr "Jokainen, joka ottaa niitä vastaan, saa Kelarotta-viruksen. Ja hiljalleen ihmisistä tulee juuri sitä, Kelan rottia."
 
-msgid "No one has ever dared to try, because the climb takes a livelihood of some kind. And those with enough money have never seen the point."
-msgstr "Kukaan ei ole koskaan uskaltanut yrittää, sillä nousuun tarvitaan jonkinlainen toimeentulo. Ne taas, joilla rahaa on tarpeeksi, eivät ole koskaan nähneet siinä mitään järkeä."
+msgid "No one can stop taking Kela's money, because Kela runs everything and there is no other money. And only the Owner's master key can switch the virus off."
+msgstr "Kelan rahoista ei voi kieltäytyä, koska Kela pyörittää kaikkea, eikä muuta rahaa ole. Ja vain Omistajan yleisavaimella virus voidaan sammuttaa."
+
+msgid "To free the world, someone would have to reach the Owner on the top floor of Kela's head office. Only Kela staff can go up there, and Kela hires just one person a year."
+msgstr "Maailman vapauttamiseksi jonkun pitäisi päästä Omistajan luo Kelan pääkonttorin ylimpään kerrokseen. Sinne saa mennä vain Kelan henkilökunta, ja Kela palkkaa vain yhden ihmisen vuodessa."
+
+msgid "The few rich people who don't need Kela's money have never cared. And no one has ever gone up there to fight the Owner."
+msgstr "Ne harvat rikkaat, jotka eivät tarvitse Kelan rahaa, eivät ole koskaan välittäneet. Eikä kukaan ole koskaan mennyt sinne haastamaan Omistajaa."
 
 msgid "Until now."
 msgstr "Tähän asti."
 
-msgid "Joona has decided to take the world back. No company should rule the world, Joona believes. Its affairs belong to democracy alone."
-msgstr "Joona on päättänyt ottaa maailman takaisin. Hänen mielestään maailmaa ei saa hallita mikään yritys, vaan sen asioista pitää päättää demokraattisesti."
+msgid "Joona has lived on Kela's money for years and already has whiskers and a tail. Joona believes no company should rule the world. The people should decide, by voting."
+msgstr "Joona on elänyt Kelan rahoilla vuosia, ja hänellä on jo viikset ja häntä. Joonan mielestä mikään yritys ei saa hallita maailmaa. Kansan pitää päättää asioista äänestämällä."
 
-msgid "And Joona has decided to start with Kela."
-msgstr "Ja hän on päättänyt aloittaa Kelasta."
+msgid "So Joona is going to take Kela apart from the inside."
+msgstr "Siksi Joona aikoo purkaa Kelan sisältä käsin."
 
-msgid "Joona will take Kela apart from the inside."
-msgstr "Hän aikoo purkaa Kelan sisältä käsin."
+msgid "Kela is hiring one person this year. The job interview is on the eighth floor."
+msgstr "Kela palkkaa tänä vuonna yhden ihmisen. Työhaastattelu on kahdeksannessa kerroksessa."
 
-msgid "Kela is hiring exactly one person this year. That job is my way in."
-msgstr "Kela palkkaa tänä vuonna tasan yhden työntekijän. Se työpaikka on minun tieni sisään."
-
-msgid "Get hired. Get upstairs. Get to the Owner."
-msgstr "Ensin töihin. Sitten yläkertaan. Sitten Omistajan luo."
+msgid "Get the job. Get a staff pass. Get to the Owner, and make the Owner give up."
+msgstr "Ensin työpaikka. Sitten kulkukortti. Sitten Omistajan luo, ja pakotan Omistajan luovuttamaan."
 
 # ---- Story: lobby, coworker ----
 
-msgid "Psst! You, with the application. You're not here for the benefits queue, are you?"
-msgstr "Psst! Sinä siinä, jolla on hakemus. Et taida olla täällä tukijonon takia?"
+msgid "Psst! You, with the application. You're not here to wait in line for Kela money, are you?"
+msgstr "Psst! Sinä siinä, jolla on hakemus. Et taida olla täällä jonottamassa Kelan rahoja?"
 
 msgid "I'm here for the job. And after that, the top floor."
 msgstr "Tulin hakemaan työpaikkaa. Ja sen jälkeen ylimpään kerrokseen."
 
-msgid "The top floor! I've pushed the mail trolley around this building for forty years, and I've never heard anyone say that out loud."
+msgid "The top floor! I've pushed the mail cart around this building for forty years, and I've never heard anyone say that out loud."
 msgstr "Ylimpään kerrokseen! Olen työntänyt postikärryä tässä talossa neljäkymmentä vuotta, enkä ole koskaan kuullut kenenkään sanovan sitä ääneen."
 
-msgid "I'm Ritva, from Internal Mail. My trolley goes to every floor, so I'll see you up there."
-msgstr "Olen Ritva sisäisestä postista. Kärryni kulkee joka kerrokseen, joten nähdään yläkerrassa."
+msgid "I'm Ritva, the mail carrier. My cart goes to every floor, so I'll see you up there."
+msgstr "Olen Ritva, talon postinkantaja. Kärryni kulkee joka kerrokseen, joten nähdään yläkerrassa."
 
-msgid "Take the elevator, and keep the other applicants away from you. If one of them gets next to you, they'll snatch your application."
+msgid "Take the elevator, and keep the other applicants away from you. If one of them gets next to you, they'll grab your application."
 msgstr "Mene hissillä ja pidä muut hakijat loitolla. Jos joku heistä pääsee viereesi, hän nappaa hakemuksesi."
 
 # ---- Story: lobby, after ----
 
-msgid "One floor cleared, eleven to go."
-msgstr "Yksi kerros takana, yksitoista jäljellä."
+msgid "The public elevator stops at the second floor. Only staff elevators go any higher."
+msgstr "Asiakashissi pysähtyy toiseen kerrokseen. Sitä ylemmäs kulkevat vain henkilökunnan hissit."
+
+msgid "Then I'll take the stairs."
+msgstr "Sitten menen portaita."
 
 # ---- Story: open_office, before ----
 
-msgid "The open office. Row after row of desks, where benefit decisions are made around the clock."
-msgstr "Avokonttori. Rivi riviltä työpöytiä, joilla tehdään tukipäätöksiä kellon ympäri."
+msgid "The open office. Rows and rows of desks, where Kela decides who gets money and who doesn't."
+msgstr "Avokonttori. Rivi riviltä työpöytiä, joiden ääressä Kela päättää, kuka saa rahaa ja kuka ei."
 
 msgid "Hand over that application! There's only one job!"
 msgstr "Anna se hakemus tänne! Työpaikkoja on vain yksi!"
@@ -691,65 +703,74 @@ msgstr "Saat ensin ottaa minut kiinni."
 
 # ---- Story: open_office, coworker ----
 
-msgid "Every desk on this floor approves benefits, and every approval keeps someone a rat a little longer."
-msgstr "Jokaisella tämän kerroksen pöydällä myönnetään tukia, ja jokainen myöntö pitää jonkun rottana vähän pidempään."
+msgid "Every desk on this floor hands out Kela's money, and every payment keeps someone a rat a little longer."
+msgstr "Jokaiselta tämän kerroksen pöydältä jaetaan Kelan rahaa, ja jokainen maksu pitää jonkun rottana vähän pidempään."
 
 msgid "Even the staff look like rats."
 msgstr "Henkilökuntakin näyttää rotilta."
 
-msgid "Kela pays its staff in benefits too. Forty years of them. Just look at my tail!"
-msgstr "Kela maksaa henkilökunnallekin tuilla. Neljäkymmentä vuotta tukia. Katso nyt tätä häntää!"
+msgid "We all are. Kela pays us in its own money, and the virus comes with it. Just look at my tail!"
+msgstr "Niin me kaikki olemme. Kela maksaa meillekin omaa rahaansa, ja virus tulee sen mukana. Katso nyt tätä häntää!"
 
 msgid "No one can climb over a desk, not you and not the rivals. Use them as walls. The stairs are on the far side."
 msgstr "Pöytien yli ei pääse kukaan, et sinä eivätkä kilpailijat. Käytä niitä seininä. Portaat ovat toisella puolella."
 
 # ---- Story: open_office, after ----
 
-msgid "The other applicants aren't bad people. They're just as desperate as I am."
-msgstr "Eivät muut hakijat pahoja ole. He ovat yhtä epätoivoisia kuin minä."
+msgid "The other applicants aren't bad people. They need this job as much as I do."
+msgstr "Eivät muut hakijat pahoja ole. He tarvitsevat tämän työn yhtä paljon kuin minä."
 
 # ---- Story: mailroom, before ----
 
-msgid "The mailroom. Every letter Kela sends passes through here, and Kela sends a great many letters."
-msgstr "Postihuone. Jokainen Kelan lähettämä kirje kulkee täältä, ja Kela lähettää todella paljon kirjeitä."
+msgid "The stairs end at the mailroom. Every letter Kela sends goes out from here."
+msgstr "Portaat päättyvät postihuoneeseen. Jokainen Kelan lähettämä kirje lähtee täältä."
 
 msgid "Hey! Applicants aren't allowed in the mailroom!"
 msgstr "Hei! Hakijoilla ei ole asiaa postihuoneeseen!"
+
+msgid "I'm not staying. I just need a way up."
+msgstr "En aio jäädä. Tarvitsen vain tien ylös."
 
 # ---- Story: mailroom, coworker ----
 
 msgid "Welcome to my mailroom! Sixty million letters a year, and most of them say no."
 msgstr "Tervetuloa postihuoneeseeni! Kuusikymmentä miljoonaa kirjettä vuodessa, ja useimmissa lukee ei."
 
-msgid "The mail chute goes straight up. Climb in. That's how my trolley gets between floors."
-msgstr "Postikuilu vie suoraan ylös. Kiipeä sisään. Sitä kautta kärryni kulkee kerroksesta toiseen."
+msgid "The mail elevator goes up to the break room. Nobody checks it, so that's your way up."
+msgstr "Postihissi vie taukohuoneeseen. Kukaan ei tarkista sitä, joten se on sinun tiesi ylös."
 
-msgid "Watch out for the office chairs. Shove one, and it rolls until it hits something. Any rival in its way is in for a nasty surprise."
-msgstr "Varo toimistotuoleja. Tönäise yhtä, niin se rullaa, kunnes osuu johonkin. Sen tiellä olevaa kilpailijaa odottaa ikävä yllätys."
+msgid "Watch out for the office chairs. Shove one, and it rolls until it hits something. Any rival in its way gets knocked over."
+msgstr "Varo toimistotuoleja. Tönäise yhtä, niin se rullaa, kunnes osuu johonkin. Sen tielle jäävä kilpailija kaatuu."
 
 msgid "And stay out of that intern's way. Interns never walk. They dash along their yellow line every turn."
 msgstr "Äläkä jää tuon harjoittelijan tielle. Harjoittelijat eivät kävele, vaan syöksyvät joka vuoro keltaista viivaansa pitkin."
 
 # ---- Story: mailroom, after ----
 
-msgid "Next stop, the break room! There's a service hatch behind the coffee machine."
-msgstr "Seuraavaksi taukohuone! Kahviautomaatin takana on huoltoluukku."
+msgid "At the mail elevator, Ritva the mail carrier holds the door open."
+msgstr "Postihissillä Ritva, talon postinkantaja, pitää ovea auki."
 
-msgid "Joona climbs into the mail chute and rides up alongside a sack of rejection letters."
-msgstr "Joona kiipeää postikuiluun ja nousee ylös hylkäyspäätöksillä täytetyn säkin kanssa."
+msgid "News travels fast in the mailroom. Everyone here knows you're going to the top floor."
+msgstr "Postihuoneessa uutiset kulkevat nopeasti. Täällä kaikki tietävät, että olet menossa ylimpään kerrokseen."
+
+msgid "I've had this tail for almost twenty years. I'm on your side."
+msgstr "Minulla on ollut tämä häntä melkein kaksikymmentä vuotta. Olen sinun puolellasi."
+
+msgid "This elevator goes up to the break room. Take the ladder behind the coffee machine, and keep going up to the archive. People say the Owner keeps secrets there."
+msgstr "Tämä hissi vie taukohuoneeseen. Kiipeä kahviautomaatin takana olevia tikkaita ja jatka ylös arkistoon asti. Sanotaan, että Omistaja pitää siellä salaisuuksiaan."
 
 # ---- Story: break_room, before ----
 
-msgid "The chute drops Joona into the staff break room. Someone has spilled coffee all over the floor."
-msgstr "Kuilu pudottaa Joonan henkilökunnan taukohuoneeseen. Joku on läikyttänyt kahvia pitkin lattiaa."
+msgid "The mail elevator opens into the staff break room. Someone has spilled coffee all over the floor."
+msgstr "Postihissin ovi avautuu henkilökunnan taukohuoneeseen. Joku on läikyttänyt kahvia pitkin lattiaa."
 
-msgid "The coffee machine. The hatch must be behind it."
-msgstr "Kahviautomaatti. Luukun täytyy olla sen takana."
+msgid "The ladder is behind the coffee machine. I just have to get there."
+msgstr "Tikkaat ovat kahviautomaatin takana. Minun pitää vain päästä sinne."
 
 # ---- Story: break_room, coworker ----
 
-msgid "Coffee break! Free coffee is the only perk Kela gives its staff. It's free, and it's terrible."
-msgstr "Kahvitauko! Ilmainen kahvi on ainoa etu, jonka Kela henkilökunnalleen antaa. Se on ilmaista, ja se on kamalaa."
+msgid "Coffee break! Coffee is the only thing Kela gives its staff for free. And it's terrible."
+msgstr "Kahvitauko! Kahvi on ainoa asia, jonka Kela antaa henkilökunnalleen ilmaiseksi. Ja se on kamalaa."
 
 msgid "Careful on the wet floor. Step onto it, and you'll keep sliding until you reach dry floor or hit something."
 msgstr "Varovasti märällä lattialla. Kun astut sille, liu'ut eteenpäin, kunnes tulee kuiva lattia tai osut johonkin."
@@ -759,13 +780,13 @@ msgstr "Kilpailijatkin liukuvat. Ohitsesi liukuva kilpailija ei ole vieressäsi.
 
 # ---- Story: break_room, after ----
 
-msgid "Behind the coffee machine, a narrow hatch leads upward. It smells of forty years of burnt coffee."
-msgstr "Kahviautomaatin takaa kapea luukku johtaa ylös. Se haisee neljänkymmenen vuoden palaneelta kahvilta."
+msgid "Behind the coffee machine, a narrow ladder leads up to the job fair."
+msgstr "Kahviautomaatin takaa kapeat tikkaat johtavat ylös työmessuille."
 
 # ---- Story: job_fair, before ----
 
-msgid "Kela's annual job fair. There is one opening, and every applicant in the country wants it."
-msgstr "Kelan vuotuiset työmessut. Avoimia paikkoja on yksi, ja jokainen maan hakija haluaa sen."
+msgid "Kela's job fair, where people come to ask for work. There is one job, and it looks like the whole world wants it."
+msgstr "Kelan työmessut, joille tullaan kysymään töitä. Tarjolla on yksi työpaikka, ja näyttää siltä, että koko maailma haluaa sen."
 
 msgid "Go home! You'll never get this job!"
 msgstr "Mene kotiin! Et ikinä saa tätä paikkaa!"
@@ -775,8 +796,8 @@ msgstr "Minun ei tarvitse voittaa sinua. Riittää, että saan sinut luovuttamaa
 
 # ---- Story: job_fair, coworker ----
 
-msgid "Kela holds a job fair every year, so that everyone can see how many people want the same job. It keeps people humble."
-msgstr "Kela järjestää työmessut joka vuosi, jotta kaikki näkevät, kuinka moni haluaa saman paikan. Se pitää ihmiset nöyrinä."
+msgid "Kela holds a job fair every year, so everyone can see how many people want the same job. It teaches people not to ask for much."
+msgstr "Kela järjestää työmessut joka vuosi, jotta kaikki näkevät, kuinka moni haluaa saman paikan. Niin ihmiset oppivat olemaan pyytämättä paljon."
 
 msgid "These rivals won't leave until their motivation runs out. That's what the dots above their heads show."
 msgstr "Nämä kilpailijat eivät lähde ennen kuin heidän motivaationsa loppuu. Sen näyttävät pisteet heidän päidensä yllä."
@@ -786,56 +807,59 @@ msgstr "Tönäise heitä pöytiin ja seiniin, heittele papereita tai syöksy hei
 
 # ---- Story: job_fair, after ----
 
-msgid "Fine, keep your job. I'm going back to the benefits queue."
-msgstr "Hyvä on, pidä paikkasi. Minä palaan tukijonoon."
+msgid "Fine, you win. I'm going back to waiting in line for Kela money."
+msgstr "Hyvä on, sinä voitit. Minä palaan jonottamaan Kelan rahoja."
 
-msgid "I'm sorry. When this is over, there won't be a queue anymore."
-msgstr "Olen pahoillani. Kun tämä on ohi, jonoa ei enää ole."
+msgid "I'm sorry. When this is over, nobody will have to stand in that line."
+msgstr "Olen pahoillani. Kun tämä on ohi, kenenkään ei tarvitse seistä siinä jonossa."
 
 # ---- Story: archive, before ----
 
-msgid "The archive. Every decision Kela has ever made is filed here, in triplicate."
-msgstr "Arkisto. Jokainen Kelan koskaan tekemä päätös on arkistoitu tänne kolmena kappaleena."
+msgid "Past the job fair is the archive. Every paper Kela has ever made is kept here, in three copies."
+msgstr "Työmessujen takana on arkisto. Jokainen Kelan koskaan tekemä paperi säilytetään täällä kolmena kappaleena."
 
-msgid "If Kela has a weak spot, it's written down somewhere in here."
-msgstr "Jos Kelalla on heikko kohta, se on kirjattu jonnekin tänne."
+msgid "Ritva said the Owner keeps secrets here. They must be in that locked filing cabinet."
+msgstr "Ritva sanoi, että Omistaja pitää täällä salaisuuksiaan. Niiden täytyy olla tuossa lukitussa arkistokaapissa."
 
 # ---- Story: archive, coworker ----
 
-msgid "The archive! Every file since the takeover is here. They say the Owner's own file is in that cabinet."
-msgstr "Arkisto! Täällä on jokainen asiakirja valloituksesta lähtien. Sanotaan, että Omistajan oma kansio on tuossa kaapissa."
+msgid "You found the archive! Nobody has opened that cabinet in years."
+msgstr "Sinä löysit arkiston! Kukaan ei ole avannut tuota kaappia vuosiin."
 
 msgid "The cabinet is locked. There's a key card somewhere on this floor. Pick it up first, and the cabinet will open."
 msgstr "Kaappi on lukossa. Jossain tässä kerroksessa on avainkortti. Hae se ensin, niin kaappi aukeaa."
 
-msgid "And don't tell anyone I helped you. I'm nine years from retirement, and my pension is paid in benefits too."
-msgstr "Äläkä kerro kenellekään, että autoin sinua. Minulla on yhdeksän vuotta eläkkeeseen, ja eläkkeenikin maksetaan tukina."
+msgid "And don't tell anyone I helped you. I'm two years from retiring."
+msgstr "Äläkä kerro kenellekään, että autoin sinua. Minulla on kaksi vuotta eläkkeeseen."
 
 # ---- Story: archive, after ----
 
-msgid "Inside the cabinet, Joona finds a thin, dusty folder. Kela Ltd. Privatized in 2041. Sole owner, classified."
-msgstr "Kaapista Joona löytää ohuen, pölyisen kansion. Kela Oy. Yksityistetty 2041. Ainoa omistaja, salainen."
+msgid "Inside the cabinet, Joona finds a thin, dusty folder. On the cover it says THE OWNER'S PLAN, 2041."
+msgstr "Kaapista Joona löytää ohuen, pölyisen kansion. Kannessa lukee OMISTAJAN SUUNNITELMA, 2041."
 
-msgid "A note is clipped inside. Kelarotta virus, patient zero. Name, classified. Position, Owner."
-msgstr "Sisällä on klemmarilla kiinnitetty lappu. Kelarotta-virus, potilas nolla. Nimi, salainen. Asema, Omistaja."
+msgid "The page inside says PUT A VIRUS IN KELA'S MONEY. RATS DON'T ASK QUESTIONS. RATS DON'T VOTE."
+msgstr "Sisällä olevalla sivulla lukee LAITA VIRUS KELAN RAHAAN. ROTAT EIVÄT KYSELE. ROTAT EIVÄT ÄÄNESTÄ."
 
-msgid "The Owner was the first rat. The virus didn't just spread through Kela. It started at the very top."
-msgstr "Omistaja oli ensimmäinen rotta. Virus ei vain levinnyt Kelan kautta. Se alkoi aivan huipulta."
+msgid "So the virus was no accident. The Owner did this on purpose, to keep everyone quiet."
+msgstr "Virus ei siis ollut vahinko. Omistaja teki sen tahallaan, jotta kaikki pysyisivät hiljaa."
+
+msgid "This is the proof. I'm taking it with me. Now, on to the job interview."
+msgstr "Tässä on todiste. Otan sen mukaani. Ja nyt työhaastatteluun."
 
 # ---- Story: elevator_hall, before ----
 
-msgid "The elevator hall. The elevators never stop, and every few turns, another applicant steps out."
-msgstr "Hissiaula. Hissit eivät koskaan pysähdy, ja muutaman vuoron välein niistä astuu ulos uusi hakija."
+msgid "The elevator hall. Staff elevators stop here all day, and every few turns, a rival sneaks out of one."
+msgstr "Hissiaula. Henkilökunnan hissit pysähtyvät tässä koko päivän, ja muutaman vuoron välein yhdestä hiipii ulos kilpailija."
 
-msgid "The stairwell door is across the hall. The elevators would be faster, but they're full of rivals."
-msgstr "Porraskäytävän ovi on aulan toisella puolella. Hissit olisivat nopeampia, mutta ne ovat täynnä kilpailijoita."
+msgid "The stairs to the interview are across the hall, behind a locked door. I need another key card."
+msgstr "Portaat haastatteluun ovat aulan toisella puolella lukitun oven takana. Tarvitsen taas avainkortin."
 
 # ---- Story: elevator_hall, coworker ----
 
-msgid "Every elevator in Kela stops here. Applicants, interns, couriers. Mostly applicants."
-msgstr "Jokainen Kelan hissi pysähtyy tässä. Hakijoita, harjoittelijoita, lähettejä. Enimmäkseen hakijoita."
+msgid "Applicants aren't allowed in the staff elevators. They sneak in anyway."
+msgstr "Hakijoilla ei ole lupaa henkilökunnan hisseihin. He hiipivät niihin silti."
 
-msgid "A new rival steps out every few turns, and the number on the elevator tells you when. Stand on it, and no one gets out."
+msgid "A new rival steps out every few turns, and the number on the elevator tells you when. Stand on the elevator, and no one gets out."
 msgstr "Uusi kilpailija astuu ulos muutaman vuoron välein, ja hissin numero kertoo milloin. Seiso hissin päällä, niin kukaan ei pääse ulos."
 
 msgid "The stairwell door is locked, so find the key card first."
@@ -843,8 +867,8 @@ msgstr "Porraskäytävän ovi on lukossa, joten etsi ensin avainkortti."
 
 # ---- Story: elevator_hall, after ----
 
-msgid "Next is the manager's office, for my job interview. Time to look employable."
-msgstr "Seuraavaksi päällikön toimisto ja työhaastatteluni. Nyt pitää näyttää työllistettävältä."
+msgid "Next is the manager's office, and my job interview. Time to look like a good worker."
+msgstr "Seuraavaksi päällikön toimisto ja työhaastatteluni. Nyt pitää näyttää hyvältä työntekijältä."
 
 # ---- Story: managers_office, before ----
 
@@ -857,15 +881,15 @@ msgstr "Kerrohan, miksi haluat töihin Kelaan?"
 msgid "I want to make a difference."
 msgstr "Haluan muuttaa asioita."
 
-msgid "Wrong answer. Nobody makes a difference at Kela. Let's see how you handle pressure."
-msgstr "Väärä vastaus. Kelassa kukaan ei muuta mitään. Katsotaan, miten siedät painetta."
+msgid "Wrong answer. Nobody makes a difference at Kela. Let's see how you do under stress. Get to the exit, if you can."
+msgstr "Väärä vastaus. Kelassa kukaan ei muuta mitään. Katsotaan, miten pärjäät paineen alla. Ehdi uloskäynnille, jos pystyt."
 
 # ---- Story: managers_office, coworker ----
 
-msgid "That manager hasn't given up on anything in thirty years. Not a single form."
-msgstr "Tuo päällikkö ei ole luovuttanut mistään kolmeenkymmeneen vuoteen. Ei yhdestäkään lomakkeesta."
+msgid "That manager has never given up on anything. You can't make a manager give up. You can only keep one busy."
+msgstr "Tuo päällikkö ei ole koskaan luovuttanut mistään. Päällikköä ei saa luovuttamaan. Sen voi vain pitää kiireisenä."
 
-msgid "Shoving does nothing, and a thrown desk won't even scratch a manager. But paperwork! No manager can resist paperwork. It keeps one busy for two turns."
+msgid "Shoving does nothing, and a thrown desk won't even scratch a manager. But paperwork! No manager can say no to paperwork. It keeps one busy for two turns."
 msgstr "Tönäisy ei tehoa, eikä heitetty pöytä edes naarmuta päällikköä. Mutta paperit! Yksikään päällikkö ei voi vastustaa papereita. Ne pitävät päällikön kiireisenä kaksi vuoroa."
 
 msgid "A rolling chair works too. Just reach the exit, and the interview is over."
@@ -873,155 +897,158 @@ msgstr "Rullaava tuolikin toimii. Ehdi vain uloskäynnille, niin haastattelu on 
 
 # ---- Story: managers_office, after ----
 
-msgid "Hm. Persistent. That's the only quality Kela values."
-msgstr "Hm. Sinnikäs. Se on ainoa ominaisuus, jota Kela arvostaa."
+msgid "Hm. You don't give up. That's the only thing Kela looks for."
+msgstr "Hm. Et luovuta. Se on ainoa asia, jota Kela etsii."
 
-msgid "Your papers must be copied in triplicate and checked by the system. Then report to Employment to sign your contract."
-msgstr "Paperisi on kopioitava kolmena kappaleena ja tarkastettava järjestelmässä. Ilmoittaudu sitten rekrytointiin allekirjoittamaan sopimuksesi."
+msgid "You are in the final round now. Copy your papers in the copy room, then take them to the hiring office."
+msgstr "Olet nyt loppusuoralla. Kopioi paperisi kopiohuoneessa ja vie ne sitten rekrytointiin."
 
-msgid "The copy room, the server room, Employment. And then the top floor."
-msgstr "Kopiohuone, palvelinhuone, rekrytointi. Ja sitten ylin kerros."
+msgid "The copy room, then the hiring office. And then the top floor."
+msgstr "Kopiohuone, sitten rekrytointi. Ja sitten ylin kerros."
 
 # ---- Story: copy_room, before ----
 
-msgid "The copy room. Three copies of everything. That's the Kela way."
-msgstr "Kopiohuone. Kaikesta kolme kappaletta. Se on Kelan tapa."
+msgid "The copy room. The other applicants in the final round got here first, and they won't let anyone near the copier."
+msgstr "Kopiohuone. Muut loppusuoran hakijat ehtivät tänne ensin, eivätkä he päästä ketään kopiokoneen lähelle."
 
-msgid "You made it to the final round too? Only one of us gets the job!"
-msgstr "Pääsitkö sinäkin loppusuoralle? Vain yksi meistä saa paikan!"
+msgid "You're in the final round too? Only one of us gets the job!"
+msgstr "Oletko sinäkin loppusuoralla? Vain yksi meistä saa paikan!"
 
 # ---- Story: copy_room, coworker ----
 
-msgid "The copiers have been jammed since 2052. No one dares to report it, because a report needs copies."
-msgstr "Kopiokoneet ovat olleet jumissa vuodesta 2052. Kukaan ei uskalla ilmoittaa siitä, koska ilmoituksesta tarvitaan kopiot."
+msgid "Kela wants three copies of everything. Don't ask me why."
+msgstr "Kela haluaa kaikesta kolme kopiota. Älä kysy miksi."
 
-msgid "The other finalists won't leave on their own. Wear down their motivation until every last one of them gives up."
-msgstr "Muut finalistit eivät lähde itsestään. Kuluta heidän motivaationsa loppuun, kunnes viimeinenkin luovuttaa."
+msgid "The others won't leave on their own. Keep taking their motivation until every last one of them gives up."
+msgstr "Muut eivät lähde itsestään. Vie heiltä motivaatiota, kunnes viimeinenkin luovuttaa."
 
-msgid "A tip from an old clerk. A rival shoved into something loses a dot and stays stunned for longer."
-msgstr "Vanhan virkailijan vinkki. Johonkin tönäisty kilpailija menettää pisteen ja pysyy pidempään tainnuksissa."
+msgid "A tip from an old mail carrier. A rival shoved into something loses a dot and stays stunned for longer."
+msgstr "Vanhan postinkantajan vinkki. Johonkin tönäisty kilpailija menettää pisteen ja pysyy pidempään tainnuksissa."
 
 # ---- Story: copy_room, after ----
 
-msgid "The copier whirs to life for the first time in years and prints Joona's application in triplicate."
-msgstr "Kopiokone hurahtaa käyntiin ensimmäistä kertaa vuosiin ja tulostaa Joonan hakemuksen kolmena kappaleena."
+msgid "With the room finally empty, Joona copies the papers. Three copies of each, the Kela way."
+msgstr "Kun huone viimein tyhjenee, Joona kopioi paperinsa. Kolme kopiota jokaisesta, Kelan tapaan."
 
 # ---- Story: server_room, before ----
 
-msgid "The server room. Every benefit in the world is paid out from these machines."
-msgstr "Palvelinhuone. Jokainen maailman tuki maksetaan näiltä koneilta."
+msgid "The way to the hiring office runs through the server room. Every Kela payment in the world goes out from these machines, and the virus goes with it."
+msgstr "Tie rekrytointiin kulkee palvelinhuoneen kautta. Jokainen maailman Kela-maksu lähtee näiltä koneilta, ja virus kulkee niiden mukana."
 
-msgid "Joona! Over here. Take this memory stick."
-msgstr "Joona! Tänne. Ota tämä muistitikku."
+msgid "Joona! It's me, Ritva. Did you find anything in the archive?"
+msgstr "Joona! Minä täällä, Ritva. Löysitkö arkistosta mitään?"
 
-msgid "It holds the minutes of every meeting since the takeover. Every promise Kela ever broke, in writing."
-msgstr "Siinä on jokaisen kokouksen pöytäkirja valloituksesta lähtien. Jokainen Kelan rikkoma lupaus, mustaa valkoisella."
+msgid "The Owner's plan. The virus was put in Kela's money on purpose."
+msgstr "Omistajan suunnitelman. Virus laitettiin Kelan rahaan tahallaan."
 
-msgid "Plug it into the server, and by tomorrow morning, every inbox in Finland will have a copy."
-msgstr "Kytke se palvelimeen, niin huomisaamuna jokaisessa Suomen sähköpostilaatikossa on kopio."
+msgid "Can we switch the virus off from here?"
+msgstr "Voimmeko sammuttaa viruksen täältä?"
+
+msgid "No. Only the Owner's master key can do that. But people can't fight what they don't know about. Get the plan to the server, and I'll send it to every inbox on Earth."
+msgstr "Ei. Sen voi tehdä vain Omistajan yleisavaimella. Mutta ihmiset eivät voi taistella sellaista vastaan, mistä he eivät tiedä. Vie suunnitelma palvelimelle, niin lähetän sen jokaiseen sähköpostilaatikkoon maan päällä."
 
 # ---- Story: server_room, coworker ----
 
-msgid "I kept those minutes for forty years. No one ever asked to read them."
-msgstr "Säilytin niitä pöytäkirjoja neljäkymmentä vuotta. Kukaan ei koskaan pyytänyt saada lukea niitä."
+msgid "I've carried Kela's mail for forty years. This will be the most important letter I've ever sent."
+msgstr "Olen kantanut Kelan postia neljäkymmentä vuotta. Tästä tulee tärkein kirje, jonka olen koskaan lähettänyt."
 
 msgid "The server is locked. Get the key card first, then reach the server."
 msgstr "Palvelin on lukittu. Hae ensin avainkortti ja mene sitten palvelimelle."
 
-msgid "People can't vote on what they don't know about. Now they will know."
-msgstr "Ihmiset eivät voi äänestää asioista, joista he eivät tiedä. Nyt he tietävät."
+msgid "Once everyone has read that plan, the Owner can't hide anymore."
+msgstr "Kun kaikki ovat lukeneet sen suunnitelman, Omistaja ei voi enää piiloutua."
 
 # ---- Story: server_room, after ----
 
-msgid "The upload bar crawls to the end. Far below, a million inboxes chime at once."
-msgstr "Latauspalkki matelee loppuun. Kaukana alhaalla miljoona sähköpostilaatikkoa kilahtaa yhtä aikaa."
+msgid "The Owner's plan goes out to every inbox in the world. All through the building, phones start ringing."
+msgstr "Omistajan suunnitelma lähtee jokaiseen maailman sähköpostilaatikkoon. Kaikkialla talossa puhelimet alkavat soida."
 
-msgid "The first step toward democracy. Everyone gets to read the minutes."
-msgstr "Ensimmäinen askel kohti demokratiaa. Jokainen saa lukea pöytäkirjat."
+msgid "Now everyone knows. The hiring office is one floor up. Go and get that job!"
+msgstr "Nyt kaikki tietävät. Rekrytointi on kerrosta ylempänä. Mene hakemaan se työpaikka!"
 
 # ---- Story: employment, before ----
 
-msgid "Employment. The last step before the job is Joona's."
-msgstr "Rekrytointi. Viimeinen askel, ennen kuin työpaikka on Joonan."
+msgid "The hiring office. One signature, and the job is Joona's."
+msgstr "Rekrytointi. Yksi allekirjoitus, ja työpaikka on Joonan."
 
 msgid "Oops! Did I knock your papers all over the floor?"
 msgstr "Hups! Levisivätkö paperisi pitkin lattiaa?"
 
-msgid "My application, my CV, my tax card. I need every one of them to sign."
-msgstr "Hakemus, CV, verokortti. Tarvitsen ne kaikki, jotta voin allekirjoittaa."
+msgid "My copies! My application, my CV and my ID card. I need all three to sign."
+msgstr "Kopioni! Hakemus, CV ja henkilökortti. Tarvitsen ne kaikki, jotta voin allekirjoittaa."
 
 # ---- Story: employment, coworker ----
 
-msgid "Your contract has a clause twelve. It says the employee must never set foot on the top floor."
-msgstr "Sopimuksessasi on kohta kaksitoista. Sen mukaan työntekijä ei saa koskaan astua ylimpään kerrokseen."
+msgid "Your contract says you'll work here for fifty years. I tore that page out. Nobody reads contracts anyway."
+msgstr "Sopimuksessasi lukee, että teet täällä töitä viisikymmentä vuotta. Repäisin sen sivun pois. Eihän kukaan lue sopimuksia."
 
-msgid "So I swapped that page for a page from the coffee machine manual. Nobody reads contracts."
-msgstr "Joten vaihdoin sen sivun kahviautomaatin käyttöohjeen sivuun. Kukaan ei lue sopimuksia."
-
-msgid "Collect your application, your CV and your tax card, then get to the signing desk. Hurry!"
-msgstr "Kerää hakemuksesi, CV:si ja verokorttisi ja mene sitten allekirjoituspöydälle. Pidä kiirettä!"
+msgid "Collect your application, your CV and your ID card, then get to the signing desk. Hurry!"
+msgstr "Kerää hakemuksesi, CV:si ja henkilökorttisi ja mene sitten allekirjoituspöydälle. Pidä kiirettä!"
 
 # ---- Story: employment, after ----
 
-msgid "Joona signs. For the first time in years, Joona has a livelihood."
-msgstr "Joona allekirjoittaa. Ensimmäistä kertaa vuosiin Joonalla on toimeentulo."
+msgid "Joona signs the contract and gets a staff pass. It opens every door in the building, even the one to the top floor."
+msgstr "Joona allekirjoittaa sopimuksen ja saa henkilökunnan kulkukortin. Se avaa talon jokaisen oven, myös ylimmän kerroksen oven."
 
-msgid "A staff pass. It even opens the top floor."
-msgstr "Henkilökunnan kulkukortti. Se avaa jopa ylimmän kerroksen."
-
-msgid "Clause twelve now explains how to descale the coffee machine. Go on. The Owner is waiting."
-msgstr "Kohta kaksitoista neuvoo nyt, miten kahviautomaatista poistetaan kalkki. Mene jo. Omistaja odottaa."
+msgid "Congratulations on the new job! Now go and make it the shortest job in Kela's history."
+msgstr "Onnea uudesta työpaikasta! Mene nyt ja tee siitä Kelan historian lyhyin työsuhde."
 
 # ---- Story: boardroom, before ----
 
-msgid "The top floor. No one has set foot up here since the takeover."
-msgstr "Ylin kerros. Kukaan ei ole astunut tänne valloituksen jälkeen."
+msgid "The top floor. No one has ever come up here to fight the Owner."
+msgstr "Ylin kerros. Kukaan ei ole koskaan tullut tänne haastamaan Omistajaa."
 
-msgid "An employee. On my floor. On your first day."
-msgstr "Työntekijä. Minun kerroksessani. Ensimmäisenä työpäivänäsi."
+msgid "So my newest worker is the one who sent my plan to the whole world."
+msgstr "Vai minun uusin työntekijäni lähetti suunnitelmani koko maailmalle."
 
-msgid "I'm not here as an employee. I'm here as a citizen."
-msgstr "En tullut tänne työntekijänä. Tulin kansalaisena."
+msgid "You put the virus in Kela's money. You turned everyone into rats."
+msgstr "Sinä laitoit viruksen Kelan rahaan. Sinä muutit kaikki rotiksi."
 
-msgid "Citizens? There are no citizens. Only customers."
-msgstr "Kansalaisia? Kansalaisia ei ole. On vain asiakkaita."
+msgid "Rats don't ask questions, and rats don't vote. They just wait in line for their money."
+msgstr "Rotat eivät kysele, eivätkä rotat äänestä. Ne vain jonottavat rahojaan."
 
-msgid "Then let's put it to a vote."
-msgstr "Äänestetään sitten siitä."
+msgid "Not anymore. Kela belongs to the people, and the people will decide who runs it."
+msgstr "Ei enää. Kela kuuluu kansalle, ja kansa päättää, kuka sitä johtaa."
 
-msgid "I don't hold votes. I hand out benefits. Interns!"
-msgstr "Minä en järjestä äänestyksiä. Minä jaan tukia. Harjoittelijat!"
+msgid "Then come and take it. Interns!"
+msgstr "Tule sitten hakemaan se. Harjoittelijat!"
 
 # ---- Story: boardroom, coworker ----
 
-msgid "The last delivery of my career. One letter, for the Owner. My resignation."
-msgstr "Urani viimeinen toimitus. Yksi kirje Omistajalle. Irtisanoutumiseni."
+msgid "My last delivery. One letter, for the Owner. It says I quit!"
+msgstr "Viimeinen toimitukseni. Yksi kirje Omistajalle. Siinä lukee, että lopetan!"
 
-msgid "The Owner has five motivation, and an intern arrives every time the Owner loses one."
-msgstr "Omistajalla on viisi motivaatiota, ja aina kun Omistaja menettää yhden, paikalle saapuu harjoittelija."
+msgid "The Owner has five dots of motivation. Each time the Owner loses one, an intern comes running."
+msgstr "Omistajalla on viisi motivaatiopistettä. Aina kun Omistaja menettää yhden, paikalle juoksee harjoittelija."
 
-msgid "Wear the Owner down to zero, and every rival in the building will give up too."
-msgstr "Kuluta Omistajan motivaatio nollaan, niin jokainen talon kilpailija luovuttaa samalla."
+msgid "When the Owner gives up, every rival in the building will give up too."
+msgstr "Kun Omistaja luovuttaa, jokainen talon kilpailija luovuttaa samalla."
 
-msgid "Go on. I'll be right behind you. Well, at a safe distance behind you."
-msgstr "Mene. Olen ihan takanasi. No, turvallisen matkan päässä takanasi."
+msgid "Go on. I'll be right behind you. Well, a few steps behind you."
+msgstr "Mene. Olen ihan takanasi. No, muutaman askeleen päässä takanasi."
 
 # ---- Story: boardroom, after ----
 
-msgid "Enough. Enough! Take it. Take all of it."
-msgstr "Riittää. Riittää! Ottakaa se. Ottakaa kaikki."
+msgid "Enough! Enough. Take it. Take all of it."
+msgstr "Riittää! Riittää. Ottakaa se. Ottakaa kaikki."
 
-msgid "The Owner has given up. Without an owner, Kela belongs to no one, which means it belongs to everyone."
-msgstr "Omistaja on luovuttanut. Ilman omistajaa Kela ei kuulu kenellekään, mikä tarkoittaa, että se kuuluu kaikille."
+msgid "The Owner gives up and hands Joona the master key."
+msgstr "Omistaja luovuttaa ja antaa Joonalle yleisavaimen."
 
-msgid "Kela's payments stop, and the virus goes with them. All across Finland, whiskers fall out and tails shrink away."
-msgstr "Kelan maksut loppuvat, ja virus lähtee niiden mukana. Kaikkialla Suomessa viikset putoavat ja hännät kutistuvat pois."
+msgid "With the master key, Joona switches off the virus. All over the world, whiskers fall out and tails disappear."
+msgstr "Yleisavaimella Joona sammuttaa viruksen. Kaikkialla maailmassa viikset putoavat ja hännät katoavat."
 
-msgid "Forty years. I'll have to get used to life without a tail."
-msgstr "Neljäkymmentä vuotta. Pitää totutella elämään ilman häntää."
+msgid "Joona's whiskers and tail are gone too."
+msgstr "Myös Joonan viikset ja häntä ovat poissa."
 
-msgid "Tomorrow, everyone reads the minutes. The day after, we vote."
-msgstr "Huomenna kaikki lukevat pöytäkirjat. Ylihuomenna äänestetään."
+msgid "Almost twenty years with a tail. I'll have to get used to life without one."
+msgstr "Melkein kaksikymmentä vuotta hännän kanssa. Pitää totutella elämään ilman sitä."
 
-msgid "Kela has been taken apart from the inside. For the first time in decades, the people decide."
-msgstr "Kela on purettu sisältä käsin. Ensimmäistä kertaa vuosikymmeniin kansa päättää."
+msgid "The whole world has read the Owner's plan. This time, people are ready to vote."
+msgstr "Koko maailma on lukenut Omistajan suunnitelman. Tällä kertaa ihmiset ovat valmiita äänestämään."
+
+msgid "Kela belongs to the people now. Tomorrow, we all vote on how to run it."
+msgstr "Kela kuuluu nyt kansalle. Huomenna äänestämme kaikki siitä, miten sitä johdetaan."
+
+msgid "The Owner's Kela has been taken apart from the inside. From now on, the people decide."
+msgstr "Omistajan Kela on purettu sisältä käsin. Tästä lähtien kansa päättää."

@@ -2,10 +2,10 @@
 
 A turn-based hex-grid game made with Godot, in English and Finnish.
 
-2060. Kela has taken over the world, and a virus called Kelarotta is turning people into
-rats. The only cure is to get off Kela's benefits, and the only way off them is to reach
-the top floor of the Kela office and face its owner. Joona, a rat with a job application,
-is going to take Kela apart from the inside.
+2060. Kela has taken over the world, and its money carries a virus, Kelarotta, that turns
+people into rats. Only the Owner's master key can switch the virus off, and only Kela staff
+may go up to the Owner. Kela hires one person a year. Joona, already part rat, is going to
+get that job, reach the top floor and take Kela apart from the inside.
 
 ## Setup
 
@@ -25,7 +25,7 @@ Three modes:
 
 - **Story**: every floor up to the Owner, with the story told on the way and Ritva, Joona's
   ally inside Kela, to talk to. Caught? Undo the losing turn, or restart the floor.
-- **Speedrun**: 5 floors against the clock.
+- **Speedrun**: 5 floors against the clock. Caught? Restart the floor, or the whole speedrun.
 - **Hardcore**: every floor in one go. Caught once, and you start over from floor 1.
 
 Speedrun and Hardcore keep a table of the ten best runs, under the name you type when a run

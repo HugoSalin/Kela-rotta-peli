@@ -311,7 +311,7 @@ func threaten(cells: Array[Vector2i]) -> void:
 
 # An enemy caught the player and took the form.
 func take_form() -> void:
-	end(false, tr("A rival snatched your application."))
+	end(false, tr("A rival grabbed your application."))
 
 
 # The cells enemies will attack before the player acts again, found by rehearsing the rest

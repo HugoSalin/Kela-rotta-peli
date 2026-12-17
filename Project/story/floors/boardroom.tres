@@ -4,20 +4,22 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "The top floor. No one has set foot up here since the takeover.
-Owner: An employee. On my floor. On your first day.
-Joona: I'm not here as an employee. I'm here as a citizen.
-Owner: Citizens? There are no citizens. Only customers.
-Joona: Then let's put it to a vote.
-Owner: I don't hold votes. I hand out benefits. Interns!"
-coworker = "Ritva: The last delivery of my career. One letter, for the Owner. My resignation.
-Ritva: The Owner has five motivation, and an intern arrives every time the Owner loses one.
-Ritva: Wear the Owner down to zero, and every rival in the building will give up too.
-Ritva: Go on. I'll be right behind you. Well, at a safe distance behind you."
+before = "The top floor. No one has ever come up here to fight the Owner.
+Owner: So my newest worker is the one who sent my plan to the whole world.
+Joona: You put the virus in Kela's money. You turned everyone into rats.
+Owner: Rats don't ask questions, and rats don't vote. They just wait in line for their money.
+Joona: Not anymore. Kela belongs to the people, and the people will decide who runs it.
+Owner: Then come and take it. Interns!"
+coworker = "Ritva: My last delivery. One letter, for the Owner. It says I quit!
+Ritva: The Owner has five dots of motivation. Each time the Owner loses one, an intern comes running.
+Ritva: When the Owner gives up, every rival in the building will give up too.
+Ritva: Go on. I'll be right behind you. Well, a few steps behind you."
 after = "# The ending of the story.
-Owner: Enough. Enough! Take it. Take all of it.
-The Owner has given up. Without an owner, Kela belongs to no one, which means it belongs to everyone.
-Kela's payments stop, and the virus goes with them. All across Finland, whiskers fall out and tails shrink away.
-Ritva: Forty years. I'll have to get used to life without a tail.
-Joona: Tomorrow, everyone reads the minutes. The day after, we vote.
-Kela has been taken apart from the inside. For the first time in decades, the people decide."
+Owner: Enough! Enough. Take it. Take all of it.
+The Owner gives up and hands Joona the master key.
+With the master key, Joona switches off the virus. All over the world, whiskers fall out and tails disappear.
+Joona's whiskers and tail are gone too.
+Ritva: Almost twenty years with a tail. I'll have to get used to life without one.
+The whole world has read the Owner's plan. This time, people are ready to vote.
+Joona: Kela belongs to the people now. Tomorrow, we all vote on how to run it.
+The Owner's Kela has been taken apart from the inside. From now on, the people decide."

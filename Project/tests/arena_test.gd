@@ -286,7 +286,7 @@ func test_kinds() -> void:
 		if not arena.entities.any(func(entity): return entity.cell == cell and entity.get_script() == kind.type):
 			wrong += 1
 	check("a painted tile of each kind puts that piece on its cell", [arena.entities.size(), wrong], [kinds.size(), 0])
-	check("a kind's properties are set on its piece", arena.entities.filter(func(entity): return entity is Document).map(func(entity): return entity.title()), ["the application", "the CV", "the tax card"])
+	check("a kind's properties are set on its piece", arena.entities.filter(func(entity): return entity is Document).map(func(entity): return entity.title()), ["the application", "the CV", "the ID card"])
 
 
 # A room with a hole in the middle and a cell added outside the 9 by 7 of arena.tscn.
@@ -487,7 +487,7 @@ func test_turns() -> void:
 	setup(Vector2i(4, 3), [Vector2i(6, 3)])
 	press("DSE")
 	check("ending a turn next to a rival loses", [arena.player.cell, arena.finished, results], [Vector2i(5, 3), true, [false]])
-	check("loss text", arena.view.status_label.text, "A rival snatched your application.")
+	check("loss text", arena.view.status_label.text, "A rival grabbed your application.")
 	press("AWE")
 	check("no input after the end", [arena.player.cell, arena.selection.point, results], [Vector2i(5, 3), arena.selection.cell_to_point(Vector2i(5, 3)), [false]])
 
@@ -995,7 +995,7 @@ func test_keycard() -> void:
 	check("a key card locks the goal", arena.objective_text(), "Collect the key card, then reach the server.")
 	for kind in ["application", "cv", "tax_card"]:
 		arena.add(Kinds.create(kind, Vector2i(arena.entities.size(), 0)))
-	check("documents lock it too, each by its name", arena.objective_text(), "Collect the key card, the application, the CV and the tax card, then reach the server.")
+	check("documents lock it too, each by its name", arena.objective_text(), "Collect the key card, the application, the CV and the ID card, then reach the server.")
 	replace(Document, [])
 	press("WWE")
 	check("reaching a locked goal does not win", [arena.player.cell, arena.finished], [Vector2i(4, 2), false])
@@ -1593,6 +1593,10 @@ func dialog_buttons(game) -> Array:
 	return game.dialog.buttons.get_children().map(func(button): return button.text)
 
 
+func dialog_button(game, text: String) -> Button:
+	return game.dialog.buttons.get_children().filter(func(button): return button.text == text)[0]
+
+
 func floor_name(index: int, count := stages.size()) -> String:
 	return "Floor %d of %d: %s" % [index + 1, count, StageList.stage_title(stages[index])]
 
@@ -1660,7 +1664,7 @@ func test_story_mode() -> void:
 
 	wait_turn(game)
 	await end_combat(game, false)
-	check("caught: the losing turn can be taken back", [game_text(game), dialog_buttons(game)], [[0, floor_name(0), "Caught!"], ["Undo last turn", "Restart (R)", "Main menu"]])
+	check("caught: the losing turn can be taken back", [game_text(game), dialog_buttons(game)], [[0, floor_name(0), "Caught!"], ["Undo last turn", "Restart floor (R)", "Main menu"]])
 	game.take_back()
 	check("taken back: the turn before it, and the floor goes on", [game.dialog, game.turn_label.text, game.arena.finished], [null, "Turn 1", false])
 	await end_combat(game, false)
@@ -1695,7 +1699,7 @@ func test_story_mode() -> void:
 	check("starts on the floor asked for: the boss's", [game_text(game), game.turn_label.text, game.arena.objective_text()], [[stages.size() - 1, floor_name(stages.size() - 1), ""], "Turn 1", "Make the Owner give up."])
 	await end_combat(game, true)
 	game.dialogue.close()
-	check("clearing the last floor ends the game", game_text(game)[2], "Kela is dismantled!")
+	check("clearing the last floor ends the game", game_text(game)[2], "Kela is taken apart!")
 	game.free()
 
 
@@ -1711,14 +1715,21 @@ func test_speedrun_mode() -> void:
 	await end_combat(game, true)
 	check("a cleared floor goes straight on", [game.stage, game.dialog, game.floor_label.text], [1, null, "Floor 2 of 5: Break room"])
 	await end_combat(game, false)
-	check("caught: start again, no taking back", [game_text(game)[2], dialog_buttons(game)], ["Caught!", ["Restart (R)", "Main menu"]])
+	check("caught: restart the floor or the whole run, no taking back", [game_text(game)[2], dialog_buttons(game)], ["Caught!", ["Restart floor (R)", "Restart speedrun", "Main menu"]])
+	check("and it says so", game.dialog.text_label.text.ends_with(" Restart the floor, or restart the whole speedrun."), true)
 	var time_before: float = game.run_time
 	game.restart()
 	check("starting again keeps the clock", [game.stage, game.run_time >= time_before, game.clock_running], [1, true, true])
 	game.open_pause_menu()
 	check("pausing hides the board", [game.arena.visible, paused], [false, true])
+	check("the pause menu can restart the floor or the whole run", ["Restart floor", "Restart speedrun"].all(func(text): return dialog_buttons(game).has(text)), true)
 	game.close_dialog()
 	check("resuming shows it", game.arena.visible, true)
+	game.run_turns = 3
+	await end_combat(game, false)
+	dialog_button(game, "Restart speedrun").pressed.emit()
+	check("caught, restart speedrun: floor 1, clock and turns back at 0", [game.stage, game.dialog, paused, game.run_time < 1.0, game.run_turns, game.clock_running], [0, null, false, true, 0, true])
+	game.run_time = 61.5
 	game.stage = 4
 	game.start_stage()
 	await end_combat(game, true)

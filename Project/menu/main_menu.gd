@@ -328,7 +328,7 @@ func show_main() -> void:
 		continue_button.text = tr("Continue: floor %d, %s") % [next + 1, StageList.stage_title(stages[next])]
 	progress_label.text = tr("Story: %d of %d floors cleared") % [SaveData.cleared_count(stages), stages.size()]
 	if SaveData.cleared_count(stages) == stages.size() and not stages.is_empty():
-		progress_label.text = tr("Story: all floors cleared. Kela is dismantled!")
+		progress_label.text = tr("Story: all floors cleared. Kela is taken apart!")
 	focus_first(main_box)
 
 

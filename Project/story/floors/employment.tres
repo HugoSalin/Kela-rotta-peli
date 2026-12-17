@@ -4,12 +4,10 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "Employment. The last step before the job is Joona's.
+before = "The hiring office. One signature, and the job is Joona's.
 Rival: Oops! Did I knock your papers all over the floor?
-Joona: My application, my CV, my tax card. I need every one of them to sign."
-coworker = "Ritva: Your contract has a clause twelve. It says the employee must never set foot on the top floor.
-Ritva: So I swapped that page for a page from the coffee machine manual. Nobody reads contracts.
-Ritva: Collect your application, your CV and your tax card, then get to the signing desk. Hurry!"
-after = "Joona signs. For the first time in years, Joona has a livelihood.
-Joona: A staff pass. It even opens the top floor.
-Ritva: Clause twelve now explains how to descale the coffee machine. Go on. The Owner is waiting."
+Joona: My copies! My application, my CV and my ID card. I need all three to sign."
+coworker = "Ritva: Your contract says you'll work here for fifty years. I tore that page out. Nobody reads contracts anyway.
+Ritva: Collect your application, your CV and your ID card, then get to the signing desk. Hurry!"
+after = "Joona signs the contract and gets a staff pass. It opens every door in the building, even the one to the top floor.
+Ritva: Congratulations on the new job! Now go and make it the shortest job in Kela's history."

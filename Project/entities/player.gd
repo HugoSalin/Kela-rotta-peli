@@ -44,7 +44,7 @@ func color() -> Color:
 
 
 func card() -> Card:
-	return Card.new(tr("Joona"), tr("You: a rat on benefits with a job application.\nIf a rival starts its turn next to you, it snatches your application and you lose the floor.\nComplete the objective shown at the top of the screen to clear the floor."), color())
+	return Card.new(tr("Joona"), tr("You: a rat on benefits with a job application.\nIf a rival starts its turn next to you, it grabs your application and you lose the floor.\nComplete the objective shown at the top of the screen to clear the floor."), color())
 
 
 # ---- Move / Shove ----

@@ -41,7 +41,8 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
   cleared yet), a page for each game mode, High scores, How to play, Settings, Quit. On the Story page,
   **Select floor** opens a floor once the one before it is cleared, and each cleared floor
   shows its fewest turns.
-- **In a floor**: the Restart and Menu buttons at the top right.
+- **In a floor**: the Restart and Menu buttons at the top right. In Speedrun the menu also
+  offers **Restart speedrun**: back to the first floor, with the clock and turns at zero.
 - **Settings**: the language (English or Finnish, see Languages), full screen, and the
   music and sound volumes.
 - **High scores**: the ten best speedruns (fastest first) and hardcore runs (most floors,
@@ -68,7 +69,7 @@ title and text on the main menu, its floors, and its rules (each has a tooltip).
 | Mode | Rules |
 |---|---|
 | **Story** (`story.tres`) | Every floor, with the story told before and after each one and Ritva to talk to. Being caught offers **Undo last turn**: the turn that lost is taken back. |
-| **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: restart the floor; the clock keeps running. The fastest run is saved, and the ten fastest make the high scores. |
+| **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: **Restart floor** (the clock keeps running) or **Restart speedrun** (from the first floor, the clock back at zero). The fastest run is saved, and the ten fastest make the high scores. |
 | **Hardcore** (`hardcore.tres`) | Every floor in one go. No restart and no undo: being caught ends the run, and the next one starts on floor 1. The most floors cleared in a run is saved, and the ten best runs make the high scores. |
 
 **Floors** lists stage file names (`lobby` for `stages/lobby.tscn`) in the order they are
@@ -76,18 +77,28 @@ played. Left empty, the mode plays every floor of the stage list.
 
 ## Story mode
 
-**The story.** 2060. Kela has taken over the world; a job is as rare as a lottery win.
-A virus, Kelarotta, splices rat genes into human ones, and the only cure is to stop
-drawing Kela's benefits. To get off them you must reach the top floor of Kela's office and
-fight its owner, and no one ever dared: it takes a livelihood. Until Joona.
-Joona applies for the one job Kela offers this year, gets in, climbs the twelve floors,
-is hired on Employment (floor 11), and on the Top floor makes the Owner give up. Kela
-then belongs to everybody, the payments stop, the virus goes, and the people vote.
+**The story.** 2060. Kela was sold to a private Owner in 2041 and has since taken over the
+world. Nearly everyone lives on Kela's money, and the money carries the Kelarotta virus,
+which slowly turns people into rats. Only the Owner's master key can switch the virus off,
+and only Kela staff may go to the Owner's top floor; Kela hires one person a year.
+Joona, already part rat, applies for that job to get a staff pass and reach the Owner.
 
-**The cast**: **Joona** (the player); **Ritva** from Internal Mail, 40 years at Kela, the
-ally met on every floor, who knows the building and gives the useful hints; the rivals
-(other job-seekers), interns and managers; and **the Owner**, patient zero of the virus,
-on the Top floor.
+The thread, floor by floor: the public elevator stops at floor 2, so Joona takes the stairs
+to the **Mailroom** (3), where Ritva lets Joona into the mail elevator and points to the
+archive. In the **Archive** (6) Joona finds the Owner's plan: the virus was put in Kela's
+money on purpose, because rats don't vote. The job interview is in the **Manager's office**
+(8); Joona passes and copies the papers in the **Copy room** (9). From the **Server room**
+(10) Ritva sends the plan to every inbox in the world. In the **Hiring office** (11) Joona
+signs and gets the staff pass, and on the **Top floor** (12) the Owner gives up and hands over
+the master key. Joona switches the virus off, and the people vote on how to run Kela.
+
+Everything the story needs is told in the **Before** and **After** lines: what Ritva says
+when talked to is optional, so it holds only tips and color.
+
+**The cast**: **Joona** (the player); **Ritva**, the mail carrier, 40 years at Kela and
+almost 20 with a tail, Joona's ally, who knows the building and gives the useful hints; the
+rivals (other job seekers), interns and managers; and **the Owner**, who put the virus in
+Kela's money, on the Top floor.
 
 The story is written in plain text, one file per floor: `story/floors/<stage>.tres`, named
 like the stage (`lobby.tres` for `lobby.tscn`). Double-click it and edit in the Inspector:
@@ -242,7 +253,7 @@ FileSystem > **Duplicate**; the copy shows up at the end of the dock.
 | Wet floor | Whoever steps straight onto it slides on. |
 | Elevator (brings rivals) | A new rival steps out every 4 turns. |
 | Goal | Ending a turn on it wins, unless something locks it. |
-| Document: application / CV / tax card | Like the key card; named in the objective. |
+| Document: application / CV / ID card | Like the key card; named in the objective. |
 | Ritva, the ally (story mode only) | Joona's ally, to talk to (see Story mode). Blocks the way. |
 | The Owner (boss) | A rival with 5 motivation that calls in interns. When it gives up the floor is won. |
 

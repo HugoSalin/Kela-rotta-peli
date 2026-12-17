@@ -192,8 +192,8 @@ func game_won(how: String) -> void:
 		place = SaveData.add_hardcore_score(stages.size(), run_turns)
 		how += "\n\n" + tr("Every floor in a single run, without being caught once. Hardcore cleared!")
 	else:
-		how += "\n\n" + tr("Joona climbed every floor and took Kela apart from the inside. The world is back in the people's hands.")
-	var ending := open_dialog(tr("Kela is dismantled!"), how)
+		how += "\n\n" + tr("Joona reached the Owner, switched off the virus and gave Kela back to the people.")
+	var ending := open_dialog(tr("Kela is taken apart!"), how)
 	add_name_entry(ending, SaveData.HARDCORE, place)
 	ending.add_button(tr("Main menu"), App.open_menu, "ui_accept")
 	if mode.loss_ends_run:
@@ -231,10 +231,17 @@ func caught() -> void:
 		over.add_button(tr("Main menu"), App.open_menu)
 		return
 	var can_take_back := mode.can_take_back and arena.can_take_back()
-	var result := open_dialog(tr("Caught!"), arena.end_text + " " + (tr("Undo your last turn, or restart the floor.") if can_take_back else tr("Restart the floor.")))
+	var next := tr("Restart the floor.")
+	if can_take_back:
+		next = tr("Undo your last turn, or restart the floor.")
+	elif mode.timed:
+		next = tr("Restart the floor, or restart the whole speedrun.")
+	var result := open_dialog(tr("Caught!"), arena.end_text + " " + next)
 	if can_take_back:
 		result.add_button(tr("Undo last turn"), take_back)
-	result.add_button(tr("Restart (R)"), restart, "restart")
+	result.add_button(tr("Restart floor (R)"), restart, "restart")
+	if mode.timed:
+		result.add_button(tr("Restart speedrun"), start_over)
 	result.add_button(tr("Main menu"), App.open_menu)
 
 
@@ -301,6 +308,8 @@ func open_pause_menu() -> void:
 	menu.add_button(tr("Resume"), close_dialog, "ui_cancel")
 	if mode.can_restart:
 		menu.add_button(tr("Restart floor"), restart)
+	if mode.timed:
+		menu.add_button(tr("Restart speedrun"), start_over)
 	menu.add_button(tr("How to play"), func(): show_over(menu, open_intro().closed))
 	menu.add_button(tr("Settings"), func(): show_over(menu, open_settings().closed))
 	menu.add_button(tr("Main menu"), App.open_menu)

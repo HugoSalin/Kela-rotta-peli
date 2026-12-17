@@ -26,7 +26,7 @@ static var ALL: Dictionary[String, Dictionary] = {
 	"goal": {type = Goal, name = "Goal"},
 	"application": {type = Document, name = "Document: application", properties = {called = "the application"}},
 	"cv": {type = Document, name = "Document: CV", properties = {called = "the CV", body_color = Color(0.7, 0.85, 0.95)}},
-	"tax_card": {type = Document, name = "Document: tax card", properties = {called = "the tax card", body_color = Color(0.75, 0.93, 0.7)}},
+	"tax_card": {type = Document, name = "Document: ID card", properties = {called = "the ID card", body_color = Color(0.75, 0.93, 0.7)}},
 	"coworker": {type = Npc, name = "Ritva, the ally (story mode only)"},
 	"boss": {type = Boss, name = "The Owner (boss)"},
 }

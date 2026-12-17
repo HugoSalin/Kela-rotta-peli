@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "The chute drops Joona into the staff break room. Someone has spilled coffee all over the floor.
-Joona: The coffee machine. The hatch must be behind it."
-coworker = "Ritva: Coffee break! Free coffee is the only perk Kela gives its staff. It's free, and it's terrible.
+before = "The mail elevator opens into the staff break room. Someone has spilled coffee all over the floor.
+Joona: The ladder is behind the coffee machine. I just have to get there."
+coworker = "Ritva: Coffee break! Coffee is the only thing Kela gives its staff for free. And it's terrible.
 Ritva: Careful on the wet floor. Step onto it, and you'll keep sliding until you reach dry floor or hit something.
 Ritva: The rivals slide too. A rival sliding past you is a rival that isn't next to you."
-after = "Behind the coffee machine, a narrow hatch leads upward. It smells of forty years of burnt coffee."
+after = "Behind the coffee machine, a narrow ladder leads up to the job fair."

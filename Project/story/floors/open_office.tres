@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "The open office. Row after row of desks, where benefit decisions are made around the clock.
+before = "The open office. Rows and rows of desks, where Kela decides who gets money and who doesn't.
 Rival: Hand over that application! There's only one job!
 Joona: You'll have to catch me first."
-coworker = "Ritva: Every desk on this floor approves benefits, and every approval keeps someone a rat a little longer.
+coworker = "Ritva: Every desk on this floor hands out Kela's money, and every payment keeps someone a rat a little longer.
 Joona: Even the staff look like rats.
-Ritva: Kela pays its staff in benefits too. Forty years of them. Just look at my tail!
+Ritva: We all are. Kela pays us in its own money, and the virus comes with it. Just look at my tail!
 Ritva: No one can climb over a desk, not you and not the rivals. Use them as walls. The stairs are on the far side."
-after = "Joona: The other applicants aren't bad people. They're just as desperate as I am."
+after = "Joona: The other applicants aren't bad people. They need this job as much as I do."

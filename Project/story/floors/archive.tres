@@ -4,11 +4,12 @@
 
 [resource]
 script = ExtResource("1_story")
-before = "The archive. Every decision Kela has ever made is filed here, in triplicate.
-Joona: If Kela has a weak spot, it's written down somewhere in here."
-coworker = "Ritva: The archive! Every file since the takeover is here. They say the Owner's own file is in that cabinet.
+before = "Past the job fair is the archive. Every paper Kela has ever made is kept here, in three copies.
+Joona: Ritva said the Owner keeps secrets here. They must be in that locked filing cabinet."
+coworker = "Ritva: You found the archive! Nobody has opened that cabinet in years.
 Ritva: The cabinet is locked. There's a key card somewhere on this floor. Pick it up first, and the cabinet will open.
-Ritva: And don't tell anyone I helped you. I'm nine years from retirement, and my pension is paid in benefits too."
-after = "Inside the cabinet, Joona finds a thin, dusty folder. Kela Ltd. Privatized in 2041. Sole owner, classified.
-A note is clipped inside. Kelarotta virus, patient zero. Name, classified. Position, Owner.
-Joona: The Owner was the first rat. The virus didn't just spread through Kela. It started at the very top."
+Ritva: And don't tell anyone I helped you. I'm two years from retiring."
+after = "Inside the cabinet, Joona finds a thin, dusty folder. On the cover it says THE OWNER'S PLAN, 2041.
+The page inside says PUT A VIRUS IN KELA'S MONEY. RATS DON'T ASK QUESTIONS. RATS DON'T VOTE.
+Joona: So the virus was no accident. The Owner did this on purpose, to keep everyone quiet.
+Joona: This is the proof. I'm taking it with me. Now, on to the job interview."
