@@ -16,7 +16,7 @@ extends Node
 # run first when sorted from low to high.
 
 # The Firebase project's id, as in its Project settings, like "kela-rotta-12345".
-const PROJECT_ID := ""
+const PROJECT_ID := "kelarotta-9d868"
 # How many runs the online table shows.
 const SHOWN := 50
 const TIMEOUT := 10.0
